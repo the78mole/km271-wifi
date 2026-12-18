@@ -39,9 +39,9 @@
         "other_text_thickness": 0.15,
         "other_text_upright": false,
         "pads": {
-          "drill": 0.2,
-          "height": 0.6,
-          "width": 0.6
+          "drill": 0.0,
+          "height": 0.95,
+          "width": 1.075
         },
         "silk_line_width": 0.15,
         "silk_text_italic": false,
@@ -772,7 +772,7 @@
         "uuid": "9538e4ed-27e6-4c37-b989-9859dc0d49e8"
       }
     ],
-    "used_designators": "D11",
+    "used_designators": "D11,JP1-2",
     "variants": []
   },
   "sheets": [
@@ -784,8 +784,8 @@
   "text_variables": {
     "AUTHOR": "Daniel Glaser",
     "COMPANY": "the78mole",
-    "CREATION_DATE": "2026-09-13",
-    "REVISION": "v1.0.3"
+    "CREATION_DATE": "2026-12-18",
+    "REVISION": "v1.0.12"
   },
   "tuning_profiles": {
     "meta": {
