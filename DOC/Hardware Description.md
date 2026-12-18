@@ -1,186 +1,261 @@
-# KM271/KM217 WiFi
+---
+title: "KM271-WiFi Hardware Description"
+author: "Daniel (the78mole) Glaser"
+---
 
-![KM271-WiFi mostly populated](../IMG/KM271-WiFi-0.0.6-Active.jpg)
+# KM271-WiFi Hardware Description
 
-The current board as of version 0.0.6 got a bit more complicated than earlier versions. It was extended by many features requested from the community. I will explain the features and their options in the following parts.
+This document describes the current KM271-WiFi hardware (revision v2.0, **ESP32-S3**). Older boards with the classic ESP32-WROOM-32 (v0.0.x up to v1.x) are summarised in the [last chapter](#older-boards-esp32-wroom-32).
 
-> **Hardware revision v2.0** replaces the 3.3V LDO by a step-down converter and adds a USB-serial converter (CP2102N) with auto-reset to the USB port, so the board can be flashed over USB. The power select header J3, the I2C EEPROM and the I2C-OneWire bridge were removed. Sections that differ between revisions are marked **v2.0** and **up to v1.x**.
+First of all, KM271 and KM217 are the same thing. The KM271 is the original RS232 extension from Buderus. I had a typo in the early beginning, and many file names still carry "KM217". Changing that everywhere would be a nightmare, so just call it whatever you like :-)
 
-First of all, KM271 and KM217 is totally the same. The KM271 is the original RS232 extension from Buderus and it was my fault, having a typo here in the early beginning, when first releasing the module to the public. Now many file names have the KM217 in their name and changing it would simply be a nightmare... So just call it as you like it :-) 
+![KM271-WiFi v2.0, top side (render from the KiCad layout)](../IMG/KM271-WiFi-v2-top.jpg)
 
-# Preparation and Installation of the Module
+![KM271-WiFi v2.0, bottom side (render from the KiCad layout)](../IMG/KM271-WiFi-v2-bottom.jpg)
 
-After unpacking the module, first thing you need to do is break off the two handling edges of the PCB. These are left-overs from manufacturing and I keep them attached, as they give additional protection to the edges of the board during transport. You can use a finger nail file to remove shrap edges.
+## Overview
 
-You also need to remove the protective foil from the edge connector. These foils protect the contacts from solder tin during reworks (when applying the selected order options) and also from scratches to and oxidation of the finger contacts.
+| Function | Part | Note |
+|----------|------|------|
+| Microcontroller | U1 ESP32-S3-WROOM-1-N8R2 | 8 MB flash, 2 MB PSRAM, PCB antenna |
+| 3.3 V supply | U8 TPS62162 step-down converter, L1 2.2 µH | 1 A, fixed 3.3 V |
+| 5 V input | D8/D9 Schottky diode OR (1N5819WS) | Buderus 5 V and USB at the same time |
+| Buderus interface | J1 edge connector, U4/U5 SN74LV1T34 | 5 V ↔ 3.3 V level translation, 2400 Bd |
+| USB | J2 USB Mini-B, U3 SRV05-4 ESD protection | native USB of the ESP32-S3 (default) or CP2102N (option) |
+| Buttons | SW3 BOOT, SW4 RESET (populated), SW1/SW2 USER (option) | |
+| LEDs | D1–D4 (green, green, yellow, red) | active low |
+| Exhaust temperature | J5 (option) | input is passed through to the Logamatic |
+| Sensor terminal | J6 WAGO 2086-1208 (option) | 3 analog inputs, OneWire, 3.3 V, 5 V |
+| Extension header | J7 2×5 pin, 2.54 mm | SPI, I2C, interrupt, 3.3 V, 5 V |
+| Debug header | J4 2×3 pin (option) | UART0, EN, IO0 |
 
-Up to v1.x, check if the power select header (if populated) has the correct jumper settings (see section "Power Supply Options" section). When done, insert the card into your Buderus control unit. Detailed instructions on how to connect the board to your WiFi and Home Assistant can be found here: <a href="http://bit.ly/3IWEZ5z">http://bit.ly/3IWEZ5z</a>
+Parts marked "option" are not populated by default. Through-hole parts (J4, J5, J6) are ordering options that I solder in or add to the package.
 
-<img src="../IMG/HowTo-QR.png" alt="HowTo QR" width="200px"/>
+## Preparation and Installation
 
-In a few words, the path with ESPhome service running e.g. as a Home Assistant add-on is as follows:
+After unpacking the module, break off the two handling edges of the PCB (if still attached). They are left-overs from manufacturing and protect the board edges during transport. Smooth sharp edges with a nail file. If the edge connector has a protective foil, remove it.
 
-- Power up the board with following options (if populated) by
-  - inserting the module into the Buderus control unit
-  - (optional) through USB connector (v2.0: always possible, also in parallel to Buderus; up to v1.x: set J3 correctly)
-  - (optional) through 3.3V on the debug, extension or sensor header
-  - (optional) through 5V on the sensor header
-- Wait for at least one minute for the fallback WiFi-AP to come up
-- If you use your smartphone to connect: Switch of the mobile internet connection (3G/4G/LTE)
-- Connect your Smartphone or PC to the Fallback WiFi network
-- Your smartphone tells, that you need to login to access internet (follow this)
-- You will be forwarded to the ESP inital configuration page (see image below)
-- Select your home WiFi from the list of the page and enter your WiFi credentials
-- Press `Save` to apply the settings
-- Watch the Home Assistant Web UI for a notification to appear
-- Follow this notification and select `Configure` for the ESPhome device that was found
-- Now you can enter the ESPhome Web UI, adjust the YAML file to your needs and do an OTA firmware update
-
-<img src="../IMG/esphome-fallback-page.png" alt="Fallback Login" width="300px"/>
+There are no jumpers to set: the board is powered from the Buderus control unit and/or USB. Insert the card into the KM271 slot of your Logamatic as described in the Getting Started guide (PDF in every release, or [online](https://github.com/the78mole/km271-wifi/blob/main/DOC/Getting_Started.md)).
 
 <div style="page-break-after: always"></div>
 
-## Power Supply Options
+## ESP32-S3 Pin Assignment
 
-### v2.0: Automatic source selection and step-down converter
+| GPIO | Net | Function |
+|------|-----|----------|
+| IO0 | ESP_IO0 | BOOT button SW3, J4.2, auto-reset Q2 (CP2102N option) |
+| EN | ESP_EN | RESET button SW4, J4.3, 10 kΩ pull-up R29, 1 µF C30 |
+| IO2 | I2C_EXT_EN | not connected anymore (free, was the level shifter enable) |
+| IO4 | ADC1_CH3 | 5 V monitor (divider R5 100 kΩ / R12 47 kΩ) |
+| IO5 | VDRV | can drive the sensor pull-ups via R53 (DNP), see J6 |
+| IO6 | ADC1_CH5 | J6.6 |
+| IO7 | ADC1_CH6 | J6.4 |
+| IO8 | ADC1_CH7 | J6.2 (oil counter input) |
+| IO9 | SCL | I2C clock, J7.4 |
+| IO10 | nCS | SPI chip select, J7.3 |
+| IO11 | MOSI | SPI MOSI, J7.7 |
+| IO12 | SCLK | SPI clock, J7.9 |
+| IO13 | MISO | SPI MISO, J7.5 |
+| IO14 | nINT | interrupt input, J7.8 |
+| IO15 | OW | OneWire, J6.8 |
+| IO16 | SDA | I2C data, J7.6 (also W5500 reset of the Ethernet extension) |
+| IO17 | U1TX | to Logamatic (via U5) |
+| IO18 | U1RX | from Logamatic (via U4) |
+| IO19/IO20 | USB D−/D+ | native USB via R70/R69 (2.2 Ω) |
+| IO21 | LED D1 | green, WiFi status |
+| IO38 | LED D2 | green, heartbeat |
+| IO39 | LED D3 | yellow, log mode |
+| IO40 | LED D4 | red, free (e.g. oil counter) |
+| IO41 | USER1 | button SW2 (option) |
+| IO42 | USER2 | button SW1 (option) |
+| IO43/IO44 | TXD0/RXD0 | UART0, J4 and CP2102N option (R76/R77 220 Ω) |
 
-From v2.0 there is no power select header anymore. The two 5V sources are combined by Schottky diodes (D8 for USB VBUS, D9 for the Buderus 5V via R33), so the board can be powered from the Buderus control unit, from USB, or from both at the same time. Because of the diode drop, the +5V rail is about 0.3 to 0.4 V below the source voltage. Keep this in mind when calibrating the 5V monitor on ADC1 CH0 (see README), which measures behind the diodes. The Buderus input is protected by the TVS diode D10 (SMAJ5.0A).
+IO1, IO3, IO35–IO37 and IO45–IO48 are not connected. IO35–IO37 are used internally by modules with octal PSRAM, IO3, IO45 and IO46 are strapping pins. The LEDs are connected to +3.3 V and switch on when the GPIO is driven low.
 
-The 3.3V rail is generated by a TPS62162 step-down converter (U8, 1 A, fixed 3.3 V, L1 2.2 µH cjiang FTC252012S, molded 2520) instead of the AZ1117 LDO. It has enough headroom for the WiFi transmit peaks of the ESP32 and for extensions like the W5500 Ethernet module. This reduces the load on the often weak 5V supply of the Buderus controller considerably. The LDO footprint (U2, C4) is still on the board as an alternative assembly option and is connected through R79 instead of R78. Both resistors must never be populated at the same time.
+[dewenni's firmware](https://github.com/dewenni/ESP_Buderus_KM271) (v6.1 and later) has a GPIO preset **"KM271-WiFi v2.0 (ESP32-S3)"** with exactly these pins.
+
+## Power Supply
+
+![Power supply, simplified (IEC symbols)](../IMG/KM271-WiFi-v2-power.svg)
+
+The two 5 V sources are combined by Schottky diodes: D8 for USB VBUS and D9 for the Buderus 5 V (edge connector pin 1, via R33). The board can therefore be powered from the Buderus control unit, from USB, or from both at the same time. No jumper has to be set. Because of the diode drop, the +5 V rail is about 0.3 to 0.4 V below the source voltage. The Buderus input is protected by the TVS diode D10 (SMAJ5.0A).
+
+The 3.3 V rail comes from a TPS62162 step-down converter (U8, 1 A, fixed 3.3 V, L1 2.2 µH, C28 10 µF input, C29 22 µF output). It handles the WiFi transmit peaks of the ESP32-S3 and extensions like the W5500 Ethernet module, and it draws far less current from the often weak 5 V supply of the Buderus controller than the former LDO. C7 (+5 V) and C8 (+3.3 V) are 220 µF polymer capacitors that buffer short load peaks.
 
 | Part | Default | Function |
 |------|---------|----------|
-| R78  | 0R, populated | Step-down converter output to +3V3 |
-| R79  | DNP | LDO output to +3V3 (alternative) |
-| U2, C4 | DNP | LDO and its output capacitor (alternative) |
-| R33  | 0R, populated | Buderus 5V (KM271 connector pin 1) to the supply |
+| R78 | 0 Ω, populated | step-down converter output to +3V3 |
+| R79 | DNP | LDO output to +3V3 (alternative) |
+| U2, C4 | DNP | AZ1117 LDO and its output capacitor (alternative) |
+| R33 | 0 Ω, populated | Buderus 5 V (edge connector pin 1) to the supply |
 
-If you want to supply the board with 3.3V directly (e.g. through the sensor or extension header), remove R78.
+Never populate R78 and R79 at the same time. If you want to supply the board with 3.3 V directly (e.g. through J6 or J7), remove R78.
 
-### Up to v1.x: Power select header J3
+### 5 V monitor
 
-When you receive the assembled board, it will be powered by the Buderus control unit by default. When there is no power supply header installed, two zero-ohm resistors select the supply:
-  - Bridge from LDO output  to 3.3V of ESP
-  - Bridge from Buderus 5V to the LDO input
+IO4 measures the +5 V rail through the divider R5 (100 kΩ) / R12 (47 kΩ), i.e. the ADC sees 32 % of the rail. The measurement is taken behind the diodes D8/D9, so expect 0.3 to 0.4 V less than the Buderus or USB voltage. Calibrate the factor in your firmware against a multimeter (pin 7 (+5 V) to pin 1 (GND) of J6).
 
-If the power select header (J3) is installed, the two zero-ohm resistors are not populated. Therefore, two jumpers take over. These exactly mimic the behaviour of the zero-ohm resistors, when the board was assembled by me. This means in turn, even when a USB connector (J2) is assembled, the jumper configuration defaults to the Buderus supply, because I already had support requests complaining about non-functional boards with no USB power applied but jumpers set to USB supply.
+## Buderus Interface (Edge Connector J1)
 
-But since some of the Buderus Heating Control units seem to have a weak power supply, some of the users of my extension suffer from, I added a USB power connector [Würth 65100516121](https://www.we-online.com/en/components/products/COM_SMT_MINI_TYPE_B_HORIZONTAL#65100516121) or [Reichelt USB BWM SMD](https://www.reichelt.de/usb-einbaubuchse-b-mini-gew-smd-montage-usb-bwm-smd-p52003.html) and the possibility to cut the supply from the 5V from Buderus. I'm not sure, if this is a problem of certain controllers equipped with a ton of original extensions or just scattering of good and bad supplies, but as soon as you attach other power hungry extensions to my board (like LC displays, many sensors,...), you should make use of this external power option.
+The board plugs into the KM271 slot of the Logamatic. Each used finger is routed through a 0 Ω resistor (R33–R40), the unused pins 9–12 have DNP resistors (R41–R44).
 
-For this purpose, I added a power select pin header (J3) with jumpers for the two 5V options (top = USB, bottom = Buderus) and if you want to supply 3.3V, you can cut-off the 3.3.V-LDO from the circuit with the middle Jumper.
+| J1 pin | Signal | On the board |
+|--------|--------|--------------|
+| 1 | +5 V from the Logamatic | R33 → D9 → +5 V |
+| 2 | GND | R34 |
+| 3, 4, 7, 8 | exhaust temperature sensor | R35, R36, R39, R40, see below |
+| 5 | data from the Logamatic | R37 → U4 → R3 → IO18 |
+| 6 | data to the Logamatic | IO17 → U5 → R1 → R38 |
 
-![Power Select](../IMG/Power%20Select.PNG)
-![Power Supply](../IMG/Schematics%20Power%20Supply.PNG)
+U4 and U5 are single-gate buffers (SN74LV1T34) that translate between the 5 V levels of the Logamatic and the 3.3 V of the ESP32-S3. R2 (10 kΩ) pulls the receive line up to 5 V. R10/R31 (DNP) can bridge the buffers if needed. The firmware talks to the Logamatic with 2400 Bd, 8N1 and the 3964R protocol.
 
-If you populate the power select header yourself, do not forget to remove the two resistors R68 and R67 (only up to v1.x, from v2.0 these designators are used in the I2C circuit).
+## Exhaust Temperature Sensor (J5, option)
 
-## I2C
-
-The I2C bus on the board is divided into two parts. The internal one running on 3.3V and an external one separated by a PCA9306 level shifter. 
-
-### Internal I2C
-
-Up to v1.x, the internal I2C bus had footprints for an EEPROM and an I2C-OneWire-Bridge (not soldered by default). **From v2.0, both footprints were removed**, the internal bus only connects the ESP32 to the PCA9306 level shifter. The GPIOs of the ESP32 used for it are:
-
-| ESP32 Pin | Signal     | Description                                               |
-|-----------|------------|-----------------------------------------------------------|
-| IO16      | SCL        | I2C Clock Signal                                          |
-| IO13      | SDA        | I2C Data Signal                                           |
-| IO14      | nINT       | I2C Low-Active Open-Drain Interrupt Signal 3.3V !!!       |
-| IO12      | I2C_EXT_EN | Enable (this is the EN input of the PCA9306 level-shifter |
-
-#### I2C EEPROM (up to v1.x)
-
-The EEPROM is meant to store persistent settings, that shall survive a full erase of the ESP32 flash and to persistently store data that is changed frequently and would damage the flash NVM quickly. Since my ESPhome firmware makes no use of it, I decided to not populate this, but keep other makers the opportunity to easily add one.
-
-![I2C Part 3](../IMG/Schematics%20I2C_3.PNG)
-
-#### I2C-OneWire Bridge (up to v1.x)
-
-Since I had a lot of positive experience using the OneWire bridge devices in the past, having more range than a GPIO-based solution, to be able to drive the bus with strong power, sharpening the rising edge with strong pull-up and release the firmware from many burdens (e.g. the search algorithm), I decided to add such a bridge to the board as an option. Unfortunately, ESPhome has not yet a component to support it. Maybe I'll develop one sooner or later. Feel free to take the challenge :-)
-
-![I2C Part 2](../IMG/Schematics%20I2C_2.PNG)
-
-### External I2C 
-
-![I2C Part 1](../IMG/Schematics%20I2C_1.PNG)
-
-The PCA9306 can be enabled by IO12 of the ESP32. The output voltage levels can be adjusted to your needs. By default, it is also tied to 3.3V, but moving the 0 Ohm resitance from R59 to R58, it can be set to 5V. In turn, the Pull-Ups R61 and R62 need to be unsoldered and replaced by Pull-Ups to 5V externally (this is a HW bug, I will fix in upcoming releases by tying them to the selectable supply of the PCA9306)
-
-## OneWire
-
-One wire is a very versatile bus, invented by Dallas, aquired by Maxim-IC and now is owned by Analog Devices. Nevertheless, still today new chips are released, extending the functionality of the OneWire bus more and more. The most widely known devices are the temperature sensors, namely the DS18B20. Up to 85°C, they do not even require a power supply and run completely from bus power. You can almost connect as many OneWire devices to the bus, as you want. There also exist switches, that can split your bus into segments and extend the range even further.
-
-To address this wide spread sensors appropriately, I added an extension header to easily connect such devices and, up to v1.x, also a footprint for a OneWire bus master (also known as I2C-OneWire-Bridge). Here are the OneWire relevant Pins:
-
-| ESP32 Pin | Signal     | Description                                               |
-|-----------|------------|-----------------------------------------------------------|
-| IO32      | OW_TMP     |This is the direct path of the GPIO to OW, when you do not use the I2C-Bridge, if you use a bridge, it controls the bridges sleep mode |
-| IO16      | SCL        |the SCL of the I2C to connect the bridge, unused for direct GPIO-OW |
-| IO13      | SDA        |the SDA of the I2C to connect the bridge, unused for direct GPIO-OW |
-
-The relevant parts of the OneWire feature are as follows:
-
-<img alt="OneWire selection on J6" src="../IMG/Schematics OneWire.PNG" width="48%" />
-<img alt="I2C Onewire Bridge" src="../IMG/Schematics I2C_2.PNG" width="48%" />
-
-**v2.0:** OneWire runs directly on IO32 and is populated by default: IO32 goes through R6 (10R) to pin 8 of J6, R49 (1K) pulls the bus up to 3.3V via R57. Adjust R49 to your bus if needed (see below).
-
-**Up to v1.x:** If you want to use OneWire directly on ESP32 GPIO, you first need to fit in a 0 Ohm R66. With this, you can easily drive OneWire from IO. Additionally you need to populate R49 with an appropriate resistor to serve your needs. Depending on the bus load, the length and the devices in general, you should always try out different values. In my case (with relatively short lines), 1K often serverd well. But I usually tend to supply the devices with a seperate power rail (3.3 or 5V), since the temperature sensors do not work with parasite power above 85°C, which can be quite common in heating applications (oil, gas burners, wood stoves, solar).
-
-To decide for a good value, you should consult the 1-wire applications notes for that:
-
-  * [Guidelines for Reliable Long Line 1-Wire Networks](https://www.analog.com/en/technical-articles/guidelines-for-reliable-long-line-1wire-networks.html)
-  * [1-Wire Extended Network Standard](https://www.analog.com/en/design-notes/1wirereg-extended-network-standard.html)
-
-## Extension Pin Header
-
-Due to many requests (e.g. to attach a small display), I added an extension pin header to the board, that carries I2C and SPI and two helper signals. This header can be quipped with a simple flat ribbon cable or a custom PCB. Feel free to create extensions and post me your creations (preferred by Pull-Requests to this repo, added here with a link to the project :-). 
-
-![Extension Header](../IMG/Schematics%20ExtHeader.PNG)
-
-| Header | ESP32 Pin   | Signal    | Description                                               |
-|--------|-------------|-----------|-----------------------------------------------------------|
-| 1      | (ADC1 CH0)  | +5V       | +5V Supply from USB or Buderus, depending on Power Select |
-| 2      | (VDD)       | +3V3      | +3.3V Supply                                              |
-| 3      | IO15        | nCS       | SPI Chip Select, active low                               |
-| 4      | IO16        | SCL (ext) | SCL of the I2C, gated by I2C_EXT_EN (IO12)                |
-| 5      | IO19        | MISO      | SPI MISO signal                                           |
-| 6      | IO13        | SDA (ext) | SDA of the I2C, gated by I2C_EXT_EN (IO12)                |
-| 7      | IO23        | MOSI      | SPI MOSI signal                                           |
-| 8      | IO14        | nINT      | I2C interrupt signal (attention !!! +3V3 !!!)             |
-| 9      | IO18        | SCLK      | SPI clock signal                                          |
-| 10     | (GND)       | GND       | Ground signal of the whole module                         |     
-
-## Extension Wire Connector
-
-To make it easily possible to add other sensors (as the mentioned OneWire) attachable, I added a push wire connector to the board. The Type is a WAGO 2086-1208 that can be ordered e.g. from [Reichelt](https://www.reichelt.de/thr-leiterplattenklemme-druecker-1-5-mm-8-polig-wago-2086-1208-p327148.html) or any other good sorted electronics shop.
-
-The connector provides +5V, +3.3V and GND. Additionally, the internal circuitry for Pin 2 (ADC1 CH7), 4 (ADC1 CH6) & 6 (ADC1 CH5) is populated by default, to have 1K Pull-Up to +3.3V and a 100 nF to GND. So if you attach a 10K NTC between Pin 1 & 2, you have a simple resistor divider to be measured by ADC1 Channel 7. From that measurement, the Resistance can be easily calculated and from that and the temperature relation of the NTC, the temperature in turn. For more details, see the [section on NTC temperature measurement of ESPhome](https://esphome.io/components/sensor/ntc.html). In ESPhome, you could simply chain the platforms ADC, Resistance and NTC to get a temperature sensor from that. 
-
-This connector can also be used to supply power to the board for 5V and 3.3V.     
-
-![OneWire selection on J6](../IMG/Schematics%20OneWire.PNG)
+J5 ("EXHTS") takes the exhaust temperature sensor of the Logamatic (NTC 100 kΩ). The sensor is connected to the Logamatic through the edge connector, so the value is shown on the Logamatic display as `ABGAS`/`EXHAUST` and is also transmitted via the KM271 protocol. The ESP32-S3 does not measure it itself. D5 (BZX84C5V1) is not populated on purpose: with D5, temperatures below about 80 °C would be shown too high. Details, measurements and a simulation are in the document *Abgassensor* (`DOC/Abgassensor`).
 
 ## USB and Programming
 
-### v2.0: USB-serial converter
+![USB data path, simplified (IEC symbols)](../IMG/KM271-WiFi-v2-usb.svg)
 
-From v2.0, the USB Mini-B connector (J2) is not only a power input anymore. A Silicon Labs CP2102N (U10) connects it to UART0 of the ESP32 (IO1/IO3), and the classic two-transistor circuit (Q1, Q2) drives EN and IO0 from DTR/RTS. esptool, the ESPhome dashboard and the [KM271-WiFi WebTools](https://the78mole.github.io/ESPhome-KM271-WiFi/) can therefore reset the ESP32 into the bootloader on their own. BOOT and RESET do not need to be pressed.
+The USB Mini-B connector J2 supplies power and carries data. Behind the connector the data lines first run through the ESD protection array U3 (SRV05-4, in-line), then through the 3-pad solder jumpers JP1 (D+) and JP2 (D−):
 
-- The USB data lines are protected by the ESD array U3 (WE-TVS 82400102).
-- The CP2102N is supplied from the board's 3.3V rail and detects a connected USB host through the VBUS divider R71/R72.
-- The green and yellow LEDs D7/D6 next to the converter show RX/TX traffic on the USB side.
-- Windows needs the [CP210x VCP driver](https://www.silabs.com/developer-tools/usb-to-uart-bridge-vcp-drivers) if it is not installed automatically. Linux and macOS have it built in.
+| JP1/JP2 | Data path | Use |
+|---------|-----------|-----|
+| pads 1–2 bridged (default) | native USB of the ESP32-S3 (IO19/IO20 via R70/R69 2.2 Ω, right at the module) | flashing, serial console, no driver needed |
+| pads 2–3 bridged | CP2102N USB-serial converter U10 → UART0 | option, e.g. for recovery |
 
-The DEBUG header J4 is still on the PCB but is no longer populated by default. If you connect an external adapter to it, unplug USB, because both would drive the same UART lines.
+Always change JP1 and JP2 together, and never bridge all three pads.
 
-### Up to v1.x: DEBUG connector
+### Native USB (default)
 
-The debug connector is a very easy part. It simply breaks out the signals to program the ESP32 over serial interface. The module does not contain the IO0/EN/Reset circuitry, as it is standard to the ESP32dev boards. In turn, you have three options:
+The ESP32-S3 has a built-in USB-Serial/JTAG controller. On the PC it shows up as a serial port (Linux `/dev/ttyACM0`, Windows `COMx`, "USB JTAG/serial debug unit"); Windows 10/11, Linux and macOS have the driver built in. esptool, the ESPHome dashboard and web flashers (Chrome/Edge) can reset the ESP32-S3 into the bootloader on their own, so BOOT and RESET normally do not need to be pressed.
 
-  * use another ESP32dev board to do the programming (a bit tricky to disconnect the wires to the original ESP)
-  * use a ESP32 PROG board as sold for a few EUR almost anywhere (e.g. [Reichelt ESP-PROG](https://www.reichelt.de/programmieradapter-fuer-esp8266-esp32-esp-prog-p314517.html), you can get it also for around 10 EUR e.g. on [aliexpress](https://de.aliexpress.com/item/33048891555.html))
-  * do the signalling manually with BOOT and RESET buttons of my board: When esptool is trying to connect, press BOOT and RESET together, releasing RESET at first
+If the running firmware has crashed or uses the USB pins otherwise, force the bootloader manually: hold **BOOT** (SW3), press and release **RESET** (SW4), then release BOOT.
+
+### CP2102N (option)
+
+U10 (Silicon Labs CP2102N) is connected to UART0 (IO43/IO44) through R76/R77 (220 Ω). The classic two-transistor circuit (Q1, Q2) drives EN and IO0 from DTR/RTS, so esptool resets automatically. The CP2102N is supplied from +3.3 V and detects a USB host through the VBUS divider R71/R72. D7 (green) and D6 (yellow) next to the converter show RX/TX traffic. To use it, it must be populated and JP1/JP2 moved to pads 2–3. Windows may need the [CP210x VCP driver](https://www.silabs.com/developer-tools/usb-to-uart-bridge-vcp-drivers).
+
+### DEBUG header J4 (option)
+
+J4 breaks out UART0 for an external USB-serial adapter (e.g. ESP-PROG). It is not populated by default.
+
+| J4 pin | Signal |
+|--------|--------|
+| 1 | +3V3 |
+| 2 | IO0 |
+| 3 | EN |
+| 4 | TX (IO43) |
+| 5 | RX (IO44) |
+| 6 | GND |
+
+If the CP2102N option is populated, do not use J4 and the CP2102N at the same time, both drive the same UART lines.
+
+## Sensor Terminal J6 (option)
+
+J6 ("ASENS") is a WAGO 2086-1208 push-in terminal. It provides power and three analog inputs plus OneWire. The pin names are printed on the bottom side.
+
+| J6 pin | Signal | ESP32-S3 | Circuit (default) |
+|--------|--------|----------|-------------------|
+| 1 | GND | | |
+| 2 | CH7 | IO8 | R9 330 Ω series, R16 1 kΩ pull-down, C15 100 nF (oil counter) |
+| 3 | GND | | |
+| 4 | CH6 | IO7 | R8 0 Ω, R51 1 kΩ pull-up, C17 100 nF |
+| 5 | +3V3 | | via R65 0 Ω |
+| 6 | CH5 | IO6 | R7 0 Ω, R50 1 kΩ pull-up, C16 100 nF |
+| 7 | +5 V | | via R64 0 Ω |
+| 8 | OW | IO15 | R6 10 Ω series, R49 1 kΩ pull-up |
+
+The pull-ups R49–R52 share a common node that is fed from +3.3 V through R57 (0 Ω). Alternatively, populate R53 instead of R57 so that IO5 (VDRV) switches the sensor supply. R13–R15 (pull-downs) and R52 (pull-up on CH7) are not populated.
+
+**Analog inputs (CH5, CH6):** With the 1 kΩ pull-up you get a simple voltage divider. For example, a 10 kΩ NTC between pin 6 and GND can be read with ESPHome by chaining the `adc`, `resistance` and `ntc` platforms (see the [ESPHome NTC documentation](https://esphome.io/components/sensor/ntc.html)).
+
+**Oil counter (CH7):** This input has a pull-down and a series resistor, so it suits a counter output that switches to the supply (e.g. +5 V from pin 7).
+
+**OneWire (IO15):** OneWire runs directly on IO15 and is ready to use. R49 (1 kΩ) suits short lines. Depending on bus length and number of devices, a different value may work better, see [Guidelines for Reliable Long Line 1-Wire Networks](https://www.analog.com/en/technical-articles/guidelines-for-reliable-long-line-1wire-networks.html). DS18B20 sensors do not work with parasite power above 85 °C, which is common at heating systems, so supply them from pin 5 (+3.3 V) or pin 7 (+5 V).
+
+The terminal can also be used to supply the board with 5 V or 3.3 V.
+
+## Extension Header J7
+
+J7 carries SPI, I2C, an interrupt line and power, e.g. for a display or the Ethernet extension. All signal lines have 22 Ω series resistors (R45–R48, R54–R56). I2C is connected directly to the ESP32-S3 (no level shifter anymore), R4/R30 (4.7 kΩ) pull SDA/SCL up to 3.3 V, R63 (4.7 kΩ) pulls nINT up. **All signals are 3.3 V only.**
+
+| J7 pin | Signal | ESP32-S3 | Description |
+|--------|--------|----------|-------------|
+| 1 | +5V | | +5 V behind the diode OR |
+| 2 | +3V3 | | +3.3 V |
+| 3 | nCS | IO10 | SPI chip select, active low |
+| 4 | SCL | IO9 | I2C clock |
+| 5 | MISO | IO13 | SPI MISO |
+| 6 | SDA | IO16 | I2C data / W5500 reset (Ethernet extension) |
+| 7 | MOSI | IO11 | SPI MOSI |
+| 8 | nINT | IO14 | interrupt, active low |
+| 9 | SCLK | IO12 | SPI clock |
+| 10 | GND | | ground |
+
+Feel free to create your own extensions and send me your creations (preferably as a pull request to this repository).
+
+### Ethernet extension (W5500)
+
+The Ethernet extension plugs onto J7 and uses SPI. Its reset input is wired to J7.6, which is SDA on the main board. Therefore I2C devices on J7 and the Ethernet extension cannot be used at the same time. Settings for the firmware:
+
+| W5500 | GPIO |
+|-------|------|
+| SCLK | 12 |
+| MOSI | 11 |
+| MISO | 13 |
+| CS | 10 |
+| INT | 14 |
+| RST | 16 |
+
+In dewenni's firmware for the ESP32-S3, these values are the defaults of a fresh configuration. The option "Enable level shifter" is not needed on v2.0 boards (there is no level shifter anymore). The extension is powered from the 3.3 V rail of the main board (solder jumper JP4 on the extension).
+
+## Buttons and LEDs
+
+| Part | Label | Connected to | Default |
+|------|-------|--------------|---------|
+| SW3 | BOOT | IO0 | populated |
+| SW4 | RESET | EN | populated |
+| SW2 | USER 1 | IO41 | option |
+| SW1 | USER 2 | IO42 | option |
+| D1 | IO21 | green | WiFi status |
+| D2 | IO38 | green | heartbeat |
+| D3 | IO39 | yellow | log mode |
+| D4 | IO40 | red | free |
+
+The USER buttons switch to GND. Use the internal pull-ups of the ESP32-S3.
+
+## Documents and Sources
+
+Every [release](https://github.com/the78mole/km271-wifi/releases/latest) contains the schematic and the PCB as PDF, the BOM and the production files. The requirements and the architecture of the board are maintained with StrictDoc and published on GitHub Pages.
+
+<div style="page-break-after: always"></div>
+
+## Older Boards (ESP32-WROOM-32)
+
+Boards up to v1.x use an ESP32-WROOM-32 and differ in several points. In short:
+
+| Topic | Up to v1.x | v2.0 |
+|-------|------------|------|
+| Microcontroller | ESP32-WROOM-32(D) | ESP32-S3-WROOM-1 |
+| 3.3 V | AZ1117 LDO | TPS62162 step-down |
+| 5 V source | power select header J3 or 0 Ω resistors | automatic diode OR |
+| Flashing | external adapter on J4 (DEBUG) | USB connector J2 |
+| I2C on J7 | behind PCA9306 level shifter (enable IO12) | direct |
+| Buderus UART | RX IO4, TX IO2 | RX IO18, TX IO17 |
+
+GPIOs of the older boards: LEDs IO21 (green), IO22 (green), IO17 (yellow), IO25 (red); USER buttons IO26/IO27; OneWire IO32; 5 V monitor IO36; J6 analog inputs IO33/IO34/IO35; I2C SCL IO16, SDA IO13, nINT IO14; SPI nCS IO15, MOSI IO23, SCLK IO18, MISO IO19. For the Ethernet extension: CLK 18, MOSI 23, MISO 19, CS 15, INT 14, RST 13, level shifter enable IO12.
+
+### Power select header J3 (up to v1.x)
+
+By default the board is powered from the Buderus control unit through two 0 Ω resistors. If the power select header J3 is populated, these resistors are not, and jumpers take over: the bottom jumper selects the Buderus 5 V, moving it up selects USB 5 V. The middle jumper connects the LDO output to the 3.3 V rail; remove it only if you supply 3.3 V yourself. USB was only a power input on these boards.
+
+### Flashing (up to v1.x)
+
+These boards have no USB-serial converter. Flash them through J4 (DEBUG) with an external USB-serial adapter, e.g. an ESP-PROG. If your adapter has no auto-reset, press BOOT and RESET together when esptool tries to connect, then release RESET first.
+
+The I2C EEPROM, the I2C-OneWire bridge (DS2484) and the test points of these boards no longer exist on v2.0.
+
+---
 
 **Have some fun with your oil burner, until it gets retired by a heat pump** :-)
