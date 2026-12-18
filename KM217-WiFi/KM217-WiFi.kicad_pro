@@ -782,10 +782,10 @@
     ]
   ],
   "text_variables": {
-    "REVISION": "v1.0.12",
-    "COMPANY": "the78mole",
     "AUTHOR": "Daniel Glaser",
-    "CREATION_DATE": "2026-12-18"
+    "COMPANY": "the78mole",
+    "CREATION_DATE": "2026-12-18",
+    "REVISION": "v1.0.12"
   },
   "tuning_profiles": {
     "meta": {
