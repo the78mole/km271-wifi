@@ -51,10 +51,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: 📥 Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: 🐍 Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.12'
 
@@ -72,7 +72,7 @@ jobs:
           ls build/site build/site/downloads
 
       - name: 📤 Upload export
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: pages-site
           path: build/site
@@ -80,9 +80,11 @@ jobs:
 
       - name: 📤 Upload Pages artifact
         if: ${{ github.event_name != 'pull_request' && inputs.deploy }}
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: build/site
+          # v4+ drops dotfiles by default; keep .nojekyll as before
+          include-hidden-files: true
 
   deploy:
     name: 🚀 Deploy to GitHub Pages
@@ -101,4 +103,4 @@ jobs:
     steps:
       - name: 🚀 Deploy
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

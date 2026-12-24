@@ -24,7 +24,7 @@ jobs:
       matrix: ${{ steps.set-matrix.outputs.matrix }}
     steps:
       - name: 📥 Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         
       - name: 🔧 Install yq
         run: |
@@ -63,13 +63,13 @@ jobs:
       
     steps:
     - name: 📥 Checkout Repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         fetch-depth: 0
         
     - name: 🏷️ Generate Semantic Version
       id: semver
-      uses: paulhatch/semantic-version@v5.4.0
+      uses: paulhatch/semantic-version@v6.0.7
       with:
         branch: main
         tag_prefix: "v"
@@ -188,7 +188,7 @@ jobs:
         
     - name: 📤 Upload Hardware Artifacts
       if: steps.check-changes.outputs.CHANGED == 'true'
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: ${{ matrix.name }}-hardware-exports
         path: |
@@ -196,7 +196,7 @@ jobs:
         retention-days: 30
         
     - name: 📤 Upload Revision Status
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: ${{ matrix.name }}-revision-status
         path: |
@@ -205,7 +205,7 @@ jobs:
         if-no-files-found: ignore
         
     - name: 📤 Upload Change Status
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: ${{ matrix.name }}-change-status
         path: |
@@ -219,7 +219,7 @@ jobs:
 
     steps:
     - name: 📥 Checkout Repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
 
     - name: 🧰 Install pandoc and WeasyPrint
       run: |
@@ -239,7 +239,7 @@ jobs:
       run: ./.github/workflows/scripts/generate-documentation-statistics.sh
         
     - name: 📤 Upload Documentation Artifacts
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: km217-wifi-documentation
         path: |
@@ -254,10 +254,10 @@ jobs:
     
     steps:
     - name: 📥 Checkout Repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       
     - name: 📥 Download Artifacts
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@v8
       with:
         path: artifacts/
         
@@ -265,7 +265,7 @@ jobs:
       run: ./.github/workflows/scripts/generate-pr-summary.sh
         
     - name: 💬 Update PR Summary Comment
-      uses: actions/github-script@v7
+      uses: actions/github-script@v9
       if: github.event_name == 'pull_request' && !env.ACT
       with:
         script: |
