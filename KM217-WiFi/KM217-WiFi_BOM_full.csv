@@ -15,7 +15,7 @@
 "D5","BZX84C5V1","KM217-WiFi:SOT-23","C47075","1","DNP"
 "D8,D9","1N5819WS","KM217-WiFi:D_SOD-323_HandSoldering","C191023","2",""
 "D10","SMAJ5.0A","KM217-WiFi:D_SMA","C19077523","1",""
-"J2","USB_B_Mini","KM217-WiFi:USB_Mini-B_Wuerth_65100516121_Horizontal","C5120592","1",""
+"J2","USB_B_Mini","KM217-WiFi:USB_Mini-B_Wuerth_65100516121_Horizontal","C105424","1",""
 "J4","DEBUG","KM217-WiFi:PinHeader_2x03_P2.54mm_Horizontal","","1","DNP"
 "J5","ATS","KM217-WiFi:PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal","","1","DNP"
 "J6","TSENS","KM217-WiFi:WAGO 2086-1208","C6074290","1","DNP"

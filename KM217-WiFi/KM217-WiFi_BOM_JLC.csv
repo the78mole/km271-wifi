@@ -13,7 +13,7 @@
 "D4","LED red","KM217-WiFi:LED_0603_1608Metric_Pad1.05x0.95mm_HandSolder","C2286","1"
 "D8,D9","1N5819WS","KM217-WiFi:D_SOD-323_HandSoldering","C191023","2"
 "D10","SMAJ5.0A","KM217-WiFi:D_SMA","C19077523","1"
-"J2","USB_B_Mini","KM217-WiFi:USB_Mini-B_Wuerth_65100516121_Horizontal","C5120592","1"
+"J2","USB_B_Mini","KM217-WiFi:USB_Mini-B_Wuerth_65100516121_Horizontal","C105424","1"
 "J7","EXT","KM217-WiFi:PinHeader_2x05_P2.54mm_Vertical_SMD","C3330868","1"
 "L1","2u2","KM217-WiFi:L_Changjiang_FTC252012S","C5832372","1"
 "Q1,Q2","SS8050","KM217-WiFi:SOT-23","C2150","2"
