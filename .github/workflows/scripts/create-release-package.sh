@@ -53,6 +53,7 @@ cat > ../release-staging/${PROJECT_NAME}/README.md << EOF
 
 - **Gerbers/**: PCB manufacturing files (Gerber format)
 - **Drill/**: Drill files for PCB manufacturing  
+- **JLCPCB/**: Order package for JLCPCB (Gerber zip with Excellon drills, BOM and CPL), upload as is
 - **PDF/**: Documentation (schematics and PCB layouts)
 - **Images/**: Assembly diagrams (SVG/PNG format)
 - **3D/**: 3D models (STEP format)

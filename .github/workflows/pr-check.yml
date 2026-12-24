@@ -129,6 +129,13 @@ jobs:
           --path "${{ matrix.path }}" \
           --description "${{ matrix.description }}"
         
+    - name: 🏭 Build JLCPCB Order Package
+      run: |
+        ./.github/workflows/scripts/export-jlcpcb.sh \
+          --name "${{ matrix.name }}" \
+          --path "${{ matrix.path }}" \
+          --description "${{ matrix.description }}"
+        
     - name: 📄 Export PCB PDF
       if: steps.check-changes.outputs.CHANGED == 'true'
       run: |

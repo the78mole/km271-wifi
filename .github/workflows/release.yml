@@ -104,6 +104,13 @@ jobs:
           --path "${{ matrix.path }}" \
           --description "${{ matrix.description }}"
         
+    - name: 🏷️ Set Release Revision
+      run: |
+        ./.github/workflows/scripts/set-release-revision.sh \
+          --name "${{ matrix.name }}" \
+          --path "${{ matrix.path }}" \
+          --version "${{ needs.version.outputs.version }}"
+        
     - name: 📐 Export Schematics PDF
       run: |
         ./.github/workflows/scripts/export-schematics.sh \
@@ -114,6 +121,13 @@ jobs:
     - name: 🔧 Export Gerber Files
       run: |
         ./.github/workflows/scripts/export-gerber.sh \
+          --name "${{ matrix.name }}" \
+          --path "${{ matrix.path }}" \
+          --description "${{ matrix.description }}"
+        
+    - name: 🏭 Build JLCPCB Order Package
+      run: |
+        ./.github/workflows/scripts/export-jlcpcb.sh \
           --name "${{ matrix.name }}" \
           --path "${{ matrix.path }}" \
           --description "${{ matrix.description }}"
@@ -260,6 +274,7 @@ jobs:
         files: |
           final-release/*.zip
           final-release/*.pdf
+          final-release/*.csv
           final-release/checksums.txt
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
