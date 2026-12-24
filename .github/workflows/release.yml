@@ -24,13 +24,13 @@ jobs:
       version_tag: ${{ steps.semver.outputs.version_tag }}
     steps:
     - name: 📥 Checkout Repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         fetch-depth: 0
         
     - name: 🏷️ Generate release version
       id: semver
-      uses: paulhatch/semantic-version@v5.4.0
+      uses: paulhatch/semantic-version@v6.0.7
       with:
         branch: main
         tag_prefix: "v"
@@ -47,7 +47,7 @@ jobs:
       matrix: ${{ steps.set-matrix.outputs.matrix }}
     steps:
       - name: 📥 Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         
       - name: 🔧 Install yq
         run: |
@@ -86,7 +86,7 @@ jobs:
       
     steps:
     - name: 📥 Checkout Repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         fetch-depth: 0
         
@@ -186,7 +186,7 @@ jobs:
           --ref "${{ github.ref_name }}"
         
     - name: 📤 Upload Release Artifacts
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       if: ${{ ! env.ACT }}
       with:
         name: ${{ matrix.name }}-release-${{ needs.version.outputs.version }}
@@ -201,7 +201,7 @@ jobs:
 
     steps:
     - name: 📥 Checkout Repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
 
     - name: 🧰 Install pandoc and WeasyPrint
       run: |
@@ -225,7 +225,7 @@ jobs:
           "${{ needs.version.outputs.version }}"
         
     - name: 📤 Upload Documentation Release
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: Documentation-release-${{ needs.version.outputs.version }}
         path: |
@@ -239,12 +239,12 @@ jobs:
     
     steps:
     - name: 📥 Checkout Repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         fetch-depth: 0
         
     - name: 📥 Download All Artifacts
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@v8
       with:
         path: release-artifacts/
         
@@ -270,7 +270,7 @@ jobs:
           "${{ github.repository }}"
         
     - name: 🚀 Create GitHub Release
-      uses: softprops/action-gh-release@v1
+      uses: softprops/action-gh-release@v3
       if: ${{ ! env.ACT }}
       with:
         tag_name: ${{ needs.version.outputs.version_tag }}
