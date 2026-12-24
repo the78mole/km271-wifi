@@ -1,5 +1,7 @@
 # Ethernet Extension (W5500)
 
+[![W5500 extension release](https://img.shields.io/github/v/release/the78mole/km271-wifi?filter=w5500%2F*&label=W5500%20extension&color=2e7d32)](https://github.com/the78mole/km271-wifi/releases?q=w5500&expanded=true)
+
 ![Extension mounted on a KM271-WiFi](IMG/KM271-WiFi-ETH-Mounted.jpg)
 
 Wired Ethernet for the KM271-WiFi, e.g. for concrete basements where WiFi does not reach the heating. The extension carries a WIZnet W5500 Ethernet controller with an RJ45 jack and magnetics. It plugs onto the extension header J7 of the main board and talks to the ESP32 over SPI, so it works with the ESP32-S3 (v2.0) as well as with the classic ESP32.
@@ -17,6 +19,14 @@ Wired Ethernet for the KM271-WiFi, e.g. for concrete basements where WiFi does n
 | v2.0 (ESP32-S3) | plug in, no modification |
 | v0.1.0 (ESP32-WROOM-32) | needs a small fix bridge, see [below](#fix-for-km271-wifi-v010) |
 | older boards (0.0.6 and newer) | no ready-made fit; a wired W5500 module works, see [DIY](#diy-w5500-module-with-wires) |
+
+### Versions
+
+The extension has its own version, independent of the main board. Its releases are tagged `w5500/vX.Y.Z` and carry their own Gerber/JLCPCB package, BOM and PDFs ([all extension releases](https://github.com/the78mole/km271-wifi/releases?q=w5500&expanded=true)). The version is also printed on the silkscreen.
+
+| Extension | Main board |
+|---|---|
+| w5500 v0.1.x | v2.x plug in; v0.1.0 with the fix bridge |
 
 Only one of the two can be used on J7: the W5500 reset is wired to J7.6, which is SDA of the I2C bus. **I2C devices on J7 and the Ethernet extension cannot be used at the same time**, because I2C traffic would reset the W5500.
 
@@ -107,6 +117,7 @@ dewenni built the first prototype with a cheap W5500 module and Dupont wires; th
 
 ## Files
 
+- [Extension releases](https://github.com/the78mole/km271-wifi/releases?q=w5500&expanded=true): Gerber/JLCPCB package, BOM, schematic and PCB PDFs per version
 - [Schematic (PDF)](https://github.com/the78mole/km271-wifi/blob/main/EXTENSIONS/ETH_W5500/Export/ETH_W5500.pdf)
 - [KiCad project and production files](https://github.com/the78mole/km271-wifi/tree/main/EXTENSIONS/ETH_W5500)
 - [Requirements and architecture of the extension](https://the78mole.github.io/km271-wifi/requirements/) (StrictDoc, documents "ETH-W5500 Extension")
