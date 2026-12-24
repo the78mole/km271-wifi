@@ -166,7 +166,7 @@ Bezug 100 Ω differenziell und 25 Ω Gleichtakt. Sdd11 ist gegen 100 Ω angegebe
 
 ![S11 und Fußpunktimpedanz](07_antenne_s11.png)
 
-Die Antenne allein ist im Modell bei etwa 2,74 GHz resonant. Bei 2,44 GHz liegt die Fußpunktimpedanz bei etwa 230 + j120 Ω. Das passt zu einem Modul, das die Anpassung über ein eigenes Netzwerk herstellt. Teils kommt die Verschiebung auch vom angenommenen Modulträger. Die Wirkungsgrade unten gelten deshalb für die angenommene Leistung am Fußpunkt (Strahlungswirkungsgrad), nicht für den Gewinn im Betrieb.
+Am 50-Ω-Port liegt das Reflexionsminimum im Modell bei etwa 2,74 GHz. Um 2,45 GHz hat der Fußpunkt eine Parallelresonanz und ist hochohmig (bei 2,44 GHz etwa 230 + j120 Ω). Das passt zu einem Modul, das die Anpassung über ein eigenes Netzwerk herstellt. Teils kommt die Verschiebung auch vom angenommenen Modulträger. Die Wirkungsgrade unten gelten deshalb für die angenommene Leistung am Fußpunkt (Strahlungswirkungsgrad), nicht für den Gewinn im Betrieb.
 
 ### Richtcharakteristik bei 2,442 GHz
 
@@ -183,6 +183,15 @@ Die Antenne allein ist im Modell bei etwa 2,74 GHz resonant. Bei 2,44 GHz liegt 
 - **In der Platinenebene** strahlt die Platine am stärksten zur Unterkante bzw. Steckzunge und nach links unten (+2 bis +3 dBi). Am schwächsten ist die Richtung zur Modulseite nach rechts mit etwa −5 dBi. Zur Antennenkante nach oben liegt sie bei etwa −1 dBi.
 - **Senkrecht zur Platine** ist das Diagramm zur Bestück- wie zur Lötseite gut gefüllt. Es gibt keine tiefen Nullstellen, nur Einbrüche von 6–10 dB in wenigen Richtungen.
 - **Die Platinenmasse wirkt als Gegengewicht.** Ohne sie fließen die Antennenströme nur über die kleine Modulmasse, und der Strahlungswirkungsgrad bricht im Modell auf etwa ein Fünftel ein. Die über die Kante ragende Antenne und die durchgehende GND-Fläche dahinter sind deshalb richtig gewählt.
+- **FR4-Streuung der Hauptplatine** verschiebt das Reflexionsminimum zwischen 2,71 GHz (εr 4,8) und 2,78 GHz (εr 4,2). Das Diagramm ändert sich nur in den Einbrüchen um einige dB. Der höchste Richtfaktor liegt zwischen 4,0 und 4,7 dBi, der Strahlungswirkungsgrad zwischen 37 und 51 %. Die dünnen Linien in den Diagrammen zeigen die Varianten.
+
+| Platine | Minimum S11 | max. Richtfaktor | Strahlungswirkungsgrad 2,412 / 2,442 / 2,472 GHz |
+|---|---|---|---|
+| εr 4,5 / tanδ 0,02 (nominal) | 2,735 GHz | 4,3 dBi | 48 / 49 / 47 % |
+| εr 4,2 / tanδ 0,02 | 2,78 GHz | 4,0 dBi | 48 / 50 / 51 % |
+| εr 4,8 / tanδ 0,02 | 2,71 GHz | 4,7 dBi | 47 / 43 / 37 % |
+| εr 4,5 / tanδ 0,03 | 2,735 GHz | 4,4 dBi | 46 / 45 / 43 % |
+
 - **Einbausituation:** Die Logamatic, Gehäuse und Kabel sind nicht modelliert. Metallteile in wenigen Zentimetern Abstand verändern das Diagramm stärker als jede der hier untersuchten Platinendetails.
 
 ## Befunde fürs Layout
@@ -211,7 +220,8 @@ python DOC/EMV-USB/sim/plot_zline.py build/emv-usb-out/zline.pkl build/emv-usb/e
 # WLAN-Antenne: Platine und Modul allein (je ca. 1–3 min)
 python DOC/EMV-USB/sim/antenna.py KM217-WiFi/KM217-WiFi.kicad_pcb build/ant-board
 python DOC/EMV-USB/sim/antenna.py KM217-WiFi/KM217-WiFi.kicad_pcb build/ant-free --free
-python DOC/EMV-USB/sim/plot_antenna.py build/ant-board build/ant-free build/emv-usb-out
+for v in "4.2 0.02" "4.8 0.02" "4.5 0.03"; do set -- $v; python DOC/EMV-USB/sim/antenna.py KM217-WiFi/KM217-WiFi.kicad_pcb build/ant-e$1_t$2 --eps $1 --tand $2; done
+python DOC/EMV-USB/sim/plot_antenna.py build/ant-board build/ant-free build/emv-usb-out build/ant-e4.2_t0.02 build/ant-e4.8_t0.02 build/ant-e4.5_t0.03
 ```
 
 Allgemein verwendbar sind `pcbgeo.py` (liest `.kicad_pcb` ohne KiCad), `raster.py`, `model.py`, `post.py` und `zline.py`. Projektspezifisch sind `km271_usb.py` (Netze, Brücken, Ports, Referenzplatten) und `analyze_usb.py` (Szenarien).

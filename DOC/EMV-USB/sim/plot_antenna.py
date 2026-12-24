@@ -1,7 +1,10 @@
-"""Auswertung antenna.py: S11, Richtdiagramme, 3D-Keule. plot_antenna.py <board-run> <free-run> <outdir>"""
+"""Auswertung antenna.py: S11, Richtdiagramme, 3D-Keule.
+plot_antenna.py <board-run> <free-run> <outdir> [weitere Platinen-Läufe (FR4-Varianten) ...]"""
 import sys, os, pickle, numpy as np, matplotlib
 matplotlib.use('Agg'); import matplotlib.pyplot as plt
 B, F, OUT = sys.argv[1:4]
+VAR = [pickle.load(open(f'{d}/result.pkl', 'rb')) for d in sys.argv[4:]]
+vlab = lambda r: f'εr {r["eps"]:.1f} / tanδ {r["tand"]:.2f}'.replace('.', ',')
 rb = pickle.load(open(f'{B}/result.pkl', 'rb')); gb = pickle.load(open(f'{B}/geom.pkl', 'rb'))
 rf = pickle.load(open(f'{F}/result.pkl', 'rb')) if os.path.exists(f'{F}/result.pkl') else None
 Z0 = 376.73; KI = 1  # Index 2,442 GHz
@@ -30,6 +33,10 @@ for name, r in (('Platine', rb), ('Modul allein', rf)):
                     Dmax_dBi=float(db(D.max())), eta_rad=[prad(r, k) / float(r['Pacc'][k]) for k in range(3)],
                     Gmax_dBi=float(db((D * eta).max())))
     t, p = np.unravel_index(np.argmax(D), D.shape); kw[name]['max_theta_phi'] = (float(r['theta'][t]), float(r['phi'][p]))
+for r in VAR:
+    D, eta, _, _ = gain(r, KI); i = np.argmin(np.abs(r['s11']))
+    kw['Platine ' + vlab(r)] = dict(f_res_GHz=r['f'][i] / 1e9, s11_min_dB=20 * np.log10(np.abs(r['s11'][i])), Dmax_dBi=float(db(D.max())),
+                                     eta_rad=[prad(r, k) / float(r['Pacc'][k]) for k in range(3)], Gmax_dBi=float(db((D * eta).max())))
 import json; json.dump(kw, open(f'{OUT}/antenne_kennwerte.json', 'w'), indent=1, ensure_ascii=False); print(json.dumps(kw, indent=1, ensure_ascii=False))
 
 # ---- S11
@@ -38,6 +45,9 @@ for name, r, c in (('auf KM271-Platine', rb, 'C0'), ('Modul allein (Freiraum)', 
     if r is None: continue
     ax[0].plot(r['f'] / 1e9, 20 * np.log10(np.abs(r['s11'])), c, label=name)
     ax[1].plot(r['f'] / 1e9, r['zin'].real, c, label=f'Re Z, {name}'); ax[1].plot(r['f'] / 1e9, r['zin'].imag, c + '--', label=f'Im Z, {name}')
+for n, r in enumerate(VAR):
+    ax[0].plot(r['f'] / 1e9, 20 * np.log10(np.abs(r['s11'])), color=f'C{n + 2}', lw=.9, label=f'Platine, {vlab(r)}')
+ax[0].lines[0].set_label('auf KM271-Platine, εr 4,5 / tanδ 0,02 (nominal)')
 for a in ax:
     a.axvspan(2.400, 2.4835, color='0.85', zorder=0); a.grid(alpha=.3); a.set_xlabel('f / GHz'); a.legend(fontsize=8)
 ax[0].set_ylabel('|S11| / dB (50 Ω, ohne Anpassnetz)'); ax[1].set_ylabel('Zin / Ω'); ax[1].set_ylim(-150, 250)
@@ -66,6 +76,9 @@ for n, pl in enumerate(('xy', 'xz', 'yz')):
         ang, D, Dt, Dp = cut(r, pl)
         a.plot(ang, np.clip(db(D), -20, None), c, lw=2, label=f'{name} gesamt')
         if r is rb:
+            for m, rv in enumerate(VAR):
+                av, Dv, _, _ = cut(rv, pl)
+                a.plot(av, np.clip(db(Dv), -20, None), color=f'C{m + 2}', lw=.9, label=f'Platine, {vlab(rv)}')
             a.plot(ang, np.clip(db(Dt), -20, None), c, lw=.8, ls='--', label='Platine, Anteil Eθ')
             a.plot(ang, np.clip(db(Dp), -20, None), c, lw=.8, ls=':', label='Platine, Anteil Eφ')
     a.set_rlim(-20, 6); a.set_rticks([-20, -15, -10, -5, 0, 5]); a.set_title(titles[pl], fontsize=10, pad=14)
