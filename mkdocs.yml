@@ -1,0 +1,95 @@
+# GitHub Pages site of the KM271-WiFi (landing page with tiles, documentation,
+# StrictDoc requirements below /requirements/). The site is assembled and built
+# by scripts/build-pages.sh, see there for a local preview.
+site_name: KM271-WiFi
+site_description: WiFi enabled replacement for the Buderus KM271 service interface
+site_url: https://the78mole.github.io/km271-wifi/
+repo_url: https://github.com/the78mole/km271-wifi
+repo_name: the78mole/km271-wifi
+edit_uri: ""
+copyright: TAPR Open Hardware License v1.0
+
+# Filled with pages/, DOC/, IMG/ and a few READMEs by scripts/build-pages.sh
+docs_dir: build/pages-src
+site_dir: build/site
+# file-style URLs keep raw HTML paths like <img src="../IMG/x.png"> valid
+use_directory_urls: false
+
+exclude_docs: |
+  *.xcf
+  *.yaw
+  *.yat
+  *.url
+  .gitignore
+  pdf.css
+
+theme:
+  name: material
+  language: en
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: deep orange
+      accent: amber
+      toggle:
+        icon: material/weather-night
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: deep orange
+      accent: amber
+      toggle:
+        icon: material/weather-sunny
+        name: Light mode
+  icon:
+    repo: fontawesome/brands/github
+
+nav:
+  - Home: index.md
+  - User Guides:
+      - Getting Started (EN): DOC/Getting_Started.md
+      - Erste Schritte (DE): DOC/Erste_Schritte.md
+  - Hardware:
+      - hardware/index.md
+      - Hardware Description: DOC/Hardware Description.md
+      - Ethernet Extension: EXTENSIONS/ETH_W5500/README.md
+      - Changelog: KM217-WiFi/CHANGELOG.md
+      - BOM Snapshot: bom/index.md
+      - Versorgungsanalyse (DE): DOC/Power-Analysis/README.md
+      - Speicherdrossel L1 (DE): DOC/Step-Down-Inductor.md
+      - Abgassensor (DE): DOC/Abgassensor/README.md
+      - Buderus-Unterlagen: DOC/sources/README.md
+  - Software: software/index.md
+  - Requirements: requirements/index.html
+  - Downloads: downloads/index.md
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      # keep umlauts in anchors like GitHub does (#ältere-boards-...)
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+
+validation:
+  links:
+    not_found: warn
+    anchors: warn
+    unrecognized_links: info

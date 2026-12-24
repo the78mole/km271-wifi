@@ -5,6 +5,8 @@
 [![Current Release](https://img.shields.io/github/release/the78mole/km271-wifi.svg)](https://github.com/the78mole/km271-wifi/releases/latest)    
 ![GitHub Release Date](https://img.shields.io/github/release-date/the78mole/km271-wifi)    
 
+The full documentation (user guides, hardware, software, requirements and a BOM snapshot) is published on **[the78mole.github.io/km271-wifi](https://the78mole.github.io/km271-wifi/)** with every release.
+
 If you just received a module, you can find help with installation here:
 
   - [Getting Started Guide](DOC/Getting_Started.md)

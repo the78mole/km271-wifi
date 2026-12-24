@@ -2,7 +2,8 @@
 
 Local preview:  pip install strictdoc==0.32.1 && strictdoc server .
 Static export:  strictdoc export . --formats html,html2pdf,reqif-sdoc,json,excel
-The release workflow publishes the HTML export to GitHub Pages.
+The release workflow publishes the HTML export to GitHub Pages below
+/requirements/ (whole site: scripts/build-pages.sh).
 """
 
 from strictdoc.core.project_config import ProjectConfig
@@ -28,6 +29,5 @@ def create_config() -> ProjectConfig:
             "SEARCH",
             "HTML2PDF",
             "REQIF",
-            "MERMAID",
         ],
     )
