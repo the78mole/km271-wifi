@@ -146,6 +146,13 @@ jobs:
           --path "${{ matrix.path }}" \
           --description "${{ matrix.description }}"
         
+    - name: 🧊 Render 3D Views
+      run: |
+        ./.github/workflows/scripts/export-3d-renders.sh \
+          --name "${{ matrix.name }}" \
+          --path "${{ matrix.path }}" \
+          --description "${{ matrix.description }}"
+        
     - name: 🎯 Export 3D Models
       run: |
         ./.github/workflows/scripts/export-3d-models.sh \
@@ -275,6 +282,7 @@ jobs:
           final-release/*.zip
           final-release/*.pdf
           final-release/*.csv
+          final-release/*.png
           final-release/checksums.txt
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

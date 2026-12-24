@@ -130,6 +130,7 @@ jobs:
           --description "${{ matrix.description }}"
         
     - name: 🏭 Build JLCPCB Order Package
+      if: steps.check-changes.outputs.CHANGED == 'true'
       run: |
         ./.github/workflows/scripts/export-jlcpcb.sh \
           --name "${{ matrix.name }}" \
@@ -148,6 +149,14 @@ jobs:
       if: steps.check-changes.outputs.CHANGED == 'true'
       run: |
         ./.github/workflows/scripts/export-pcb-images.sh \
+          --name "${{ matrix.name }}" \
+          --path "${{ matrix.path }}" \
+          --description "${{ matrix.description }}"
+        
+    - name: 🧊 Render 3D Views
+      if: steps.check-changes.outputs.CHANGED == 'true'
+      run: |
+        ./.github/workflows/scripts/export-3d-renders.sh \
           --name "${{ matrix.name }}" \
           --path "${{ matrix.path }}" \
           --description "${{ matrix.description }}"
