@@ -1,0 +1,5 @@
+# Tools for scripts/build-pages.sh (GitHub Pages site)
+strictdoc==0.32.1
+mkdocs-material==9.7.*
+# MkDocs 2.0 drops the plugin/theme system Material depends on
+mkdocs>=1.6,<2

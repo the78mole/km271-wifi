@@ -1,7 +1,9 @@
-name: Requirements (StrictDoc)
+name: Pages (docs, requirements, BOM snapshot)
 
-# Validates the StrictDoc requirements on every pull request that touches
-# them and publishes the HTML export to GitHub Pages. The release workflow
+# Builds the GitHub Pages site with scripts/build-pages.sh: landing page with
+# tiles, user guides and hardware docs (MkDocs Material), StrictDoc
+# requirements below /requirements/ and a BOM snapshot with JLCPCB prices.
+# Pull requests only validate (no BOM query, no deploy). The release workflow
 # calls this workflow with deploy=true after a hardware release; it can also
 # be started manually.
 
@@ -12,6 +14,16 @@ on:
       - 'KM217-WiFi/req/**'
       - 'EXTENSIONS/ETH_W5500/req/**'
       - 'strictdoc_config.py'
+      - 'mkdocs.yml'
+      - 'pages/**'
+      - 'DOC/**'
+      - 'IMG/**'
+      - 'EXTENSIONS/ETH_W5500/README.md'
+      - 'KM217-WiFi/CHANGELOG.md'
+      - 'KM217-WiFi/KM217-WiFi_BOM_JLC.csv'
+      - 'scripts/build-pages.sh'
+      - 'scripts/bom-snapshot.py'
+      - 'scripts/pages-requirements.txt'
       - '.github/workflows/requirements.yml'
   workflow_dispatch:
     inputs:
@@ -33,12 +45,9 @@ on:
 permissions:
   contents: read
 
-env:
-  STRICTDOC_VERSION: '0.32.1'
-
 jobs:
   build:
-    name: 📋 Export requirements
+    name: 📋 Build Pages site
     runs-on: ubuntu-latest
     steps:
       - name: 📥 Checkout Repository
@@ -49,39 +58,23 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: 📦 Install StrictDoc
-        run: pip install "strictdoc==${STRICTDOC_VERSION}"
+      - name: 📦 Install StrictDoc and MkDocs Material
+        run: pip install -r scripts/pages-requirements.txt
 
-      - name: 🔍 Validate and export
+      - name: 🏗️ Build site
         run: |
-          TITLE="KM271-WiFi Requirements"
-          if [ -n "${{ inputs.version }}" ]; then
-            TITLE="${TITLE} ${{ inputs.version }}"
+          ARGS=(--version "${{ inputs.version }}")
+          # the JLCPCB query is only made for a published snapshot
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            ARGS+=(--no-bom)
           fi
-          strictdoc export . \
-            --project-title "${TITLE}" \
-            --formats html,html2pdf,reqif-sdoc,json \
-            --chrome-binary "$(command -v google-chrome || command -v chromium)" \
-            --output-dir build/strictdoc
-
-      - name: 🗂️ Assemble Pages site
-        run: |
-          SITE=build/site
-          cp -r build/strictdoc/html "${SITE}"
-          mkdir -p "${SITE}/downloads"
-          # PDFs keep their folder structure (both req folders use the same file names)
-          (cd build/strictdoc/html2pdf/pdf && find . -name '*.pdf' | while read -r f; do
-            n="$(echo "${f#./}" | sed 's#/req/#_#; s#/#_#g; s#\.sdoc\.pdf$#.pdf#')"
-            cp "$f" "../../../site/downloads/${n}"
-          done)
-          cp build/strictdoc/reqif/output.reqif "${SITE}/downloads/km271-wifi-requirements.reqif"
-          cp build/strictdoc/json/index.json "${SITE}/downloads/km271-wifi-requirements.json"
-          ls -R "${SITE}/downloads"
+          scripts/build-pages.sh "${ARGS[@]}"
+          ls build/site build/site/downloads
 
       - name: 📤 Upload export
         uses: actions/upload-artifact@v4
         with:
-          name: requirements-html
+          name: pages-site
           path: build/site
           retention-days: 30
 

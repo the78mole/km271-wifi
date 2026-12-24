@@ -1,9 +1,25 @@
 # KM271-WiFi (WiFi enabled replacement for the KM271)
 
+<p align="center">
+  <a href="https://the78mole.github.io/km271-wifi/"><img src="https://img.shields.io/badge/%F0%9F%93%96%20Documentation-the78mole.github.io%2Fkm271--wifi-ff5722?style=for-the-badge" alt="Documentation on GitHub Pages" height="48"></a>
+</p>
+
 ![Buderus Logamatic 2107 M grey](IMG/Logamatic_2107M_grey.PNG)
 
-[![Current Release](https://img.shields.io/github/release/the78mole/km271-wifi.svg)](https://github.com/the78mole/km271-wifi/releases/latest)    
-![GitHub Release Date](https://img.shields.io/github/release-date/the78mole/km271-wifi)    
+[![Current Release](https://img.shields.io/github/release/the78mole/km271-wifi.svg)](https://github.com/the78mole/km271-wifi/releases/latest)
+[![GitHub Release Date](https://img.shields.io/github/release-date/the78mole/km271-wifi)](https://github.com/the78mole/km271-wifi/releases/latest)
+[![Release](https://img.shields.io/github/actions/workflow/status/the78mole/km271-wifi/release.yml?label=release%20build)](https://github.com/the78mole/km271-wifi/actions/workflows/release.yml)
+[![Pages](https://img.shields.io/github/actions/workflow/status/the78mole/km271-wifi/requirements.yml?label=pages)](https://github.com/the78mole/km271-wifi/actions/workflows/requirements.yml)
+[![License: TAPR OHL 1.0](https://img.shields.io/badge/license-TAPR%20OHL%201.0-blue)](LICENSE)
+[![KiCad 10](https://img.shields.io/badge/KiCad-10-314cb0?logo=kicad&logoColor=white)](https://www.kicad.org/)
+[![ESP32-S3](https://img.shields.io/badge/MCU-ESP32--S3-e7352c?logo=espressif&logoColor=white)](DOC/Hardware%20Description.md)
+[![Open Issues](https://img.shields.io/github/issues/the78mole/km271-wifi)](https://github.com/the78mole/km271-wifi/issues)
+[![Last Commit](https://img.shields.io/github/last-commit/the78mole/km271-wifi)](https://github.com/the78mole/km271-wifi/commits/main)
+[![Stars](https://img.shields.io/github/stars/the78mole/km271-wifi?style=social)](https://github.com/the78mole/km271-wifi/stargazers)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-follow%20for%20news-ff5e5b?logo=kofi&logoColor=white)](https://ko-fi.com/the78mole)
+[![Matrix](https://img.shields.io/badge/Matrix-%23molesblog-000000?logo=matrix&logoColor=white)](https://matrix.to/#/#molesblog:matrix.org)
+
+The full documentation (user guides, hardware, software, requirements and a BOM snapshot) is published on **[the78mole.github.io/km271-wifi](https://the78mole.github.io/km271-wifi/)** with every release.
 
 If you just received a module, you can find help with installation here:
 
