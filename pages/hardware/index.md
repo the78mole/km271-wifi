@@ -15,13 +15,13 @@ attached to every [release](https://github.com/the78mole/km271-wifi/releases/lat
 
     [:octicons-arrow-right-24: Read](../DOC/Hardware%20Description.md)
 
--   :material-lan:{ .lg .middle } __Ethernet extension (W5500)__
+-   :material-puzzle-outline:{ .lg .middle } __Extensions__
 
     ---
 
-    Wired Ethernet add-on board: assembly, wiring and fixes.
+    Ethernet extension (W5500) and how to build your own extension for J7.
 
-    [:octicons-arrow-right-24: Read](../EXTENSIONS/ETH_W5500/README.md)
+    [:octicons-arrow-right-24: Read](../extensions/index.md)
 
 -   :material-history:{ .lg .middle } __Changelog__
 

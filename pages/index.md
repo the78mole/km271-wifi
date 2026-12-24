@@ -36,9 +36,18 @@ ESP32-S3 and brings your Buderus heating into your smart home.
     ---
 
     Hardware description, power supply and EMC analyses, exhaust gas sensor
-    input, Ethernet extension and changelog.
+    input and changelog.
 
     [:octicons-arrow-right-24: Hardware documentation](hardware/index.md)
+
+-   :material-puzzle-outline:{ .lg .middle } __Extensions__
+
+    ---
+
+    Ethernet extension (W5500) and everything you need to build your own
+    extension for the J7 header.
+
+    [:octicons-arrow-right-24: Extensions](extensions/index.md)
 
 -   :material-code-braces:{ .lg .middle } __Software__
 

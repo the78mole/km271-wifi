@@ -40,7 +40,7 @@ body:
       label: "📦 Installation Source"
       description: "Where did you get your KM271-WiFi?"
       options:
-        - "Purchased from Tindie store"
+        - "Bought from the78mole"
         - "Self-manufactured from GitHub files"
         - "Built by local electronics service"
         - "Received from community member"

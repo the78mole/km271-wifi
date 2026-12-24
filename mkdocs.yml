@@ -60,13 +60,16 @@ nav:
   - Hardware:
       - hardware/index.md
       - Hardware Description: DOC/Hardware Description.md
-      - Ethernet Extension: EXTENSIONS/ETH_W5500/README.md
       - Changelog: KM217-WiFi/CHANGELOG.md
       - BOM Snapshot: bom/index.md
       - Versorgungsanalyse (DE): DOC/Power-Analysis/README.md
       - Speicherdrossel L1 (DE): DOC/Step-Down-Inductor.md
       - Abgassensor (DE): DOC/Abgassensor/README.md
       - Buderus-Unterlagen: DOC/sources/README.md
+  - Extensions:
+      - extensions/index.md
+      - Ethernet (W5500): EXTENSIONS/ETH_W5500/README.md
+      - Build your own: extensions/build-your-own.md
   - Software: software/index.md
   - Requirements: requirements/index.html
   - Downloads: downloads/index.md

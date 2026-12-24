@@ -13,7 +13,7 @@ assignees: ''
 
 ### 🏷️ Hardware Version
 - **PCB Version**: <!-- e.g., KM271-WiFi v0.1.0 -->
-- **Manufactured by**: <!-- e.g., JLCPCB, self-assembled, purchased from Tindie -->
+- **Manufactured by**: <!-- e.g., JLCPCB, self-assembled, bought from the78mole -->
 - **Assembly date**: <!-- When was it assembled/received -->
 
 ### 🎯 Issue Category
