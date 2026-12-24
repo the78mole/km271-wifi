@@ -1,9 +1,9 @@
 # KM217-WiFi BOM report
 
 - Boards: 10
-- Parts cost: 117.39 USD (per board 11.74 USD)
+- Parts cost: 101.08 USD (per board 10.11 USD)
 - Extended loading fees: 11 x 3.00 = 33.00 USD
-- Total parts incl. fees: 150.39 USD (per board 15.04 USD)
+- Total parts incl. fees: 134.08 USD (per board 13.41 USD)
 - Line types: Basic 27, Extended 11, Promotional Extended 3
 - Prices from the JLC API at 2026-11-17 09:47; PCB, assembly and setup fees not included.
 
@@ -25,7 +25,7 @@
 | D5 | 1 | BZX84C5V1 | SMD |  |  |  |  |  | ok | ok | DNP |
 | D8,D9 | 2 | 1N5819WS | SMD | C191023 | Basic | 3753450 | 0.0124 | 0.40 | ok | ok |  |
 | D10 | 1 | SMAJ5.0A | SMD | C19077523 | Promotional Extended | 232979 | 0.0407 | 0.57 | ok | ok |  |
-| J2 | 1 | USB_B_Mini | SMD | C5120592 | Extended | 1049 | 1.7627 | 17.63 | ok | missing: ${THE78MOLE_LIBS}/3dmodels/WE-65100516121_Mini-B-USB.stp |  |
+| J2 | 1 | USB_B_Mini | SMD | C105424 | Extended | 14588 | 0.1321 | 1.32 | ok | missing: ${THE78MOLE_LIBS}/3dmodels/WE-65100516121_Mini-B-USB.stp |  |
 | J4 | 1 | DEBUG | THT |  |  |  |  |  | ok | ok | DNP |
 | J5 | 1 | ATS | THT |  |  |  |  |  | ok | ok | DNP |
 | J6 | 1 | TSENS | THT | C6074290 | Extended | 0 |  |  | ok | missing: ${THE78MOLE_LIBS}/3dmodels/WAGO_2086-1208.stp | DNP |

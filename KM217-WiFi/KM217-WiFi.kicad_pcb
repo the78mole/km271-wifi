@@ -1329,7 +1329,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.we-online.com/components/products/datasheet/65100516121.pdf"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2103051832_Jing-Extension-of-the-Electronic-Co--920-462A2021S10108_C105424.pdf"
 			(at 0 0 180)
 			(layer "F.Fab")
 			(hide yes)
@@ -1353,7 +1353,7 @@
 				)
 			)
 		)
-		(property "MPN" "65100516121"
+		(property "MPN" "920-462A2021S10108"
 			(at 156.6 192.2 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -1365,7 +1365,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Wuerth"
+		(property "Manufacturer" "Jing Extension of the Electronic Co."
 			(at 156.6 192.2 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -1389,7 +1389,7 @@
 				)
 			)
 		)
-		(property "Reichelt" "USB BWM SMD"
+		(property "Reichelt" ""
 			(at 156.6 192.2 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -1401,7 +1401,7 @@
 				)
 			)
 		)
-		(property "Price" "1,728"
+		(property "Price" ""
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -1427,7 +1427,7 @@
 				)
 			)
 		)
-		(property "JLC" "C5120592"
+		(property "JLC" "C105424"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -1440,7 +1440,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C5120592"
+		(property "LCSC" "C105424"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -1453,7 +1453,7 @@
 				)
 			)
 		)
-		(property "LCSCstock" "1063"
+		(property "LCSCstock" "14588"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -1466,7 +1466,7 @@
 				)
 			)
 		)
-		(property "LCSCprice" "2.047"
+		(property "LCSCprice" "0.1321"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")

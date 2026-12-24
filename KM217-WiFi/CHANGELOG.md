@@ -9,6 +9,7 @@
 	  * J3 power select header removed, USB VBUS and Buderus 5V combined by D8/D9 (BAT760)
 	  * D10 SMAJ5.0A TVS on the Buderus 5V input
     - USB
+	  * J2 Mini-USB-B: Jing Extension 920-462A2021S10108 (LCSC C105424) replaces Würth 65100516121 (C5120592); same land pattern, footprint unchanged
 	  * U10 CP2102N USB-serial converter on J2, connected to UART0 (R76/R77)
 	  * CP2102N self-powered: VREGIN and VDD on +3V3, VBUS sensed via R71/R72 (22K1/47K5); R73 1K RSTb pull-up, C5 4u7
 	  * Q1/Q2 auto-reset/boot circuit for EN/IO0 (R82, R84-R86)
