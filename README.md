@@ -1,5 +1,9 @@
 # KM271-WiFi (WiFi enabled replacement for the KM271)
 
+<p align="center">
+  <a href="https://the78mole.github.io/km271-wifi/"><img src="https://img.shields.io/badge/%F0%9F%93%96%20Documentation-the78mole.github.io%2Fkm271--wifi-ff5722?style=for-the-badge" alt="Documentation on GitHub Pages" height="48"></a>
+</p>
+
 ![Buderus Logamatic 2107 M grey](IMG/Logamatic_2107M_grey.PNG)
 
 [![Current Release](https://img.shields.io/github/release/the78mole/km271-wifi.svg)](https://github.com/the78mole/km271-wifi/releases/latest)    
