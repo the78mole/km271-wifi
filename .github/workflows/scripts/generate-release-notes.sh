@@ -6,21 +6,29 @@ VERSION_TAG="$2"
 GITHUB_SHA="$3"
 GITHUB_REF_NAME="$4"
 GITHUB_REPOSITORY="$5"
+# Optional, set by release-component.yml
+RELEASE_TITLE="${RELEASE_TITLE:-KM271-WiFi Hardware Release}"
+CHANGE_PATHS="${CHANGE_PATHS:-}"
+COMPATIBILITY="${COMPATIBILITY:-}"
 
 echo "📝 Generating release notes..."
 
 # Get recent commits for changelog
-CHANGELOG=$(git log --oneline -10 --pretty=format:"- %s" | head -5)
+# (only commits touching this component, if its paths are known)
+# shellcheck disable=SC2086
+CHANGELOG=$(git log --oneline -10 --pretty=format:"- %s" -- ${CHANGE_PATHS} | head -5)
 
 # Start building release notes
 cat > release-notes.md << EOF
-# KM271-WiFi Hardware Release ${VERSION}
+# ${RELEASE_TITLE} ${VERSION}
 
 **Release Date**: $(date -u '+%Y-%m-%d %H:%M:%S UTC')  
 **Git Commit**: $(echo "${GITHUB_SHA}" | cut -c1-8)  
-**Branch**: ${GITHUB_REF_NAME}
-**Version**: ${VERSION}
-
+**Branch**: ${GITHUB_REF_NAME}  
+**Tag**: ${VERSION_TAG}
+${COMPATIBILITY:+
+**Compatibility**: ${COMPATIBILITY}
+}
 ## 🔧 Hardware Components
 
 This release includes production-ready files for:
@@ -62,6 +70,7 @@ EOF
 done
 
 # Continue with rest of release notes
+if compgen -G "final-release/*Documentation-${VERSION}.zip" >/dev/null; then
 cat >> release-notes.md << EOF
 ## 📚 Documentation
 
@@ -70,6 +79,10 @@ cat >> release-notes.md << EOF
 - Getting started guides
 - Component datasheets and references
 
+EOF
+fi
+
+cat >> release-notes.md << EOF
 ## 📦 Release Assets
 
 | Asset | Description | Format |

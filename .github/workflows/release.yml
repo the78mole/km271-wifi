@@ -1,5 +1,15 @@
 name: KM217-WiFi Hardware Release
 
+# Every hardware component has its own version and tag namespace:
+#
+#   main board        v2.0.0, v2.0.1, ...       "Latest" release, README badge
+#   W5500 extension   w5500/v0.1.0, ...         never marked as "Latest"
+#
+# A push to main only releases the components whose files changed. The
+# release itself is built by release-component.yml. To add another
+# extension, add its paths below, a detection line in the "changes" job and
+# one more job like "w5500".
+
 on:
   push:
     branches: [ main ]
@@ -10,305 +20,109 @@ on:
       - '!EXTENSIONS/ETH_W5500/req/**'
       - 'DOC/**'
       - '.github/workflows/release.yml'
+      - '.github/workflows/release-component.yml'
+  workflow_dispatch:
+    inputs:
+      component:
+        description: 'Component to release'
+        type: choice
+        options: [ board, w5500, all ]
+        default: board
 
 permissions:
   contents: write
   actions: read
 
 jobs:
-  version:
-    name: 🏷️ Generate Release Version
+  changes:
+    name: 🔍 Detect changed components
     runs-on: ubuntu-latest
     outputs:
-      version: ${{ steps.semver.outputs.version }}
-      version_tag: ${{ steps.semver.outputs.version_tag }}
+      board: ${{ steps.detect.outputs.board }}
+      w5500: ${{ steps.detect.outputs.w5500 }}
+      board_last_version: ${{ steps.detect.outputs.board_last_version }}
     steps:
     - name: 📥 Checkout Repository
       uses: actions/checkout@v7
       with:
         fetch-depth: 0
-        
-    - name: 🏷️ Generate release version
-      id: semver
-      uses: paulhatch/semantic-version@v6.0.7
-      with:
-        branch: main
-        tag_prefix: "v"
-        version_format: "${major}.${minor}.${patch}"
-        major_pattern: "/^(feat|fix|refactor)!:/"
-        minor_pattern: "/^feat:/"
-        bump_each_commit: true
-        search_commit_body: true
 
-  load-config:
-    name: 📋 Load Project Configuration
-    runs-on: ubuntu-latest
-    outputs:
-      matrix: ${{ steps.set-matrix.outputs.matrix }}
-    steps:
-      - name: 📥 Checkout Repository
-        uses: actions/checkout@v7
-        
-      - name: 🔧 Install yq
-        run: |
-          # Use GitHub's official method to install yq (architecture-agnostic)
-          sudo snap install yq || {
-            # Fallback: manual installation with architecture detection
-            ARCH=$(uname -m)
-            case $ARCH in
-              x86_64) YQ_ARCH="amd64" ;;
-              aarch64|arm64) YQ_ARCH="arm64" ;;
-              *) echo "Unsupported architecture: $ARCH" && exit 1 ;;
-            esac
-            sudo wget -qO /usr/local/bin/yq "https://github.com/mikefarah/yq/releases/latest/download/yq_linux_${YQ_ARCH}"
-            sudo chmod +x /usr/local/bin/yq
-          }
-          
-      - name: 📋 Load KiCad Projects Matrix
-        id: set-matrix
-        run: |
-          chmod +x .github/workflows/scripts/load-kicad-projects.sh
-          MATRIX=$(.github/workflows/scripts/load-kicad-projects.sh --filter enabled)
-          echo "matrix=$MATRIX" >> $GITHUB_OUTPUT
-          echo "Loaded matrix: $MATRIX"
-
-  hardware-build:
-    name: 🔧 Hardware Build & Export
-    runs-on: ubuntu-latest
-    needs: [version, load-config]
-    container:
-      image: ghcr.io/the78mole/kicaddev:1.7.0
-    
-    strategy:
-      matrix: 
-        include: ${{ fromJson(needs.load-config.outputs.matrix).include }}
-      fail-fast: false
-      
-    steps:
-    - name: 📥 Checkout Repository
-      uses: actions/checkout@v7
-      with:
-        fetch-depth: 0
-        
-    - name: 🔍 Check KiCad Project Files
-      run: |
-        ./.github/workflows/scripts/check-kicad-files.sh \
-          --name "${{ matrix.name }}" \
-          --path "${{ matrix.path }}" \
-          --description "${{ matrix.description }}"
-        
-    - name: 🧹 Clean Export Directory
-      run: |
-        ./.github/workflows/scripts/clean-export-dirs.sh \
-          --name "${{ matrix.name }}" \
-          --path "${{ matrix.path }}" \
-          --description "${{ matrix.description }}"
-        
-    - name: 🏷️ Set Release Revision
-      run: |
-        ./.github/workflows/scripts/set-release-revision.sh \
-          --name "${{ matrix.name }}" \
-          --path "${{ matrix.path }}" \
-          --version "${{ needs.version.outputs.version }}"
-        
-    - name: 📐 Export Schematics PDF
-      run: |
-        ./.github/workflows/scripts/export-schematics.sh \
-          --name "${{ matrix.name }}" \
-          --path "${{ matrix.path }}" \
-          --description "${{ matrix.description }}"
-        
-    - name: 🔧 Export Gerber Files
-      run: |
-        ./.github/workflows/scripts/export-gerber.sh \
-          --name "${{ matrix.name }}" \
-          --path "${{ matrix.path }}" \
-          --description "${{ matrix.description }}"
-        
-    - name: 🏭 Build JLCPCB Order Package
-      run: |
-        ./.github/workflows/scripts/export-jlcpcb.sh \
-          --name "${{ matrix.name }}" \
-          --path "${{ matrix.path }}" \
-          --description "${{ matrix.description }}"
-        
-    - name: 📄 Export PCB PDF
-      run: |
-        ./.github/workflows/scripts/export-pcb-pdf.sh \
-          --name "${{ matrix.name }}" \
-          --path "${{ matrix.path }}" \
-          --description "${{ matrix.description }}"
-        
-    - name: 🖼️ Export PCB Images
-      run: |
-        ./.github/workflows/scripts/export-pcb-images.sh \
-          --name "${{ matrix.name }}" \
-          --path "${{ matrix.path }}" \
-          --description "${{ matrix.description }}"
-        
-    - name: 🧊 Render 3D Views
-      run: |
-        ./.github/workflows/scripts/export-3d-renders.sh \
-          --name "${{ matrix.name }}" \
-          --path "${{ matrix.path }}" \
-          --description "${{ matrix.description }}"
-        
-    - name: 🎯 Export 3D Models
-      run: |
-        ./.github/workflows/scripts/export-3d-models.sh \
-          --name "${{ matrix.name }}" \
-          --path "${{ matrix.path }}" \
-          --description "${{ matrix.description }}"
-        
-    - name: 📊 Generate Production Summary
-      run: |
-        ./.github/workflows/scripts/generate-production-summary.sh \
-          --name "${{ matrix.name }}" \
-          --path "${{ matrix.path }}" \
-          --description "${{ matrix.description }}" \
-          --sha "${GITHUB_SHA}" \
-          --ref "${{ github.ref_name }}"
-        
-    - name: 🧪 Validate Export Files
-      run: |
-        ./.github/workflows/scripts/validate-export-files.sh \
-          --name "${{ matrix.name }}" \
-          --path "${{ matrix.path }}" \
-          --description "${{ matrix.description }}"
-        
-    - name: 📦 Create Release Package
-      run: |
-        ./.github/workflows/scripts/create-release-package.sh \
-          --name "${{ matrix.name }}" \
-          --path "${{ matrix.path }}" \
-          --description "${{ matrix.description }}" \
-          --sha "${GITHUB_SHA}" \
-          --ref "${{ github.ref_name }}"
-        
-    - name: 📤 Upload Release Artifacts
-      uses: actions/upload-artifact@v7
-      if: ${{ ! env.ACT }}
-      with:
-        name: ${{ matrix.name }}-release-${{ needs.version.outputs.version }}
-        path: |
-          release-staging/${{ matrix.name }}/
-        retention-days: 90
-        
-  documentation-build:
-    name: 📚 Documentation Build
-    runs-on: ubuntu-latest
-    needs: [version]
-
-    steps:
-    - name: 📥 Checkout Repository
-      uses: actions/checkout@v7
-
-    - name: 🧰 Install pandoc and WeasyPrint
-      run: |
-        sudo apt-get update -qq
-        sudo apt-get install -y -qq pandoc weasyprint fonts-dejavu
-
-    - name: 🔍 Check Documentation Files
-      run: ./.github/workflows/scripts/check-documentation.sh
-
-    - name: 📝 Convert Markdown to PDF
-      run: |
-        ./.github/workflows/scripts/build-markdown-pdf.sh \
-          --version "${{ needs.version.outputs.version }}" \
-          --out build/docs-pdf
-
-    - name: 📦 Package Documentation for Release
-      run: |
-        ./.github/workflows/scripts/package-documentation.sh \
-          "${GITHUB_SHA}" \
-          "${{ github.ref_name }}" \
-          "${{ needs.version.outputs.version }}"
-        
-    - name: 📤 Upload Documentation Release
-      uses: actions/upload-artifact@v7
-      with:
-        name: Documentation-release-${{ needs.version.outputs.version }}
-        path: |
-          release-staging/Documentation/
-        retention-days: 90
-        
-  create-release:
-    name: 🚀 Create GitHub Release
-    runs-on: ubuntu-latest
-    needs: [version, hardware-build, documentation-build]
-    
-    steps:
-    - name: 📥 Checkout Repository
-      uses: actions/checkout@v7
-      with:
-        fetch-depth: 0
-        
-    - name: 📥 Download All Artifacts
-      uses: actions/download-artifact@v8
-      with:
-        path: release-artifacts/
-        
-    - name: 📦 Prepare Release Assets
-      run: |
-        ./.github/workflows/scripts/prepare-release-assets.sh \
-          "${{ needs.version.outputs.version }}"
-        
-    - name: 🧪 Local Build Test Summary (act only)
-      if: ${{ env.ACT }}
-      run: |
-        ./.github/workflows/scripts/local-test-summary.sh \
-          "${{ needs.version.outputs.version }}" \
-          "${{ github.repository }}"
-        
-    - name: 📝 Generate Release Notes
-      run: |
-        ./.github/workflows/scripts/generate-release-notes.sh \
-          "${{ needs.version.outputs.version }}" \
-          "${{ needs.version.outputs.version_tag }}" \
-          "${GITHUB_SHA}" \
-          "${{ github.ref_name }}" \
-          "${{ github.repository }}"
-        
-    - name: 🚀 Create GitHub Release
-      uses: softprops/action-gh-release@v3
-      if: ${{ ! env.ACT }}
-      with:
-        tag_name: ${{ needs.version.outputs.version_tag }}
-        name: KM271-WiFi Hardware Release ${{ needs.version.outputs.version }}
-        body_path: release-notes.md
-        draft: false
-        prerelease: false
-        files: |
-          final-release/*.zip
-          final-release/*.pdf
-          final-release/*.csv
-          final-release/*.png
-          final-release/checksums.txt
+    - name: 🔍 Detect
+      id: detect
       env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        
-    - name: 📊 Release Summary
+        EVENT: ${{ github.event_name }}
+        COMPONENT: ${{ inputs.component }}
+        BEFORE: ${{ github.event.before }}
       run: |
-        echo "📊 Release Summary"
-        echo "=================="
-        echo "Release Tag: ${{ needs.version.outputs.version_tag }}"
-        echo "Version: ${{ needs.version.outputs.version }}"
-        echo "Commit: $(echo "${GITHUB_SHA}" | cut -c1-8)"
-        echo "Assets:"
-        ls -la final-release/
-        echo ""
-        echo "✅ Release created successfully!"
-        echo "🔗 Release URL: https://github.com/${{ github.repository }}/releases/tag/${{ needs.version.outputs.version_tag }}"
+        if [ "$EVENT" = "workflow_dispatch" ]; then
+          BOARD=false; W5500=false
+          case "$COMPONENT" in
+            board) BOARD=true ;;
+            w5500) W5500=true ;;
+            all)   BOARD=true; W5500=true ;;
+          esac
+        else
+          if [ -z "$BEFORE" ] || [[ "$BEFORE" =~ ^0+$ ]] || ! git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+            BEFORE="${GITHUB_SHA}~1"
+          fi
+          FILES=$(git diff --name-only "$BEFORE" "$GITHUB_SHA")
+          echo "Changed files since ${BEFORE}:"; echo "$FILES"
+          match() { echo "$FILES" | grep -E "$1" | grep -vE "$2" | grep -q . && echo true || echo false; }
+          BOARD=$(match '^(KM217-WiFi/|DOC/|\.github/workflows/release(-component)?\.yml$)' '^KM217-WiFi/req/')
+          W5500=$(match '^EXTENSIONS/ETH_W5500/' '^EXTENSIONS/ETH_W5500/req/')
+        fi
+        LAST=$(git tag -l 'v*' --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n1 || true)
+        echo "board=${BOARD}" >> "$GITHUB_OUTPUT"
+        echo "w5500=${W5500}" >> "$GITHUB_OUTPUT"
+        echo "board_last_version=${LAST#v}" >> "$GITHUB_OUTPUT"
+        echo "🏷️ board: ${BOARD} (last ${LAST:-none}), w5500: ${W5500}"
+
+  board:
+    name: 🟦 Main board
+    needs: [changes]
+    if: ${{ needs.changes.outputs.board == 'true' }}
+    permissions:
+      contents: write
+      actions: read
+    uses: ./.github/workflows/release-component.yml
+    with:
+      name: KM217-WiFi
+      path: KM217-WiFi
+      description: Main KM217-WiFi Board
+      tag_prefix: 'v'
+      change_path: 'KM217-WiFi DOC .github/workflows'
+      release_title: KM271-WiFi Hardware Release
+      make_latest: true
+      with_docs: true
+
+  w5500:
+    name: 🟩 W5500 Ethernet extension
+    needs: [changes]
+    if: ${{ needs.changes.outputs.w5500 == 'true' }}
+    permissions:
+      contents: write
+      actions: read
+    uses: ./.github/workflows/release-component.yml
+    with:
+      name: ETH_W5500
+      path: EXTENSIONS/ETH_W5500
+      description: Ethernet Extension Board
+      tag_prefix: 'w5500/v'
+      change_path: 'EXTENSIONS/ETH_W5500'
+      initial_version: '0.1.0'
+      release_title: W5500 Ethernet Extension
+      make_latest: false
+      compatibility: 'Fits KM271-WiFi main board v2.x (ESP32-S3) without modification, and v0.1.0 (ESP32) with the fix bridge described in the extension README.'
 
   requirements:
     name: 📋 Publish Requirements to Pages
-    needs: [version, create-release]
-    if: ${{ ! github.event.act }}
+    needs: [changes, board, w5500]
+    if: ${{ !cancelled() && ! github.event.act && (needs.board.result == 'success' || needs.w5500.result == 'success') }}
     permissions:
       contents: read
       pages: write
       id-token: write
     uses: ./.github/workflows/requirements.yml
     with:
-      version: ${{ needs.version.outputs.version }}
+      version: ${{ needs.board.outputs.version || needs.changes.outputs.board_last_version }}
       deploy: true

@@ -1,0 +1,352 @@
+name: Component Release (reusable)
+
+# Builds and publishes the release of ONE hardware component. Every component
+# has its own tag namespace and version line:
+#
+#   main board        v2.0.0, v2.0.1, ...        (tag_prefix "v")
+#   W5500 extension   w5500/v0.1.0, ...          (tag_prefix "w5500/v")
+#
+# The version is computed with paulhatch/semantic-version from the commits
+# since the last tag of that prefix that touch change_path, using the same
+# commit rules as before (feat!/fix!/refactor! = major, feat = minor, else
+# patch). Without any tag of that prefix yet, initial_version is used.
+# Called from release.yml, which decides which components changed.
+
+on:
+  workflow_call:
+    inputs:
+      name:
+        description: 'KiCad project name (as in kicad-projects.yml)'
+        type: string
+        required: true
+      path:
+        description: 'KiCad project directory'
+        type: string
+        required: true
+      description:
+        type: string
+        required: true
+      tag_prefix:
+        description: 'Tag prefix of this component, e.g. "v" or "w5500/v"'
+        type: string
+        required: true
+      change_path:
+        description: 'Space separated paths whose commits count for the version'
+        type: string
+        required: true
+      initial_version:
+        description: 'Version used when no tag with tag_prefix exists yet'
+        type: string
+        default: '0.1.0'
+      release_title:
+        description: 'Release name prefix, the version is appended'
+        type: string
+        required: true
+      make_latest:
+        description: 'Mark as "Latest" release (only the main board should)'
+        type: boolean
+        default: false
+      with_docs:
+        description: 'Build and attach the user documentation (DOC/)'
+        type: boolean
+        default: false
+      compatibility:
+        description: 'Compatibility note for the release notes'
+        type: string
+        default: ''
+    outputs:
+      version:
+        value: ${{ jobs.version.outputs.version }}
+      version_tag:
+        value: ${{ jobs.version.outputs.version_tag }}
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  version:
+    name: 🏷️ Generate Release Version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.result.outputs.version }}
+      version_tag: ${{ steps.result.outputs.version_tag }}
+    steps:
+    - name: 📥 Checkout Repository
+      uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+
+    - name: 🔍 Look for earlier tags of this component
+      id: last
+      env:
+        PREFIX: ${{ inputs.tag_prefix }}
+      run: |
+        LAST=$(git tag -l "${PREFIX}*" --sort=-v:refname \
+          | grep -E "^${PREFIX//./\\.}[0-9]+\.[0-9]+\.[0-9]+$" | head -n1 || true)
+        echo "last=${LAST}" >> "$GITHUB_OUTPUT"
+        echo "Last tag with prefix '${PREFIX}': ${LAST:-none}"
+
+    - name: 🏷️ Generate release version
+      id: semver
+      if: ${{ steps.last.outputs.last != '' }}
+      uses: paulhatch/semantic-version@v6.0.7
+      with:
+        branch: main
+        tag_prefix: ${{ inputs.tag_prefix }}
+        change_path: ${{ inputs.change_path }}
+        version_format: "${major}.${minor}.${patch}"
+        major_pattern: "/^(feat|fix|refactor)!:/"
+        minor_pattern: "/^feat:/"
+        bump_each_commit: true
+        search_commit_body: true
+
+    - name: 🏷️ Select version
+      id: result
+      env:
+        PREFIX: ${{ inputs.tag_prefix }}
+        SEMVER: ${{ steps.semver.outputs.version }}
+        INITIAL: ${{ inputs.initial_version }}
+      run: |
+        VERSION="${SEMVER:-$INITIAL}"
+        echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+        echo "version_tag=${PREFIX}${VERSION}" >> "$GITHUB_OUTPUT"
+        echo "🏷️ ${{ inputs.name }}: ${PREFIX}${VERSION}"
+
+  hardware-build:
+    name: 🔧 Hardware Build & Export
+    runs-on: ubuntu-latest
+    needs: [version]
+    container:
+      image: ghcr.io/the78mole/kicaddev:1.7.0
+
+    steps:
+    - name: 📥 Checkout Repository
+      uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+        
+    - name: 🔍 Check KiCad Project Files
+      run: |
+        ./.github/workflows/scripts/check-kicad-files.sh \
+          --name "${{ inputs.name }}" \
+          --path "${{ inputs.path }}" \
+          --description "${{ inputs.description }}"
+        
+    - name: 🧹 Clean Export Directory
+      run: |
+        ./.github/workflows/scripts/clean-export-dirs.sh \
+          --name "${{ inputs.name }}" \
+          --path "${{ inputs.path }}" \
+          --description "${{ inputs.description }}"
+        
+    - name: 🏷️ Set Release Revision
+      run: |
+        ./.github/workflows/scripts/set-release-revision.sh \
+          --name "${{ inputs.name }}" \
+          --path "${{ inputs.path }}" \
+          --version "${{ needs.version.outputs.version }}"
+        
+    - name: 📐 Export Schematics PDF
+      run: |
+        ./.github/workflows/scripts/export-schematics.sh \
+          --name "${{ inputs.name }}" \
+          --path "${{ inputs.path }}" \
+          --description "${{ inputs.description }}"
+        
+    - name: 🔧 Export Gerber Files
+      run: |
+        ./.github/workflows/scripts/export-gerber.sh \
+          --name "${{ inputs.name }}" \
+          --path "${{ inputs.path }}" \
+          --description "${{ inputs.description }}"
+        
+    - name: 🏭 Build JLCPCB Order Package
+      run: |
+        ./.github/workflows/scripts/export-jlcpcb.sh \
+          --name "${{ inputs.name }}" \
+          --path "${{ inputs.path }}" \
+          --description "${{ inputs.description }}"
+        
+    - name: 📄 Export PCB PDF
+      run: |
+        ./.github/workflows/scripts/export-pcb-pdf.sh \
+          --name "${{ inputs.name }}" \
+          --path "${{ inputs.path }}" \
+          --description "${{ inputs.description }}"
+        
+    - name: 🖼️ Export PCB Images
+      run: |
+        ./.github/workflows/scripts/export-pcb-images.sh \
+          --name "${{ inputs.name }}" \
+          --path "${{ inputs.path }}" \
+          --description "${{ inputs.description }}"
+        
+    - name: 🧊 Render 3D Views
+      run: |
+        ./.github/workflows/scripts/export-3d-renders.sh \
+          --name "${{ inputs.name }}" \
+          --path "${{ inputs.path }}" \
+          --description "${{ inputs.description }}"
+        
+    - name: 🎯 Export 3D Models
+      run: |
+        ./.github/workflows/scripts/export-3d-models.sh \
+          --name "${{ inputs.name }}" \
+          --path "${{ inputs.path }}" \
+          --description "${{ inputs.description }}"
+        
+    - name: 📊 Generate Production Summary
+      run: |
+        ./.github/workflows/scripts/generate-production-summary.sh \
+          --name "${{ inputs.name }}" \
+          --path "${{ inputs.path }}" \
+          --description "${{ inputs.description }}" \
+          --sha "${GITHUB_SHA}" \
+          --ref "${{ github.ref_name }}"
+        
+    - name: 🧪 Validate Export Files
+      run: |
+        ./.github/workflows/scripts/validate-export-files.sh \
+          --name "${{ inputs.name }}" \
+          --path "${{ inputs.path }}" \
+          --description "${{ inputs.description }}"
+        
+    - name: 📦 Create Release Package
+      run: |
+        ./.github/workflows/scripts/create-release-package.sh \
+          --name "${{ inputs.name }}" \
+          --path "${{ inputs.path }}" \
+          --description "${{ inputs.description }}" \
+          --sha "${GITHUB_SHA}" \
+          --ref "${{ github.ref_name }}"
+        
+    - name: 📤 Upload Release Artifacts
+      uses: actions/upload-artifact@v7
+      if: ${{ ! env.ACT }}
+      with:
+        name: ${{ inputs.name }}-release-${{ needs.version.outputs.version }}
+        path: |
+          release-staging/${{ inputs.name }}/
+        retention-days: 90
+        
+  documentation-build:
+    name: 📚 Documentation Build
+    runs-on: ubuntu-latest
+    needs: [version]
+    if: ${{ inputs.with_docs }}
+
+    steps:
+    - name: 📥 Checkout Repository
+      uses: actions/checkout@v7
+
+    - name: 🧰 Install pandoc and WeasyPrint
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq pandoc weasyprint fonts-dejavu
+
+    - name: 🔍 Check Documentation Files
+      run: ./.github/workflows/scripts/check-documentation.sh
+
+    - name: 📝 Convert Markdown to PDF
+      run: |
+        ./.github/workflows/scripts/build-markdown-pdf.sh \
+          --version "${{ needs.version.outputs.version }}" \
+          --out build/docs-pdf
+
+    - name: 📦 Package Documentation for Release
+      run: |
+        ./.github/workflows/scripts/package-documentation.sh \
+          "${GITHUB_SHA}" \
+          "${{ github.ref_name }}" \
+          "${{ needs.version.outputs.version }}"
+        
+    - name: 📤 Upload Documentation Release
+      uses: actions/upload-artifact@v7
+      with:
+        name: Documentation-release-${{ needs.version.outputs.version }}
+        path: |
+          release-staging/Documentation/
+        retention-days: 90
+        
+  create-release:
+    name: 🚀 Create GitHub Release
+    runs-on: ubuntu-latest
+    needs: [version, hardware-build, documentation-build]
+    if: ${{ !cancelled() && needs.hardware-build.result == 'success' && needs.documentation-build.result != 'failure' }}
+
+    steps:
+    - name: 📥 Checkout Repository
+      uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+
+    - name: 📥 Download hardware artifacts
+      uses: actions/download-artifact@v8
+      with:
+        name: ${{ inputs.name }}-release-${{ needs.version.outputs.version }}
+        path: release-artifacts/${{ inputs.name }}-release-${{ needs.version.outputs.version }}/
+
+    - name: 📥 Download documentation artifacts
+      if: ${{ inputs.with_docs }}
+      uses: actions/download-artifact@v8
+      with:
+        name: Documentation-release-${{ needs.version.outputs.version }}
+        path: release-artifacts/Documentation-release-${{ needs.version.outputs.version }}/
+
+    - name: 📦 Prepare Release Assets
+      run: |
+        ./.github/workflows/scripts/prepare-release-assets.sh \
+          "${{ needs.version.outputs.version }}"
+
+    - name: 🧪 Local Build Test Summary (act only)
+      if: ${{ env.ACT }}
+      run: |
+        ./.github/workflows/scripts/local-test-summary.sh \
+          "${{ needs.version.outputs.version }}" \
+          "${{ github.repository }}"
+
+    - name: 📝 Generate Release Notes
+      env:
+        RELEASE_TITLE: ${{ inputs.release_title }}
+        CHANGE_PATHS: ${{ inputs.change_path }}
+        COMPATIBILITY: ${{ inputs.compatibility }}
+      run: |
+        ./.github/workflows/scripts/generate-release-notes.sh \
+          "${{ needs.version.outputs.version }}" \
+          "${{ needs.version.outputs.version_tag }}" \
+          "${GITHUB_SHA}" \
+          "${{ github.ref_name }}" \
+          "${{ github.repository }}"
+
+    - name: 🚀 Create GitHub Release
+      uses: softprops/action-gh-release@v3
+      if: ${{ ! env.ACT }}
+      with:
+        tag_name: ${{ needs.version.outputs.version_tag }}
+        name: ${{ inputs.release_title }} ${{ needs.version.outputs.version }}
+        body_path: release-notes.md
+        draft: false
+        prerelease: false
+        make_latest: ${{ inputs.make_latest && 'true' || 'false' }}
+        files: |
+          final-release/*.zip
+          final-release/*.pdf
+          final-release/*.csv
+          final-release/*.png
+          final-release/checksums.txt
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: 📊 Release Summary
+      run: |
+        echo "📊 Release Summary"
+        echo "=================="
+        echo "Release Tag: ${{ needs.version.outputs.version_tag }}"
+        echo "Version: ${{ needs.version.outputs.version }}"
+        echo "Commit: $(echo "${GITHUB_SHA}" | cut -c1-8)"
+        echo "Latest: ${{ inputs.make_latest }}"
+        echo "Assets:"
+        ls -la final-release/
+        echo ""
+        echo "🔗 Release URL: https://github.com/${{ github.repository }}/releases/tag/${{ needs.version.outputs.version_tag }}"

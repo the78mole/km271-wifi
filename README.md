@@ -6,7 +6,8 @@
 
 ![Buderus Logamatic 2107 M grey](IMG/Logamatic_2107M_grey.PNG)
 
-[![Current Release](https://img.shields.io/github/release/the78mole/km271-wifi.svg)](https://github.com/the78mole/km271-wifi/releases/latest)
+[![Main board release](https://img.shields.io/github/v/release/the78mole/km271-wifi?filter=v*&label=main%20board)](https://github.com/the78mole/km271-wifi/releases/latest)
+[![W5500 extension release](https://img.shields.io/github/v/release/the78mole/km271-wifi?filter=w5500%2F*&label=W5500%20extension&color=2e7d32)](https://github.com/the78mole/km271-wifi/releases?q=w5500&expanded=true)
 [![GitHub Release Date](https://img.shields.io/github/release-date/the78mole/km271-wifi)](https://github.com/the78mole/km271-wifi/releases/latest)
 [![Release](https://img.shields.io/github/actions/workflow/status/the78mole/km271-wifi/release.yml?label=release%20build)](https://github.com/the78mole/km271-wifi/actions/workflows/release.yml)
 [![Pages](https://img.shields.io/github/actions/workflow/status/the78mole/km271-wifi/requirements.yml?label=pages)](https://github.com/the78mole/km271-wifi/actions/workflows/requirements.yml)
