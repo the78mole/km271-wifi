@@ -39,7 +39,7 @@ For more details, have a look in the:
   * [requirements and architecture](KM217-WiFi/req/README.md) (StrictDoc, rendered on GitHub Pages with every release)
   * [interactive BOM](https://htmlpreview.github.io/?https://github.com/the78mole/km271-wifi/blob/main/KM217-WiFi/bom/ibom_0.1.0.html)
 
-If you bought the board in my tindie store, you could find a how-to to get it running [here](https://the78mole.de/projects/km271-wifi-howto/)
+A how-to for getting the module running is also on my [blog](https://the78mole.de/projects/km271-wifi-howto/).
 
 ![KM271-WiFi_0.1.0](IMG/KM271-WiFi-0.1.0.jpg)
 
@@ -51,7 +51,7 @@ The JLCPCB BOM is generated from the schematic with `scripts/export-jlc-bom.sh` 
 
 ## Extensions
 
-There is now an Extension to add wired Ethernet to the board. The prototype already works, availability in tindie store will still take some time...
+The [Ethernet extension (W5500)](EXTENSIONS/ETH_W5500/README.md) adds wired networking via the extension header J7. All extensions and a guide to build your own are on the [documentation site](https://the78mole.github.io/km271-wifi/extensions/index.html).
 
 ![KM271-WiFi_0.1.0_ETH-Ext](IMG/KM271-WiFi-0.1.0-ETH-Ext.jpg)
 
@@ -138,7 +138,7 @@ Replace the multiplier by the calculated value and you will get more exact value
   - [KM271-WiFi WebTools (Flashing)](https://the78mole.github.io/ESPhome-KM271-WiFi/)
   - [KM271-Firmware ESPhome Component (GitHub)](https://github.com/the78mole/esphome_components)
 
-You can buy the module on [Tindie](https://www.tindie.com/products/the78mole/buderus-km217-wifi-replacement/) (if available).
+Hardware v2.0 still has to be produced; there are no reservations or pre-orders. For news, follow me on [Ko-fi](https://ko-fi.com/the78mole).
 
 ## Star History
 

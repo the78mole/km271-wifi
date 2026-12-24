@@ -49,6 +49,7 @@ find IMG -maxdepth 1 -type f ! -name '*.xcf' -exec cp {} "${SRC}/IMG/" \;
 mkdir -p "${SRC}/EXTENSIONS/ETH_W5500" "${SRC}/KM217-WiFi"
 cp EXTENSIONS/ETH_W5500/README.md "${SRC}/EXTENSIONS/ETH_W5500/"
 cp -r EXTENSIONS/ETH_W5500/IMG "${SRC}/EXTENSIONS/ETH_W5500/IMG"
+cp EXTENSIONS/Outline.svg "${SRC}/EXTENSIONS/"
 cp KM217-WiFi/CHANGELOG.md "${SRC}/KM217-WiFi/"
 
 DL="${SRC}/downloads"

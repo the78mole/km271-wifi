@@ -27,7 +27,7 @@ assignees: ''
 ### 🔧 Hardware Details
 **KM271-WiFi Version**: <!-- e.g., v0.1.0 -->
 **Manufacturing Source**: 
-- [ ] Tindie Store
+- [ ] Bought from the78mole
 - [ ] Self-manufactured
 - [ ] Other: ___________
 
