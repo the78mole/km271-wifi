@@ -5,6 +5,7 @@ Diese Seite untersucht das USB-Paar der S3-Platine (KM217-WiFi, 2 Lagen, 1,51 mm
 1. Leitungsimpedanz entlang der Bahn (single-ended und differenziell)
 2. was das für USB 2.0 Full-Speed bedeutet
 3. die Abstrahlung bei guter und schlechter Anpassung und bei streuendem FR4
+4. als Ergänzung die Richtcharakteristik der WLAN-Antenne des ESP32-S3-WROOM-1 auf dieser Platine
 
 Stand des Layouts: main vom 24.12.2026. Werkzeuge: eigener 2D-Feldlöser für die Querschnitte und [openEMS](https://www.openems.de) (FDTD, v0.37.0-114) für die 3D-Simulation. Die Skripte liegen in [`sim/`](sim/).
 
@@ -16,6 +17,7 @@ Signalpfad: J2 (Mini-USB) → U3 (TVS SRV05-4, im Signalweg) → JP1/JP2 (gebrü
 - **Für USB Full-Speed (12 Mbit/s) ist das unkritisch.** Der ESP32-S3 kann nur Full-Speed. Bei mindestens 4 ns Flankenzeit ist der rund 92 mm lange Pfad mit etwa 0,5 ns Laufzeit elektrisch kurz, Reflexionen klingen innerhalb der Flanke ab. Für High-Speed (480 Mbit/s) wäre die Führung ungeeignet, das spielt hier aber keine Rolle.
 - **Abstrahlung der Platine (ohne Kabel):** In allen untersuchten Fällen liegt sie **24 bis 35 dB unter CISPR 32 Klasse B** (10 m). Am meisten strahlt nicht die fehlangepasste Leitung, sondern ein **Flanken-Ungleichgewicht zwischen D+ und D−**, weil es Gleichtakt erzeugt.
 - **Anpassung** ändert die Abstrahlung nur um wenige dB, **FR4-Streuung** (εr 4,2–4,8, tanδ 0,02–0,03) um höchstens 1,7 dB.
+- **WLAN-Antenne:** Auf der Platine strahlt das Modul nahezu rundum mit höchstens 4,3 dBi Richtfaktor. Schwächste Richtung in der Platinenebene ist die Modulseite (rechts, etwa −5 dBi). Die Hauptplatinen-Masse verbessert den Strahlungswirkungsgrad gegenüber dem Modul allein deutlich (Modell: etwa 48 % statt 10 %).
 - **Ohne Kabel:** In der Praxis strahlt das USB-Kabel den Gleichtaktanteil weit besser ab als die Platine. Die Platinenwerte sind deshalb eine Untergrenze, kein Nachweis für das Gerät. Siehe [Grenzen und nächste Schritte](#grenzen-und-nächste-schritte).
 
 ## 1. Leitungsimpedanz
@@ -149,6 +151,40 @@ Bezug 100 Ω differenziell und 25 Ω Gleichtakt. Sdd11 ist gegen 100 Ω angegebe
 
 θ = 0° über der Bestückseite (+z), φ = 0° in Platinenlängsrichtung von J2 zum Modul (+x), φ = 90° zur Steckzunge (+y, KiCad-Koordinaten). Die 3D-Bilder oben zeigen das Koordinatensystem an der Platine und die Keulen mit linearem Radius. Bis einige 100 MHz zeigen beide Moden das Bild eines Dipols längs der Platine mit Nullstellen bei φ = 0°/180°, θ = 90°. Gegentakt hat bei 100 MHz sein Maximum senkrecht zur Platine (kleine Schleife).
 
+## 4. WLAN-Antenne des ESP32-S3-WROOM-1
+
+### Modell
+
+- **Antenne:** Meander-Inverted-F auf der Moduloberseite, Leiterzug nach dem Lagenbild des Moduls übernommen (Genauigkeit etwa ±0,1 mm, Leiterbreite 0,75 mm). Speisung und Kurzschluss liegen rechts, das offene Ende links. Die Antennenzone ist 6 mm tief und ragt über die Platinen-Oberkante hinaus.
+- **Modul:** Träger 0,8 mm FR4 (εr 4,4, tanδ 0,015, angenommen), GND-Fläche bis zur Antennenkante, Schirmblech als leitender Quader (Gesamthöhe 3,1 mm laut Datenblatt), über Pin 1, Pin 40 und das EP mit der Platinenmasse verbunden.
+- **Hauptplatine:** Kontur, GND-Füllungen beider Lagen und 449 GND-Vias aus der `.kicad_pcb`, FR4 εr 4,5, tanδ 0,02. Signalleitungen sind nicht enthalten.
+- **Speisung:** 50-Ω-Port direkt am Antennenfußpunkt. Das Anpassnetz auf dem Modul ist unbekannt und fehlt deshalb.
+- **Vergleich:** das Modul allein im Freiraum.
+- Gitter 0,25 mm an der Antenne, sonst bis 3 mm, 0,5 Mio. Zellen, etwa 3 min je Lauf.
+
+### Fußpunkt
+
+![S11 und Fußpunktimpedanz](07_antenne_s11.png)
+
+Die Antenne allein ist im Modell bei etwa 2,74 GHz resonant. Bei 2,44 GHz liegt die Fußpunktimpedanz bei etwa 230 + j120 Ω. Das passt zu einem Modul, das die Anpassung über ein eigenes Netzwerk herstellt. Teils kommt die Verschiebung auch vom angenommenen Modulträger. Die Wirkungsgrade unten gelten deshalb für die angenommene Leistung am Fußpunkt (Strahlungswirkungsgrad), nicht für den Gewinn im Betrieb.
+
+### Richtcharakteristik bei 2,442 GHz
+
+![Schnitte](08_antenne_schnitte.png)
+
+![3D-Keule](08b_antenne_3d.png)
+
+| | auf KM271-Platine | Modul allein |
+|---|---|---|
+| max. Richtfaktor | 4,3 dBi (Richtung Lötseite, nach links) | 3,7 dBi |
+| Strahlungswirkungsgrad (Modell) | 47–49 % | 10–11 % |
+| max. Gewinn bezogen auf die angenommene Leistung | 1,2 dBi | −6,1 dBi |
+
+- **In der Platinenebene** strahlt die Platine am stärksten zur Unterkante bzw. Steckzunge und nach links unten (+2 bis +3 dBi). Am schwächsten ist die Richtung zur Modulseite nach rechts mit etwa −5 dBi. Zur Antennenkante nach oben liegt sie bei etwa −1 dBi.
+- **Senkrecht zur Platine** ist das Diagramm zur Bestück- wie zur Lötseite gut gefüllt. Es gibt keine tiefen Nullstellen, nur Einbrüche von 6–10 dB in wenigen Richtungen.
+- **Die Platinenmasse wirkt als Gegengewicht.** Ohne sie fließen die Antennenströme nur über die kleine Modulmasse, und der Strahlungswirkungsgrad bricht im Modell auf etwa ein Fünftel ein. Die über die Kante ragende Antenne und die durchgehende GND-Fläche dahinter sind deshalb richtig gewählt.
+- **Einbausituation:** Die Logamatic, Gehäuse und Kabel sind nicht modelliert. Metallteile in wenigen Zentimetern Abstand verändern das Diagramm stärker als jede der hier untersuchten Platinendetails.
+
 ## Befunde fürs Layout
 
 1. **Symmetrie vor Impedanz:** Gleiche Länge und gleiche Umgebung für D+ und D− senken die Abstrahlung mehr als eine 90-Ω-Führung.
@@ -172,6 +208,10 @@ python DOC/EMV-USB/sim/analyze_usb.py build/emv-usb build/emv-usb-out
 # 2D: Leitungsimpedanz (ca. 1 min)
 python DOC/EMV-USB/sim/zline.py KM217-WiFi/KM217-WiFi.kicad_pcb build/emv-usb-out
 python DOC/EMV-USB/sim/plot_zline.py build/emv-usb-out/zline.pkl build/emv-usb/e4.5_t0.02_p1/geom.pkl build/emv-usb-out
+# WLAN-Antenne: Platine und Modul allein (je ca. 1–3 min)
+python DOC/EMV-USB/sim/antenna.py KM217-WiFi/KM217-WiFi.kicad_pcb build/ant-board
+python DOC/EMV-USB/sim/antenna.py KM217-WiFi/KM217-WiFi.kicad_pcb build/ant-free --free
+python DOC/EMV-USB/sim/plot_antenna.py build/ant-board build/ant-free build/emv-usb-out
 ```
 
 Allgemein verwendbar sind `pcbgeo.py` (liest `.kicad_pcb` ohne KiCad), `raster.py`, `model.py`, `post.py` und `zline.py`. Projektspezifisch sind `km271_usb.py` (Netze, Brücken, Ports, Referenzplatten) und `analyze_usb.py` (Szenarien).
