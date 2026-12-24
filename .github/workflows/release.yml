@@ -104,6 +104,13 @@ jobs:
           --path "${{ matrix.path }}" \
           --description "${{ matrix.description }}"
         
+    - name: 🏷️ Set Release Revision
+      run: |
+        ./.github/workflows/scripts/set-release-revision.sh \
+          --name "${{ matrix.name }}" \
+          --path "${{ matrix.path }}" \
+          --version "${{ needs.version.outputs.version }}"
+        
     - name: 📐 Export Schematics PDF
       run: |
         ./.github/workflows/scripts/export-schematics.sh \
@@ -118,6 +125,13 @@ jobs:
           --path "${{ matrix.path }}" \
           --description "${{ matrix.description }}"
         
+    - name: 🏭 Build JLCPCB Order Package
+      run: |
+        ./.github/workflows/scripts/export-jlcpcb.sh \
+          --name "${{ matrix.name }}" \
+          --path "${{ matrix.path }}" \
+          --description "${{ matrix.description }}"
+        
     - name: 📄 Export PCB PDF
       run: |
         ./.github/workflows/scripts/export-pcb-pdf.sh \
@@ -128,6 +142,13 @@ jobs:
     - name: 🖼️ Export PCB Images
       run: |
         ./.github/workflows/scripts/export-pcb-images.sh \
+          --name "${{ matrix.name }}" \
+          --path "${{ matrix.path }}" \
+          --description "${{ matrix.description }}"
+        
+    - name: 🧊 Render 3D Views
+      run: |
+        ./.github/workflows/scripts/export-3d-renders.sh \
           --name "${{ matrix.name }}" \
           --path "${{ matrix.path }}" \
           --description "${{ matrix.description }}"
@@ -260,6 +281,8 @@ jobs:
         files: |
           final-release/*.zip
           final-release/*.pdf
+          final-release/*.csv
+          final-release/*.png
           final-release/checksums.txt
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

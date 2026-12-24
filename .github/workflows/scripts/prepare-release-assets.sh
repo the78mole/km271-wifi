@@ -21,6 +21,22 @@ for project_dir in *-release-${VERSION}/; do
       echo "Packaging ${project_name}..."
       cd "$project_dir"
       zip -r "../../final-release/${project_name}-HardwareRelease-${VERSION}.zip" . -x "*.DS_Store"
+      # Schematic/PCB PDFs and 3D renders as separate assets
+      for f in PDF/*.pdf Images/*-3D-*.png; do
+        [ -f "$f" ] || continue
+        base=$(basename "$f"); ext="${base##*.}"
+        cp "$f" "../../final-release/${base%.*}-${VERSION}.${ext}"
+      done
+      # JLCPCB order package as separate assets, ready to upload as is
+      if [ -d JLCPCB ]; then
+        for f in JLCPCB/*; do
+          base=$(basename "$f")
+          case "$base" in
+            *-JLCPCB-Gerber.zip) cp "$f" "../../final-release/${project_name}-${VERSION}-JLCPCB-Gerber.zip" ;;
+            *.csv) cp "$f" "../../final-release/${base%.csv}-${VERSION}.csv" ;;
+          esac
+        done
+      fi
       cd ..
     fi
   fi
@@ -49,7 +65,7 @@ ls -la
 
 # Calculate checksums
 echo "🔐 Generating checksums..."
-for file in *.zip *.pdf; do
+for file in *.zip *.pdf *.csv *.png; do
   if [ -f "$file" ]; then
     sha256sum "$file" >> checksums.txt
   fi
