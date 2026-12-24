@@ -32,16 +32,19 @@ while [[ $# -gt 0 ]]; do
 done
 
 echo "📦 Creating release package for ${PROJECT_DESCRIPTION}..."
+# Staging directory in the repository root, also for nested projects such
+# as EXTENSIONS/ETH_W5500 (a relative ../ would end up in EXTENSIONS/)
+STAGE="$(pwd)/release-staging/${PROJECT_NAME}"
 cd "${PROJECT_PATH}"
 
 # Create release directory structure
-mkdir -p ../release-staging/${PROJECT_NAME}
+mkdir -p "${STAGE}"
 
 # Copy all export files with proper structure
-cp -r Export/* ../release-staging/${PROJECT_NAME}/
+cp -r Export/* "${STAGE}/"
 
 # Create a release-specific README
-cat > ../release-staging/${PROJECT_NAME}/README.md << EOF
+cat > "${STAGE}/README.md" << EOF
 # ${PROJECT_NAME} Hardware Release
 
 **Generated**: $(date -u '+%Y-%m-%d %H:%M:%S UTC')  
@@ -84,4 +87,4 @@ See \`PRODUCTION_SUMMARY.md\` for detailed file information and specifications.
 EOF
 
 echo "✅ Release package created"
-ls -la ../release-staging/${PROJECT_NAME}/
+ls -la "${STAGE}/"
