@@ -65,7 +65,7 @@ nav:
       - Versorgungsanalyse (DE): DOC/Power-Analysis/README.md
       - Speicherdrossel L1 (DE): DOC/Step-Down-Inductor.md
       - Abgassensor (DE): DOC/Abgassensor/README.md
-      - USB und WLAN-Antenne: Impedanz und Abstrahlung (DE): DOC/EMV-USB/README.md
+      - "USB und WLAN-Antenne, Impedanz und Abstrahlung (DE)": DOC/EMV-USB/README.md
       - Buderus-Unterlagen: DOC/sources/README.md
   - Extensions:
       - extensions/index.md
