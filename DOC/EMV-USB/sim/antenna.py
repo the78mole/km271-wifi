@@ -20,6 +20,7 @@ from openEMS.physical_constants import EPS0
 from shapely.geometry import box
 from shapely.ops import unary_union
 from pcbgeo import load_board
+from airmesh import extend, p_far, BOX
 from raster import fracture
 
 ap = argparse.ArgumentParser()
@@ -28,9 +29,10 @@ ap.add_argument('--eps', type=float, default=4.5); ap.add_argument('--tand', typ
 ap.add_argument('--legs', type=int, default=0); ap.add_argument('--leg', type=float, default=3.8)
 ap.add_argument('--tail', type=float, default=0.0); ap.add_argument('--free', action='store_true',
                 help='nur Modul ohne Hauptplatine (Vergleich)')
+ap.add_argument('--tandm', type=float, default=0.015, help='tan d Modulträger')
 ap.add_argument('--fine', type=float, default=0.25); ap.add_argument('--coarse', type=float, default=1.5)
-ap.add_argument('--margin', type=float, default=35.0); ap.add_argument('--threads', type=int, default=4)
-ap.add_argument('--endcrit', type=float, default=1e-4); ap.add_argument('--dry', action='store_true')
+ap.add_argument('--margin', type=float, default=60.0); ap.add_argument('--threads', type=int, default=4)
+ap.add_argument('--endcrit', type=float, default=1e-5); ap.add_argument('--dry', action='store_true')
 a = ap.parse_args()
 os.makedirs(a.out, exist_ok=True)
 
@@ -80,20 +82,20 @@ bx0, by0, bx1, by1 = brd.bounds if not a.free else (MX0, MY0, MX1, MY1)
 
 # ---------------- Gitter
 def axis(lo, hi, flo, fhi, extra):
-    pts = [lo - a.margin, hi + a.margin] + list(np.arange(lo, hi + 1e-9, a.coarse)) + list(extra)
+    pts = [lo, hi] + list(np.arange(lo, hi + 1e-9, a.coarse)) + list(extra)
     pts = [v for v in pts if not (flo - a.coarse < v < fhi + a.coarse)]
     pts += list(np.arange(flo, fhi + 1e-9, a.fine))
     v = SmoothMeshLines(np.unique(np.round(pts, 3)), 3.0, 1.3)
     keep = [v[0]]
     for t in v[1:]:
         if t - keep[-1] >= 0.6 * a.fine: keep.append(t)
-    return np.array(keep)
+    return extend(keep, a.margin)
 ex = set(); ey = set()
 for s in segs: ex |= {round(s.bounds[0], 3), round(s.bounds[2], 3)}; ey |= {round(s.bounds[1], 3), round(s.bounds[3], 3)}
 x = axis(min(bx0, MX0), max(bx1, MX1), MX0 - 1, MX1 + 1, ex | {MX0, MX1, SH[0], SH[2]})
 y = axis(min(by0, MY0), max(by1, MY1), MY0 - 1, YG + 1.5, ey | {MY0, MY1, YG, SH[1], SH[3]})
-z = np.r_[np.linspace(0, H, 4), np.linspace(H, zt, 4), H + HS, -a.margin, H + HS + a.margin]
-z = SmoothMeshLines(np.unique(np.round(z, 3)), 3.0, 1.3)
+z = np.r_[np.linspace(0, H, 4), np.linspace(H, zt, 4), H + HS]
+z = extend(SmoothMeshLines(np.unique(np.round(z, 3)), 1.0, 1.4), a.margin)
 
 f0, fc = 2.45e9, 1.0e9
 FDTD = openEMS(EndCriteria=a.endcrit, NrTS=400000)
@@ -105,7 +107,7 @@ mesh.AddLine('x', x); mesh.AddLine('y', y); mesh.AddLine('z', z)
 
 kap = lambda e, t: 2 * math.pi * f0 * EPS0 * e * t
 fr4 = CSX.AddMaterial('FR4', epsilon=a.eps, kappa=kap(a.eps, a.tand))
-fr4m = CSX.AddMaterial('FR4mod', epsilon=4.4, kappa=kap(4.4, 0.015))
+fr4m = CSX.AddMaterial('FR4mod', epsilon=4.4, kappa=kap(4.4, a.tandm))
 pec = CSX.AddMetal('cu')
 def addpoly(pg, zz, pr=10):
     for q in fracture(pg.simplify(0.05)):
@@ -142,7 +144,7 @@ port = FDTD.AddLumpedPort(1, 50, [xf, YG - 0.5, zt], [xf + W, YG, zt], 'y', exci
 ncell = len(x) * len(y) * len(z)
 print(f'Gitter {len(x)} x {len(y)} x {len(z)} = {ncell/1e6:.2f} Mio Zellen', flush=True)
 fff = np.array([2.412e9, 2.442e9, 2.472e9])
-nf2ff = FDTD.CreateNF2FFBox(start=[min(bx0, MX0) - 4, min(by0, MY0) - 4, -4], stop=[max(bx1, MX1) + 4, max(by1, MY1) + 4, H + HS + 4],
+nf2ff = FDTD.CreateNF2FFBox(start=[min(bx0, MX0) - BOX, min(by0, MY0) - BOX, -BOX], stop=[max(bx1, MX1) + BOX, max(by1, MY1) + BOX, H + HS + BOX],
                             frequency=fff)
 pickle.dump(dict(ant=ant, segs=segs, board=brd, x=x, y=y, z=z, free=a.free), open(os.path.join(a.out, 'geom.pkl'), 'wb'))
 if a.dry:
@@ -161,5 +163,7 @@ cen = [(min(bx0, MX0) + max(bx1, MX1)) / 2, (min(by0, MY0) + max(by1, MY1)) / 2,
 r = nf2ff.CalcNF2FF(a.out, fff, th, ph, center=cen, read_cached=False)
 res.update(ff_f=fff, theta=th, phi=ph, E_theta=np.array(r.E_theta), E_phi=np.array(r.E_phi),
            Prad=np.array(r.Prad), Dmax=np.array(r.Dmax), center=cen)
+res['Pfar'] = p_far(th, ph, res['E_theta'], res['E_phi'])
+print('Pfar/Pacc', np.round(res['Pfar'] / res['Pacc'], 3), 'Prad/Pacc', np.round(res['Prad'] / res['Pacc'], 3))
 pickle.dump(res, open(os.path.join(a.out, 'result.pkl'), 'wb'))
 print(f'fertig: FDTD {res["trun"]:.0f} s', flush=True)

@@ -12,6 +12,7 @@ from CSXCAD.SmoothMeshLines import SmoothMeshLines
 from openEMS import openEMS
 from openEMS.physical_constants import EPS0
 from pcbgeo import load_board
+from airmesh import extend, p_far, BOX
 from raster import Grid, raster_layer, cells_to_polys, fracture, dilate
 
 ap = argparse.ArgumentParser()
@@ -21,8 +22,8 @@ ap.add_argument('--eps', type=float, default=4.5); ap.add_argument('--tand', typ
 ap.add_argument('--port', type=int, default=1); ap.add_argument('--dry', action='store_true')
 ap.add_argument('--fine', type=float, default=0.2); ap.add_argument('--coarse', type=float, default=0.5)
 ap.add_argument('--fmax', type=float, default=1e9); ap.add_argument('--nf', type=int, default=40)
-ap.add_argument('--endcrit', type=float, default=1e-4); ap.add_argument('--threads', type=int, default=4)
-ap.add_argument('--margin', type=float, default=25.0)
+ap.add_argument('--endcrit', type=float, default=1e-5); ap.add_argument('--threads', type=int, default=4)
+ap.add_argument('--margin', type=float, default=60.0); ap.add_argument('--nrts', type=int, default=1000000)
 a = ap.parse_args()
 C = importlib.import_module(a.cfg)
 H = C.H
@@ -33,7 +34,7 @@ bxmin, bymin, bxmax, bymax = G['board'].bounds
 
 # ---------------- Gitter
 def axis(lo, hi, fine):
-    pts = [lo - a.margin, hi + a.margin, lo, hi]
+    pts = [lo, hi]
     for a0, a1 in fine: pts += list(np.round(np.arange(a0, a1 + 1e-9, a.fine), 4))
     for v in np.arange(lo, hi + 1e-9, a.coarse):
         if not any(a0 - a.coarse < v < a1 + a.coarse for a0, a1 in fine): pts.append(v)
@@ -42,11 +43,10 @@ def axis(lo, hi, fine):
     keep = [v[0]]
     for t in v[1:]:
         if t - keep[-1] >= 0.9 * a.fine: keep.append(t)
-    return np.array(keep)
+    return extend(keep, a.margin)
 x = axis(bxmin, bxmax, C.FINE_X); y = axis(bymin, bymax, C.FINE_Y)
 zp = H + C.DZ
-z = np.r_[np.linspace(0, H, 5), zp, -0.25, zp + 0.25, -a.margin, H + a.margin]
-z = SmoothMeshLines(np.unique(np.round(z, 4)), 4.0, 1.3)
+z = extend(np.r_[np.linspace(0, H, 5), zp], a.margin)
 g = Grid(x, y)
 
 # ---------------- Rastern
@@ -54,7 +54,7 @@ lay = {}
 for L in ('F.Cu', 'B.Cu'):
     lay[L] = raster_layer(g, G['sig'][L], G['gnd'][L])
 
-FDTD = openEMS(EndCriteria=a.endcrit, NrTS=1000000)
+FDTD = openEMS(EndCriteria=a.endcrit, NrTS=a.nrts)
 f0 = a.fmax / 2; FDTD.SetGaussExcite(f0, f0)
 FDTD.SetBoundaryCond(['PML_8'] * 6)
 CSX = ContinuousStructure(); FDTD.SetCSX(CSX)
@@ -124,7 +124,7 @@ print('Ports', pinfo)
 ncell = len(x) * len(y) * len(z)
 print(f'Gitter {len(x)} x {len(y)} x {len(z)} = {ncell/1e6:.2f} Mio Zellen', flush=True)
 freqs = np.logspace(np.log10(30e6), np.log10(a.fmax), a.nf)
-nf2ff = FDTD.CreateNF2FFBox(start=[bxmin - 3, bymin - 3, -3], stop=[bxmax + 3, bymax + 3, H + 3], frequency=freqs)
+nf2ff = FDTD.CreateNF2FFBox(start=[bxmin - BOX, bymin - BOX, -BOX], stop=[bxmax + BOX, bymax + BOX, zp + BOX], frequency=freqs)
 pickle.dump(dict(x=x, y=y, z=z, sigcells=sigcells, gnd={L: lay[L][1] for L in lay}, ports=pinfo, board=G['board'], holes=G['holes']),
             open(os.path.join(a.out, 'geom.pkl'), 'wb'))
 if a.dry:
@@ -138,10 +138,12 @@ f = np.linspace(5e6, a.fmax, 400); res['f'] = f
 for k, p in enumerate(ports, 1):
     p.CalcPort(a.out, f, ref_impedance=50)
     res[f'a{k}'] = p.uf_inc / np.sqrt(50); res[f'b{k}'] = p.uf_ref / np.sqrt(50)
-th = np.arange(0, 181, 10.0); ph = np.arange(0, 360, 10.0)
+th = np.arange(0, 181, 5.0); ph = np.arange(0, 360, 5.0)
 t1 = time.time()
 r = nf2ff.CalcNF2FF(a.out, freqs, th, ph, center=[(bxmin + bxmax) / 2, (bymin + bymax) / 2, H / 2], read_cached=False)
 res.update(ff_f=freqs, theta=th, phi=ph, E_theta=np.array(r.E_theta), E_phi=np.array(r.E_phi), Prad=np.array(r.Prad), r_ff=1.0)
+res['Pfar'] = p_far(th, ph, res['E_theta'], res['E_phi'])   # muss zu Prad (Poynting durch die Fläche) passen
+print('Pfar/Prad', np.round(res['Pfar'] / res['Prad'], 2).tolist())
 for k, p in enumerate(ports, 1):
     p.CalcPort(a.out, freqs, ref_impedance=50)
     res[f'aff{k}'] = p.uf_inc / np.sqrt(50); res[f'bff{k}'] = p.uf_ref / np.sqrt(50)
