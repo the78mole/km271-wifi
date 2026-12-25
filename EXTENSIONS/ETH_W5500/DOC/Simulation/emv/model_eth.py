@@ -50,7 +50,7 @@ TUBE_X, TUBE_Z = (174.7, 179.7), (4.0, 9.0)       # Kabelschirm als Rechteckrohr
 CHIP = (150.2, 97.3, 159.3, 106.3)                # Leadframe/Chipmasse von U3, DZ über F.Cu
 CHIP_GND = [(155.5, 97.62), (158.91, 99.54), (158.91, 101.54), (158.91, 104.04), (156.0, 105.95), (153.0, 105.95), (150.59, 104.54)]
 CAN = (163.8, 83.0, 179.8, 101.0); CAN_H = 3.1    # Schirmblech des ESP32-S3-WROOM-1 (auf GND), Höhe über dem Hauptboard
-SIG = ('SCLK', 'GNDPWR'); GND = ('GND', 'GNDA', 'Net-(C33-Pad1)')   # Knoten C33-R24: R24 ist im Modell überbrückt und steckt in der Beschaltung von Port 3
+SIG = ('SCLK', 'GNDPWR'); GND = ('GND', 'GNDA', 'Net-(C33-Pad1)', 'Net-(D12-A2)')   # Knoten C33-R24: R24 ist im Modell überbrückt und steckt in der Beschaltung von Port 3
 PAIR = {'TX': (('TR1', '16'), ('TR1', '14'), ('J2', '1'), ('J2', '2')), 'RX': (('TR1', '11'), ('TR1', '9'), ('J2', '3'), ('J2', '6'))}.get(a.pair)
 if PAIR: SIG = (f'Net-(TR1-{a.pair}+)', f'Net-(TR1-{a.pair}-)', 'GNDPWR'); FINE_X, FINE_Y = [(137, 146), (168, 188)], [(86, 99), (107, 109)]
 

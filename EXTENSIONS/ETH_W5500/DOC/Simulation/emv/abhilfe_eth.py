@@ -8,7 +8,7 @@ def run(d, name):
     mp = MultiPort([f'{d}/{name}_p{i}' for i in (1, 2, 3)], 920e6)
     for j in (0, 1): mp.S[:, 2, j] = mp.S[:, j, 2]
     return mp
-def rand(mp, R, C1=0, C2=0, tr=3e-9, R24=100):
+def rand(mp, R, C1=0, C2=0, tr=3e-9, R24=100):   # D12 parallel zu R24: 0,5 pF
     E = np.zeros(len(mp.f)); f = mp.f
     for i, ff in enumerate(f):
         w = 2 * np.pi * ff; zc = lambda C: 1.0 / (1j * w * C) + .1 + 1j * w * .8e-9     # Keramik 0603 mit 0,8 nH
@@ -16,7 +16,7 @@ def rand(mp, R, C1=0, C2=0, tr=3e-9, R24=100):
         if C1: U = zc(C1) / (Z + zc(C1)); Z = Z * zc(C1) / (Z + zc(C1))
         ZL = 1 / (1j * w * CIN)
         if C2: ZL = ZL * zc(C2) / (ZL + zc(C2))
-        a = mp.solve(i, [U, 0, 0], [Z, ZL, R24 + .03 + 1j * w * 1.5e-9 + 1 / (1j * w * 1e-9)])[0]; t, p = mp.field(i, a)
+        a = mp.solve(i, [U, 0, 0], [Z, ZL, (1 / (1 / R24 + 1j * w * .5e-12) if R24 else 0) + .03 + 1j * w * 1.5e-9 + 1 / (1j * w * 1e-9)])[0]; t, p = mp.field(i, a)
         E[i] = np.sqrt(abs(t) ** 2 + abs(p) ** 2).max() / 10
     lim = np.where(f < 230e6, 30., 37.); x = np.pi * f * tr / .8; o = []
     for fc in (8e6, 26.67e6):

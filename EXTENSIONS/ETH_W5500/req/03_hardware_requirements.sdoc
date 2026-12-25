@@ -278,7 +278,9 @@ COMMENT: >>>
 C28/C31/C32/C34 4.7 nF 1 kV (1206), C33 1 nF 3 kV (1808) next to the jack. The
 shield of the jack is connected to the same node (GNDPWR). R24 100 Ohm (1206)
 in series with C33 damps the shield and lowers the simulated emission of the SPI
-clock. 0 Ohm is the fallback.
+clock. 0 Ohm is the fallback. Edges faster than about 160 ns drop mostly across
+R24 (2 kV for 8 kV contact discharge on the shield), so the ESD diode D12
+(0.5 pF) limits it to below 100 V.
 <<<
 RELATIONS:
 - TYPE: Parent

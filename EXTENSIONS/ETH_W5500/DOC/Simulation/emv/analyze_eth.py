@@ -14,8 +14,9 @@ for mp in MP.values():
     for j in (0, 1): mp.S[:, 2, j] = mp.S[:, j, 2]
 f = MP['ohne Kabel'].f; fM = f / 1e6
 def cap(C, L=1.5e-9, R=0.03): return lambda w: R + 1j * w * L + 1 / (1j * w * C)
-SOLL = 'C33 1 nF + R24 100 Ω (bestückt)'   # Port 3 liegt an C33, R24 ist im Modell überbrückt
-C33 = {SOLL: cap(1e-9, R=100), 'C33 1 nF, R24 0 Ω': cap(1e-9), 'C33 1 nF + R24 47 Ω': cap(1e-9, R=47), 'C33 1 nF + R24 220 Ω': cap(1e-9, R=220), 'C33 fehlt': lambda w: 1e6}
+def soll(R, Cd=0.5e-12): return lambda w: 0.03 + 1j * w * 1.5e-9 + 1 / (1j * w * 1e-9) + 1 / (1 / R + 1j * w * Cd)   # C33 in Reihe mit R24, dazu parallel D12
+SOLL = 'C33 1 nF, R24 100 Ω ∥ D12 (bestückt)'   # Port 3 liegt an C33, R24 ist im Modell überbrückt
+C33 = {SOLL: soll(100), 'C33 1 nF, R24 0 Ω': cap(1e-9), 'C33 1 nF, R24 47 Ω ∥ D12': soll(47), 'C33 1 nF, R24 220 Ω ∥ D12': soll(220), 'C33 fehlt': lambda w: 1e6}
 def line(tr, fclk=FCLK):
     """Hüllkurve der Oberwellen eines Trapezes mit 50 % Tastgrad, Flanke tr 10-90 %, Effektivwert. Ohne die Nullstellen, die nur ein ideales Trapez hat."""
     x = np.pi * f * tr / 0.8

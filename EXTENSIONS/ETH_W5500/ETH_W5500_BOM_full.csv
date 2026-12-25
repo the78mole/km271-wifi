@@ -11,6 +11,7 @@
 "D9","red","LED_SMD:LED_0603_1608Metric_Pad1.05x0.95mm_HandSolder","C2286","1",""
 "D10","green","LED_SMD:LED_0603_1608Metric_Pad1.05x0.95mm_HandSolder","C12624","1",""
 "D11","ULC0524P","Package_SON:USON-10_2.5x1.0mm_P0.5mm","C2835428","1",""
+"D12","BSD5C051U","Diode_SMD:D_SOD-523","C151982","1",""
 "J1","EXT","the78mole:WE_PinSocket_TH_2x05_P2.54mm_Vertical_SMD","C843271","1",""
 "J2","RJ45-884-810-3","ETH_W5500:RJ45_Hanbo_RJ45-884-810-3","C47326541","1",""
 "J3","PM2.54-1x8 SMD H5.0","ETH_W5500:PinSocket_1x08_P2.54mm_Vertical_SMD_Staggered_HX-PM2.54-1x8PLT-H5.0","C55218892","1","DNP"
