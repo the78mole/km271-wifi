@@ -58,6 +58,8 @@ Angenommen sind 150 mA: 30 mA über Pin 29 und 120 mA gleichmäßig über die GN
 
 ### PoE-Speisung mit 1 A
 
+> Bild und Tabelle zeigen den Stand vor dem Umbau vom 25.12.2026. Seitdem laufen die +5 V an der unteren Kante und J3 ist um 180° gedreht. Neu gerechnet (Raster 0,15 mm): GND 12,3 mΩ, +5 V rund 51 mΩ.
+
 ![PoE](6_gnd_poe.png)
 
 | | v0.1.0 | v0.2.0 |

@@ -417,6 +417,26 @@ RELATIONS:
 - TYPE: Parent
   VALUE: ETH-SYS-030
 
+[REQUIREMENT]
+UID: ETH-HW-033
+STATUS: Draft
+TYPE: Mechanical
+PRIORITY: Must
+VERIFICATION: Inspection
+COMPLIANCE: Met
+TITLE: Free space above the ESP32 module
+STATEMENT: >>>
+No parts on the bottom side above the ESP32 module of the main board
+(x 162.0 to 181.6 mm, y 76.2 to 102.0 mm).
+<<<
+COMMENT: >>>
+The boards are about 3.4 mm apart when plugged, the module is 3.1 mm high.
+Layer DT.MaxH.Bot holds the height limit, a B.Cu rule area lets the DRC check it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: ETH-SYS-030
+
 [[/SECTION]]
 
 [[SECTION]]
