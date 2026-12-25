@@ -24,7 +24,7 @@ ap.add_argument('--fine', type=float, default=0.2); ap.add_argument('--coarse', 
 ap.add_argument('--fmax', type=float, default=1e9); ap.add_argument('--nf', type=int, default=40)
 ap.add_argument('--endcrit', type=float, default=1e-5); ap.add_argument('--threads', type=int, default=4)
 ap.add_argument('--margin', type=float, default=60.0); ap.add_argument('--nrts', type=int, default=1000000)
-a = ap.parse_args()
+a = ap.parse_args(); a.out = os.path.abspath(a.out)      # openEMS wechselt in den Simulationsordner
 C = importlib.import_module(a.cfg)
 H = C.H
 os.makedirs(a.out, exist_ok=True)

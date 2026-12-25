@@ -1,4 +1,7 @@
 [
+ {"name": "cab_p1", "cmd": "model_cable.py KM217-WiFi/KM217-WiFi.kicad_pcb out --port 1 --nrts 250000"},
+ {"name": "cab_p2", "cmd": "model_cable.py KM217-WiFi/KM217-WiFi.kicad_pcb out --port 2 --nrts 250000"},
+ {"name": "cab_p3", "cmd": "model_cable.py KM217-WiFi/KM217-WiFi.kicad_pcb out --port 3 --nrts 250000"},
  {"name": "validate", "cmd": "validate_ff.py out"},
  {"name": "ant_ll_free", "cmd": "antenna.py KM217-WiFi/KM217-WiFi.kicad_pcb out --free --tand 0 --tandm 0"},
  {"name": "ant_ll_board", "cmd": "antenna.py KM217-WiFi/KM217-WiFi.kicad_pcb out --tand 0 --tandm 0"},
@@ -22,8 +25,5 @@
  {"name": "usb_e4.5_t0.03_p1", "cmd": "model.py KM217-WiFi/KM217-WiFi.kicad_pcb out --eps 4.5 --tand 0.03 --port 1"},
  {"name": "usb_e4.5_t0.03_p2", "cmd": "model.py KM217-WiFi/KM217-WiFi.kicad_pcb out --eps 4.5 --tand 0.03 --port 2"},
  {"name": "usb_e4.5_t0.03_p3", "cmd": "model.py KM217-WiFi/KM217-WiFi.kicad_pcb out --eps 4.5 --tand 0.03 --port 3"},
- {"name": "usb_e4.5_t0.03_p4", "cmd": "model.py KM217-WiFi/KM217-WiFi.kicad_pcb out --eps 4.5 --tand 0.03 --port 4"},
- {"name": "cab_p1", "cmd": "model_cable.py KM217-WiFi/KM217-WiFi.kicad_pcb out --port 1 --nrts 250000"},
- {"name": "cab_p2", "cmd": "model_cable.py KM217-WiFi/KM217-WiFi.kicad_pcb out --port 2 --nrts 250000"},
- {"name": "cab_p3", "cmd": "model_cable.py KM217-WiFi/KM217-WiFi.kicad_pcb out --port 3 --nrts 250000"}
+ {"name": "usb_e4.5_t0.03_p4", "cmd": "model.py KM217-WiFi/KM217-WiFi.kicad_pcb out --eps 4.5 --tand 0.03 --port 4"}
 ]

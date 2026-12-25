@@ -29,7 +29,7 @@ ap.add_argument('--fmax', type=float, default=1e9); ap.add_argument('--nf', type
 ap.add_argument('--endcrit', type=float, default=1e-5); ap.add_argument('--threads', type=int, default=4)
 ap.add_argument('--margin', type=float, default=60.0); ap.add_argument('--nrts', type=int, default=1000000)
 ap.add_argument('--cable', type=float, default=1000.0); ap.add_argument('--fstep', type=float, default=6e6)
-a = ap.parse_args()
+a = ap.parse_args(); a.out = os.path.abspath(a.out)      # openEMS wechselt in den Simulationsordner
 C = importlib.import_module(a.cfg)
 H = C.H
 os.makedirs(a.out, exist_ok=True)

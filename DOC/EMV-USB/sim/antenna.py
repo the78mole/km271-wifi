@@ -32,8 +32,8 @@ ap.add_argument('--tail', type=float, default=0.0); ap.add_argument('--free', ac
 ap.add_argument('--tandm', type=float, default=0.015, help='tan d Modulträger')
 ap.add_argument('--fine', type=float, default=0.25); ap.add_argument('--coarse', type=float, default=1.5)
 ap.add_argument('--margin', type=float, default=60.0); ap.add_argument('--threads', type=int, default=4)
-ap.add_argument('--endcrit', type=float, default=1e-5); ap.add_argument('--dry', action='store_true')
-a = ap.parse_args()
+ap.add_argument('--nrts', type=int, default=400000); ap.add_argument('--endcrit', type=float, default=1e-5); ap.add_argument('--dry', action='store_true')
+a = ap.parse_args(); a.out = os.path.abspath(a.out)      # openEMS wechselt in den Simulationsordner
 os.makedirs(a.out, exist_ok=True)
 
 H = 1.51; HM = 0.8; HS = 3.1             # Kern Hauptplatine, Modulträger, Modul gesamt (Datenblatt 3,1 mm)
@@ -98,7 +98,7 @@ z = np.r_[np.linspace(0, H, 4), np.linspace(H, zt, 4), H + HS]
 z = extend(SmoothMeshLines(np.unique(np.round(z, 3)), 1.0, 1.4), a.margin)
 
 f0, fc = 2.45e9, 1.0e9
-FDTD = openEMS(EndCriteria=a.endcrit, NrTS=400000)
+FDTD = openEMS(EndCriteria=a.endcrit, NrTS=a.nrts)
 FDTD.SetGaussExcite(f0, fc)
 FDTD.SetBoundaryCond(['PML_8'] * 6)
 CSX = ContinuousStructure(); FDTD.SetCSX(CSX)
