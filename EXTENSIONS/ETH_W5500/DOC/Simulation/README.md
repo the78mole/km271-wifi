@@ -9,7 +9,7 @@ Stand des Layouts: Commit `82b0733` (25.12.2026, mit R24 und D12 am Schirm), Ver
 | [Ethernet-Abschluss](#3-ethernet-abschluss) | Rückflussdämpfung mindestens 17,5 dB von 2 bis 80 MHz, über der Grenze der Norm |
 | [Gleichtakt und Stoß](#4-gleichtakt-und-stoßspannung) | Die Kondensatoren haben bei 2,1 kV Spitze ausreichend Reserve |
 | [Leistung WLAN gegen Ethernet](#6-leistungsaufnahme-wlan-gegen-ethernet) | Ethernet kostet im Mittel rund 100 mA mehr aus der Buderus-5-V als WLAN mit Energiesparen, die Spitze sinkt aber von 359 auf 197 mA, sobald WLAN aus ist |
-| [Abstrahlung](#7-abstrahlung-durch-den-spi-takt) | Kritisch zwischen 400 und 900 MHz: Extension und Hauptboard wirken als Antenne. Niedriger SPI-Takt und langsamere Flanken helfen |
+| [Abstrahlung](#7-abstrahlung-durch-den-spi-takt) | Mit R24 liegt SCLK bei 8 MHz im Modell 10 dB unter CISPR 32 B mit Kabel und 18 dB ohne. Bei 26,7 MHz mit Kabel bleibt keine Reserve |
 | [SPI mit Serienwiderstand](#8-spi-mit-größerem-serienwiderstand) | Bei 8 MHz sind 100 Ω für R45 bis R48 unkritisch. Bei 26,7 MHz begrenzt schon heute der Rückweg über MISO |
 | [Spannung an C33 und R24](#9-spannung-an-c33-und-r24) | Bei schnellen Flanken liegt die Spannung an R24. D12 begrenzt sie auf unter 100 V |
 | [Strom in der GND-Fläche](#5-stromverteilung-in-der-gnd-fläche) | Gleichstrom und PoE sind unkritisch, die SPI-Rückströme liegen nahe am Stand von v0.1.0 |
@@ -147,20 +147,47 @@ Kleinster Abstand zum Grenzwert CISPR 32 Klasse B in 10 m, negativ heißt darüb
 
 | SCLK an der Extension | 8 MHz ohne Kabel | 8 MHz mit Kabel | 26,7 MHz ohne Kabel | 26,7 MHz mit Kabel |
 |---|---|---|---|---|
-| heute: R48 = 22 Ω, Flanke 3 ns | −1 dB | −10 dB | −12 dB | −21 dB |
-| R48 = 100 Ω | 3 dB | −6 dB | −8 dB | −17 dB |
-| Flanke 6 ns | 5 dB | −4 dB | −6 dB | −15 dB |
-| R48 = 100 Ω und Flanke 6 ns | 9 dB | 0 dB | −2 dB | −11 dB |
-| zusätzlicher GND-Kontakt rechts | 5 dB | nicht gerechnet | −6 dB | nicht gerechnet |
-| GND-Kontakt und 22 pF hinter R48 | 18 dB | nicht gerechnet | 7 dB | nicht gerechnet |
+| **bestückt: R24 = 100 Ω, R48 = 22 Ω, Flanke 3 ns** | 18 dB | 10 dB | 8 dB | 0 dB |
+| zum Vergleich: R24 = 0 Ω | −1 dB | −8 dB | −11 dB | −18 dB |
+| R48 = 47 Ω | 19 dB | 11 dB | 9 dB | 1 dB |
+| R48 = 100 Ω | 22 dB | 14 dB | 11 dB | 3 dB |
+| Flanke 6 ns | 24 dB | 16 dB | 14 dB | 6 dB |
+| R48 = 100 Ω und Flanke 6 ns | 28 dB | 18 dB | 17 dB | 7 dB |
 
-8 MHz nutzt die Firmware von dewenni, 26,7 MHz ist die Vorgabe von ESPHome.
+8 MHz nutzt die Firmware von dewenni, 26,7 MHz ist die Vorgabe von ESPHome. R48 sitzt auf dem Hauptboard.
 
-- **Ursache:** Beide Platinen sind nur links über J1 verbunden. Extension und Hauptboard wirken dadurch wie eine Antenne mit einer Resonanz um 550 MHz. Unter 230 MHz bleibt das Ergebnis bei 3 ns Flanke unter dem Grenzwert, bei 26,7 MHz mit Kabel nur knapp (2 dB).
-- **Der GND-Kontakt wirkt an der Ursache.** Eine zweite Verbindung rechts (gerechnet bei x = 183,2 mm, y = 106,5 mm) verschiebt die Resonanz auf 720 MHz und senkt den höchsten Wert um 6 dB. Erst dann hilft auch ein Kondensator hinter R48. Die gerechnete Stelle dient nur dem Vergleich, dort sitzt auf dem Hauptboard D1. **Entscheidung 25.12.2026:** Der Kontakt wird nicht vorgesehen. Es bleiben ein niedriger SPI-Takt, langsamere Flanken und ein größerer R48.
-- **C33:** Zwischen 1 nF, 10 nF und direkter Verbindung gibt es keinen Unterschied. Ganz ohne C33 wäre die Abstrahlung kleiner, dann fehlte aber der Weg für Störungen vom Kabel.
+- **Ursache:** Beide Platinen sind nur links über J1 verbunden. Liegt der Schirm über C33 direkt an GND, schwingen Extension, Schirm und Hauptboard bei rund 500 MHz wie eine Antenne.
+- **R24 dämpft diese Resonanz.** Der höchste Wert sinkt um rund 18 dB mit Kabel und 19 dB ohne. Oberhalb von etwa 650 MHz strahlt die Platine mit R24 etwas stärker als ohne, bleibt dort aber unkritisch.
+- **100 Ω ist ein guter Wert.** Mit Kabel ist 47 Ω um 3 dB schlechter und 220 Ω um 2 dB. Ganz ohne C33 entsteht eine neue Resonanz bei 800 MHz.
+- **Kein Kondensator an SCLK:** 22 pF direkt hinter R48 machen es schlechter (3 dB statt 10 dB bei 8 MHz mit Kabel).
+- Ein zweiter GND-Kontakt zwischen den Platinen wurde am 25.12.2026 verworfen.
 
 ![Schirmanbindung](11_emv_schirmanbindung.png)
+
+### Wo der Strom fließt
+
+![Heatmap](16_emv_stromkarte.png)
+
+HF-Strom im Kupfer durch SCLK bei 8 MHz und 500 MHz Oberwelle, oben mit R24 = 0 Ω, unten wie bestückt, ohne Kabel:
+
+1. SCLK und Rückstrom an J1, der einzigen Verbindung zum Hauptboard. Das bleibt.
+2. GND-Brücke oberhalb von TR1 zur Schirmanbindung. Mit R24 fast weg.
+3. C33 und R24 zwischen GND und Schirm. Mit R24 stark gedämpft.
+4. GNDPWR unter der Buchse. Mit R24 fast weg.
+5. SCLK zwischen J1 und U3. Das ist der normale Signalstrom.
+
+### Ethernet-Paare
+
+![Ethernet-Paare](13_emv_ethernet_paare.png)
+
+Gerechnet sind die Leitungen zwischen TR1 und der Buchse. „Vorher“ ist das Layout `de7b653` ohne R24.
+
+| Paar | Abstand ohne Kabel | Abstand mit Kabel | vorher ohne / mit Kabel |
+|---|---|---|---|
+| TX | 33 dB | 12,5 dB | 11 / 15 dB |
+| RX | 28 dB | 19,5 dB | 4 / 7 dB |
+
+Die Reflexion der Leitungen liegt bis 100 MHz unter −34 dB.
 
 ### Was die Zahlen aussagen
 
@@ -170,9 +197,9 @@ Belastbar ist der Vergleich zwischen den Varianten. Der absolute Abstand zum Gre
 - Zu niedrig gerechnet: Die Reflexion am Boden der Messstrecke (bis 6 dB) und die übrigen SPI-Leitungen fehlen.
 - Flanke 3 ns und 40 Ω Treiberwiderstand sind Annahmen. Gehäuse, Heizungsregler und ungeschirmte Kabel sind nicht im Modell.
 
-Eine Messung am Prototyp ist nötig, vor allem zwischen 400 und 900 MHz.
+Eine Messung am Prototyp ist nötig, vor allem zwischen 250 und 900 MHz.
 
-Prüfung des Modells: Reziprozität der Ports besser als 0,004. Ab 300 MHz stimmen Fernfeld und abgestrahlte Leistung bei den betrachteten Läufen meist auf 10 %, mit Kabel vereinzelt auf 20 %. Darunter ist die Strahlungsleistung aus dem Nahfeld nur Rechenrauschen, das Fernfeld fällt ohne Kabel wie erwartet stetig ab.
+Prüfung des Modells: Reziprozität der Ports besser als 0,006. Zwischen 440 und 860 MHz stimmen Fernfeld und abgestrahlte Leistung der SCLK-Läufe auf 10 %. Darüber, am Rand des angeregten Bandes, wächst die Abweichung, die Werte ab 880 MHz sind deshalb unsicher. Bei tiefen Frequenzen ist die Strahlungsleistung aus dem Nahfeld nur Rechenrauschen, das Fernfeld fällt ohne Kabel wie erwartet stetig ab.
 
 ## 8. SPI mit größerem Serienwiderstand
 
@@ -226,6 +253,10 @@ Die Feldsimulation läuft über den Workflow `emv-sim.yml` (startet bei Änderun
 ```bash
 python3 emv/analyze_eth.py ordner_mit_laeufen zielordner
 python3 emv/abhilfe_eth.py ordner_mit_laeufen            # Tabelle der Abhilfen
+python3 emv/analyze_pair.py ordner_mit_laeufen zielordner # Ethernet-Paare
+python3 emv/stromkarte.py ordner_mit_laeufen ETH_W5500.kicad_pcb bild.png 500
 ```
+
+Die Heatmap braucht Läufe von `model_eth.py` mit `--dump 500`.
 
 Für den GND-Kontakt `model_eth.py` mit `--link 183.2,106.5` aufrufen.
