@@ -6,6 +6,10 @@ darauf das Schirmblech des ESP32-S3-Moduls, das dicht unter der Extension liegt.
 Ports: 1 = SCLK am Hauptboard (Fuß von J1.9 gegen die Platte), 2 = SCLK an U3 gegen die Chipmasse, 3 = C33.
 Ein Lauf = ein Port angeregt, die anderen mit 50 Ohm.
 
+Mit --pair TX oder RX statt SCLK das Ethernet-Paar zwischen TR1 und Buchse: Port 1 = Gegentaktquelle (100 Ohm) an TR1,
+Port 2 = 100 Ohm an J2, C33 fest mit 1 nF bestückt. Zeigt, wie viel vom Gegentaktsignal die Unsymmetrie des Layouts abstrahlt.
+<pcb> darf eine https-Adresse sein (für den Vergleich mit einem früheren Stand).
+
 Aufruf: model_eth.py <pcb> <outdir> --port 1 [--cable 1000] [--dry]   (--cable 0: ohne Kabel)"""
 import sys, os, math, argparse, pickle, time
 import numpy as np
@@ -27,11 +31,15 @@ ap.add_argument('--port', type=int, default=1); ap.add_argument('--cable', type=
 ap.add_argument('--eps', type=float, default=4.5); ap.add_argument('--tand', type=float, default=0.02)
 ap.add_argument('--gap', type=float, default=3.4, help='Abstand Hauptboard - Unterseite der Extension (mm)')
 ap.add_argument('--link', default='', help='zusätzliche GND-Verbindung zum Hauptboard, x,y in mm')
+ap.add_argument('--pair', default='', choices=['', 'TX', 'RX'])
 ap.add_argument('--fine', type=float, default=0.2); ap.add_argument('--coarse', type=float, default=0.5)
 ap.add_argument('--fmax', type=float, default=1e9); ap.add_argument('--endcrit', type=float, default=1e-5)
 ap.add_argument('--nrts', type=int, default=250000); ap.add_argument('--threads', type=int, default=4)
 ap.add_argument('--margin', type=float, default=60.0); ap.add_argument('--dry', action='store_true')
 a = ap.parse_args(); a.out = os.path.abspath(a.out); os.makedirs(a.out, exist_ok=True)
+if a.pcb.startswith('https://'):
+    import urllib.request
+    a.pcb = urllib.request.urlretrieve(a.pcb, os.path.join(a.out, 'layout.kicad_pcb'))[0]
 
 H, DZ = 1.545, 0.4
 FINE_X, FINE_Y = [(137, 160)], [(93, 110)]
@@ -43,6 +51,8 @@ CHIP = (150.2, 97.3, 159.3, 106.3)                # Leadframe/Chipmasse von U3, 
 CHIP_GND = [(155.5, 97.62), (158.91, 99.54), (158.91, 101.54), (158.91, 104.04), (156.0, 105.95), (153.0, 105.95), (150.59, 104.54)]
 CAN = (163.8, 83.0, 179.8, 101.0); CAN_H = 3.1    # Schirmblech des ESP32-S3-WROOM-1 (auf GND), Höhe über dem Hauptboard
 SIG = ('SCLK', 'GNDPWR'); GND = ('GND', 'GNDA')
+PAIR = {'TX': (('TR1', '16'), ('TR1', '14'), ('J2', '1'), ('J2', '2')), 'RX': (('TR1', '11'), ('TR1', '9'), ('J2', '3'), ('J2', '6'))}.get(a.pair)
+if PAIR: SIG = (f'Net-(TR1-{a.pair}+)', f'Net-(TR1-{a.pair}-)', 'GNDPWR'); FINE_X, FINE_Y = [(137, 146), (168, 188)], [(86, 99), (107, 109)]
 
 # ---------------- Kupfer
 d = geo.load(a.pcb)
@@ -131,13 +141,14 @@ def bridge(pts):                                   # Leiter in der Ebene zt entl
 z1p = z[np.searchsorted(z, zm + 1e-6)]             # Oberkante von Port 1
 for hole, pad, start in (((140.38, 108.13), pads['J1', '9'], z1p), ((142.92, 108.13), pads['J1', '10'], zm),
                          ((142.92, 97.97), pads['C13', '2'], zm), ((140.38, 97.97), pads['C12', '2'], zm)):
+    if PAIR and start != zm: continue
     for l in 'FB': assert not in_gnd(l, g.x[g.nx(hole[0])], g.y[g.ny(hole[1])]), ('Stift berührt GND', hole, l)
     post(*hole, start, zt); bridge([hole, pad]); post(*pad, H, zt)
     if start == zm: assert in_gnd('F', *pad), ('kein GND am Pad', pad)
 if a.link:
     lx, ly = map(float, a.link.split(',')); assert in_gnd('B', g.x[g.nx(lx)], g.y[g.ny(ly)]); post(lx, ly, zm, H)
 i9, j9 = g.nx(140.38), g.ny(108.13)
-assert nodecells(g.nx(pads['J1', '9'][0]), g.ny(pads['J1', '9'][1])) <= cells['F', 'SCLK']
+assert PAIR or nodecells(g.nx(pads['J1', '9'][0]), g.ny(pads['J1', '9'][1])) <= cells['F', 'SCLK']
 # U3: Leadframe
 i0, i1, j0, j1 = g.nx(CHIP[0]), g.nx(CHIP[2]), g.ny(CHIP[1]), g.ny(CHIP[3]); B([g.x[i0], g.y[j0], zt], [g.x[i1], g.y[j1], zt])
 for p in CHIP_GND: assert in_gnd('F', *p), p; post(*p, H, zt)
@@ -155,20 +166,29 @@ if a.cable:
 
 # ---------------- Ports
 ports = []; pinfo = []
-def lport(k, name, p, q, dr):
-    ports.append(FDTD.AddLumpedPort(k, 50, p, q, dr, excite=1.0 if k == a.port else 0)); pinfo.append((name, [float(v) for v in p], [float(v) for v in q]))
-lport(1, 'SCLK Hauptboard', [g.x[i9], g.y[j9], zm], [g.x[i9 + 1], g.y[j9 + 1], z1p], 'z')
-B([g.x[i9], g.y[j9], z1p], [g.x[i9 + 1], g.y[j9 + 1], z1p])
-px, py = next(p[5] for p in d['pads'] if p[0] == 'U3' and p[2] == 'SCLK')
-i, j = min(cells['F', 'SCLK'], key=lambda c: abs(g.x[c[0]] + g.x[c[0] + 1] - 2 * px) + abs(g.y[c[1]] + g.y[c[1] + 1] - 2 * py))
-lport(2, 'SCLK U3', [g.x[i], g.y[j], H], [g.x[i + 1], g.y[j + 1], zt], 'z')
+def lport(k, name, p, q, dr, R=50):
+    ports.append(FDTD.AddLumpedPort(k, R, p, q, dr, excite=1.0 if k == a.port else 0)); pinfo.append((name, [float(v) for v in p], [float(v) for v in q]))
+if PAIR:
+    def pport(k, name, p, q):                      # Gegentaktport zwischen zwei Pads derselben Reihe, in x-Richtung
+        j = g.ny((p[1] + q[1]) / 2); row = lambda n: [i for i, jj in cells['F', n] if jj == j]
+        il = max(i for i in row(SIG[0]) if g.x[i] < (p[0] + q[0]) / 2) + 1; ir = min(i for i in row(SIG[1]) if g.x[i] > (p[0] + q[0]) / 2)
+        assert ir > il and g.x[ir] - g.x[il] < 4, name; lport(k, name, [g.x[il], g.y[j], H], [g.x[ir], g.y[j + 1], H], 'x', 100)
+    pport(1, 'TR1', pads[PAIR[0]], pads[PAIR[1]]); pport(2, 'J2', pads[PAIR[2]], pads[PAIR[3]])
+else:
+    lport(1, 'SCLK Hauptboard', [g.x[i9], g.y[j9], zm], [g.x[i9 + 1], g.y[j9 + 1], z1p], 'z')
+    B([g.x[i9], g.y[j9], z1p], [g.x[i9 + 1], g.y[j9 + 1], z1p])
+    px, py = next(p[5] for p in d['pads'] if p[0] == 'U3' and p[2] == 'SCLK')
+    i, j = min(cells['F', 'SCLK'], key=lambda c: abs(g.x[c[0]] + g.x[c[0] + 1] - 2 * px) + abs(g.y[c[1]] + g.y[c[1] + 1] - 2 * py))
+    lport(2, 'SCLK U3', [g.x[i], g.y[j], H], [g.x[i + 1], g.y[j + 1], zt], 'z')
 c1, c2 = pads['C33', '1'], pads['C33', '2']; i = g.nx(c1[0]); jm = g.ny((c1[1] + c2[1]) / 2); xc = (g.x[i] + g.x[i + 1]) / 2   # C33 steht senkrecht, GND unten
 jg = jm
 while not in_gnd('F', xc, (g.y[jg] + g.y[jg + 1]) / 2): jg += 1
 jp = jm
 while (i, jp - 1) not in cells['F', 'GNDPWR']: jp -= 1
 assert g.y[jg] - g.y[jp] < 4, 'C33-Lücke'
-lport(3, 'C33', [g.x[i], g.y[jg], H], [g.x[i + 1], g.y[jp], H], 'y')
+if PAIR:
+    CSX.AddLumpedElement('C33', ny='y', caps=True, C=1e-9).AddBox([g.x[i], g.y[jp], H], [g.x[i + 1], g.y[jg], H], priority=5)
+else: lport(3, 'C33', [g.x[i], g.y[jg], H], [g.x[i + 1], g.y[jp], H], 'y')
 print('Ports', pinfo)
 
 ncell = len(x) * len(y) * len(z); print(f'Gitter {len(x)} x {len(y)} x {len(z)} = {ncell/1e6:.2f} Mio Zellen, kleinste Zelle {min(np.diff(x).min(), np.diff(y).min(), np.diff(z).min()):.3f}', flush=True)
@@ -178,16 +198,17 @@ nf2ff = FDTD.CreateNF2FFBox(start=[v - BOX for v in lo], stop=[v + BOX for v in 
 pickle.dump(dict(x=x, y=y, z=z, sigcells=cells, gnd={l: lay[l][1] for l in 'FB'}, ports=pinfo, board=board), open(os.path.join(a.out, 'geom.pkl'), 'wb'))
 CSX.Write2XML(os.path.join(a.out, 'model.xml'))
 if a.dry: sys.exit(0)
+ZR = 100 if PAIR else 50
 t0 = time.time(); FDTD.Run(a.out, verbose=1, cleanup=True, numThreads=a.threads); trun = time.time() - t0
-res = dict(cable=a.cable, eps=a.eps, tand=a.tand, gap=a.gap, port=a.port, trun=trun, ncell=ncell, ports=pinfo)
+res = dict(cable=a.cable, pair=a.pair, eps=a.eps, tand=a.tand, gap=a.gap, port=a.port, trun=trun, ncell=ncell, ports=pinfo)
 f = np.linspace(5e6, a.fmax, 400); res['f'] = f
 for k, p in enumerate(ports, 1):
-    p.CalcPort(a.out, f, ref_impedance=50); res[f'a{k}'] = p.uf_inc / 50**.5; res[f'b{k}'] = p.uf_ref / 50**.5
+    p.CalcPort(a.out, f, ref_impedance=ZR); res[f'a{k}'] = p.uf_inc / ZR**.5; res[f'b{k}'] = p.uf_ref / ZR**.5
 th = np.arange(0, 181, 5.0); ph = np.arange(0, 360, 5.0)
 # center in Metern (nicht in Zeichnungseinheiten): bestimmt auch die Flächennormalen
 r = nf2ff.CalcNF2FF(a.out, freqs, th, ph, center=np.array([(p + q) / 2 for p, q in zip(lo, hi)]) * 1e-3, read_cached=False)
 res.update(ff_f=freqs, theta=th, phi=ph, E_theta=np.array(r.E_theta), E_phi=np.array(r.E_phi), Prad=np.array(r.Prad), r_ff=1.0)
 res['Pfar'] = p_far(th, ph, res['E_theta'], res['E_phi']); print('Pfar/Prad', np.round(res['Pfar'] / res['Prad'], 2).tolist())
 for k, p in enumerate(ports, 1):
-    p.CalcPort(a.out, freqs, ref_impedance=50); res[f'aff{k}'] = p.uf_inc / 50**.5; res[f'bff{k}'] = p.uf_ref / 50**.5
+    p.CalcPort(a.out, freqs, ref_impedance=ZR); res[f'aff{k}'] = p.uf_inc / ZR**.5; res[f'bff{k}'] = p.uf_ref / ZR**.5
 pickle.dump(res, open(os.path.join(a.out, 'result.pkl'), 'wb')); print(f'fertig: FDTD {trun:.0f} s', flush=True)

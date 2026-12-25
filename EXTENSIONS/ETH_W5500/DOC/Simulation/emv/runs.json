@@ -4,5 +4,13 @@
  {"name": "eth_cab_p3", "cmd": "model_eth.py EXTENSIONS/ETH_W5500/ETH_W5500.kicad_pcb out --gap 3.4 --port 3"},
  {"name": "eth_p1", "cmd": "model_eth.py EXTENSIONS/ETH_W5500/ETH_W5500.kicad_pcb out --gap 3.4 --port 1 --cable 0"},
  {"name": "eth_p2", "cmd": "model_eth.py EXTENSIONS/ETH_W5500/ETH_W5500.kicad_pcb out --gap 3.4 --port 2 --cable 0"},
- {"name": "eth_p3", "cmd": "model_eth.py EXTENSIONS/ETH_W5500/ETH_W5500.kicad_pcb out --gap 3.4 --port 3 --cable 0"}
+ {"name": "eth_p3", "cmd": "model_eth.py EXTENSIONS/ETH_W5500/ETH_W5500.kicad_pcb out --gap 3.4 --port 3 --cable 0"},
+ {"name": "tx_neu_cab", "cmd": "model_eth.py EXTENSIONS/ETH_W5500/ETH_W5500.kicad_pcb out --gap 3.4 --pair TX"},
+ {"name": "tx_neu", "cmd": "model_eth.py EXTENSIONS/ETH_W5500/ETH_W5500.kicad_pcb out --gap 3.4 --pair TX --cable 0"},
+ {"name": "tx_alt_cab", "cmd": "model_eth.py https://raw.githubusercontent.com/the78mole/km271-wifi/de7b653/EXTENSIONS/ETH_W5500/ETH_W5500.kicad_pcb out --gap 3.4 --pair TX"},
+ {"name": "tx_alt", "cmd": "model_eth.py https://raw.githubusercontent.com/the78mole/km271-wifi/de7b653/EXTENSIONS/ETH_W5500/ETH_W5500.kicad_pcb out --gap 3.4 --pair TX --cable 0"},
+ {"name": "rx_neu_cab", "cmd": "model_eth.py EXTENSIONS/ETH_W5500/ETH_W5500.kicad_pcb out --gap 3.4 --pair RX"},
+ {"name": "rx_neu", "cmd": "model_eth.py EXTENSIONS/ETH_W5500/ETH_W5500.kicad_pcb out --gap 3.4 --pair RX --cable 0"},
+ {"name": "rx_alt_cab", "cmd": "model_eth.py https://raw.githubusercontent.com/the78mole/km271-wifi/de7b653/EXTENSIONS/ETH_W5500/ETH_W5500.kicad_pcb out --gap 3.4 --pair RX"},
+ {"name": "rx_alt", "cmd": "model_eth.py https://raw.githubusercontent.com/the78mole/km271-wifi/de7b653/EXTENSIONS/ETH_W5500/ETH_W5500.kicad_pcb out --gap 3.4 --pair RX --cable 0"}
 ]
