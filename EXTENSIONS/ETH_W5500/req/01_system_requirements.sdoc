@@ -100,7 +100,12 @@ STATEMENT: >>>
 The extension may supply the KM271-WiFi from Power over Ethernet through an
 optional PoE converter module.
 <<<
-COMMENT: Connector J3 for a Traco TEC2 class module; not tested.
+COMMENT: >>>
+Connector J3 for a plug-on 5 V supply (Traco TEC2 class); the supply does not
+exist yet. It feeds +5V to the main board through J1.1. Main boards before v2.0
+have no diode towards the Buderus supply: the Buderus 5 V jumper must be
+removed.
+<<<
 
 [[/SECTION]]
 
@@ -113,7 +118,7 @@ STATUS: Draft
 TYPE: Functional
 PRIORITY: Must
 VERIFICATION: Simulation, Inspection
-COMPLIANCE: Not met
+COMPLIANCE: Met
 TITLE: Supply from the main board
 STATEMENT: >>>
 In the default assembly the extension shall be supplied from the 3.3 V rail of
@@ -121,8 +126,7 @@ the main board, so that it benefits from its step-down converter.
 <<<
 SOURCE: ETH review 2026-11-25 (S1)
 COMMENT: >>>
-JP4 (3V3 from main board) and JP5 (5 V via LDO) are both open ex works, so the
-board is unpowered unless the user closes one.
++3.3V is wired directly to J1.2. LDO and supply jumpers are removed (2026-12-25).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -144,8 +148,8 @@ resistance of at least 2 Ohm.
 <<<
 SOURCE: ETH review 2026-11-25 (S1)
 COMMENT: >>>
-Met with JP4: W5500 supply stays above 2.97 V up to about 2.2 Ohm. With JP5
-only up to about 0.9 Ohm.
+Supply from the main board 3.3 V: W5500 supply stays above 2.97 V up to about
+2.2 Ohm.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -187,8 +191,9 @@ The network port shall be galvanically isolated from the board circuitry
 according to IEEE 802.3 (1500 V rms).
 <<<
 COMMENT: >>>
-Transformer is rated, but copper of the primary side is only 0.2 mm away from
-line side and shield (see ETH-HW-031).
+Transformer is rated, line side copper keeps 2.54 mm (see ETH-HW-031). Limited
+by the RJ45 jack: its LED pads are 1.42 mm away from contacts 1 and 8, and the
+data sheet rates it 1000 V AC or 1500 V DC for 1 minute. Hipot test pending.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -230,8 +235,8 @@ stock at LCSC for a batch of 100 boards.
 <<<
 SOURCE: ETH review 2026-11-25
 COMMENT: >>>
-Würth RJ45 634008137521 only 47 pcs in stock; SMD alternative
-HC-RJ45-5JAS-1-5-01 (C20417896) needs a footprint change.
+All parts have LCSC numbers. The Würth RJ45 634008137521 was replaced by the
+Hanbo RJ45-884-810-3 (C47326541). Quote and stock check are pending.
 <<<
 RELATIONS:
 - TYPE: Parent

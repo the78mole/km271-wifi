@@ -208,7 +208,7 @@ The Ethernet extension plugs onto J7 and uses SPI. Its reset input is wired to J
 | INT | 14 |
 | RST | 16 |
 
-In dewenni's firmware for the ESP32-S3, these values are the defaults of a fresh configuration. The option "Enable level shifter" is not needed on v2.0 boards (there is no level shifter anymore). The extension is powered from the 3.3 V rail of the main board (solder jumper JP4 on the extension).
+In dewenni's firmware for the ESP32-S3, these values are the defaults of a fresh configuration. The option "Enable level shifter" is not needed on v2.0 boards (there is no level shifter anymore). The extension is powered from the 3.3 V rail of the main board (extensions up to w5500 v0.1.x: close solder jumper JP4 on the extension).
 
 ## Buttons and LEDs
 

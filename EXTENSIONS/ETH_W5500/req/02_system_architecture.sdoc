@@ -75,10 +75,10 @@ STATUS: Draft
 KIND: Subsystem
 TITLE: Power
 DESCRIPTION: >>>
-Supply selection by solder jumpers: JP4 3.3 V from the main board, or JP5 5 V
-from the main board through LDO U2. Ferrite L2 separates the analog supply.
+3.3 V directly from the main board (J1.2). Ferrite L2 separates the analog
+supply.
 <<<
-REALIZATION: JP4, JP5, U2, L2
+REALIZATION: J1, L2
 RELATIONS:
 - TYPE: Parent
   VALUE: ETH-SYS-010
@@ -91,8 +91,8 @@ STATUS: Draft
 KIND: Subsystem
 TITLE: PoE option
 DESCRIPTION: >>>
-Connector for an external PoE converter module that takes the spare pairs and
-returns 5 V or 3.3 V.
+Connector for an external PoE converter module that takes the PoE voltage of
+both pair sets and returns 5 V, which feeds the main board through J1.1.
 <<<
 REALIZATION: J3
 RELATIONS:
@@ -111,8 +111,8 @@ KIND: Electrical
 TITLE: Host connector (J1)
 DESCRIPTION: 2x5 socket mating with J7 of the main board.
 SIGNALS: >>>
-- 1: 5VBUD (+5V of the main board, to JP5)
-- 2: 3V3BUD (+3V3 of the main board, to JP4)
+- 1: +5V (to/from the main board, only used by the PoE option)
+- 2: +3.3V (supply from the main board)
 - 3: nCS (GPIO10)
 - 4: SCL_X (GPIO9, not used by the W5500)
 - 5: MISO (GPIO13)
@@ -138,7 +138,8 @@ STATUS: Draft
 KIND: Electrical
 TITLE: Network port (J2)
 DESCRIPTION: >>>
-RJ45 with link (green) and activity LEDs, 10/100 Mbit/s, auto-negotiation.
+Shielded RJ45 with activity (green) and link (yellow) LEDs, 10/100 Mbit/s,
+auto-negotiation.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -151,8 +152,8 @@ UID: ETH-SYA-102
 STATUS: Draft
 KIND: Power
 TITLE: PoE module connector (J3)
-DESCRIPTION: 2x4 Micro-MaTch, 1.27 mm.
-SIGNALS: 1/2: POE_A1/A2, 3/4: POE_B1/B2, 5: +3.3V, 6: +5V, 7/8: GND
+DESCRIPTION: 1x8 socket, 2.54 mm, SMD, at the right board edge.
+SIGNALS: 1/2: POE_B2/B1, 3/4: POE_A2/A1, 5/6: not connected (isolation gap), 7: +5V, 8: GND
 RELATIONS:
 - TYPE: Parent
   VALUE: ETH-SYS-005
@@ -180,15 +181,16 @@ RELATIONS:
 
 [DECISION]
 UID: ETH-SYA-201
-STATUS: Proposed
+STATUS: Accepted
 TITLE: Supply from the main board 3.3 V
 CONTEXT: >>>
-The AMS1117 path (JP5) needs about 1 V headroom behind the diode OR and drops
-out at about 0.9 Ohm slot resistance.
+The AMS1117 path needs about 1 V headroom behind the diode OR and drops out at
+about 0.9 Ohm slot resistance. Its traces also crossed the line side below the
+transformer and violated the 1500 V isolation.
 <<<
 DECISION: >>>
-Use JP4 (3.3 V from the main board step-down converter) as default; U2 becomes
-an assembly option.
+Use only the 3.3 V of the main board. LDO U2 and the jumpers JP4/JP5 are
+removed.
 <<<
 RELATIONS:
 - TYPE: Parent

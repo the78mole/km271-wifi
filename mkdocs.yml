@@ -70,6 +70,7 @@ nav:
   - Extensions:
       - extensions/index.md
       - Ethernet (W5500): EXTENSIONS/ETH_W5500/README.md
+      - Ethernet (W5500), Simulationen (DE): EXTENSIONS/ETH_W5500/DOC/Simulation/README.md
       - Build your own: extensions/build-your-own.md
   - Software: software/index.md
   - Requirements: requirements/index.html

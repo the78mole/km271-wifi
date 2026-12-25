@@ -26,20 +26,35 @@ The extension has its own version, independent of the main board. Its releases a
 
 | Extension | Main board |
 |---|---|
-| w5500 v0.1.x | v2.x plug in; v0.1.0 with the fix bridge |
+| w5500 v0.1.x | v2.x plug in; v0.1.0 with the fix bridge. Close JP4 before use |
+| w5500 v0.2.x | v2.x plug in; v0.1.0 with the fix bridge. PoE on boards before v2.0 only without the Buderus 5 V jumper, see [PoE](#power-over-ethernet-j3-optional) |
 
 Only one of the two can be used on J7: the W5500 reset is wired to J7.6, which is SDA of the I2C bus. **I2C devices on J7 and the Ethernet extension cannot be used at the same time**, because I2C traffic would reset the W5500.
 
-## Power supply (JP4 / JP5)
+## Power supply
 
-The extension has two solder jumpers for its supply. Close **exactly one** of them, never both:
+The extension takes its +3.3 V from the main board (J7.2). There is nothing to set. The W5500 draws about 130 to 150 mA; the step-down converter of the v2.0 main board has plenty of reserve. On v0.1.0 the current comes out of the 3.3 V LDO of the main board, which gets warmer by about 0.3 W.
 
-| Jumper | Supply | Use |
+Extensions up to w5500 v0.1.x still have the solder jumpers JP4 and JP5. Close **exactly one** of them, preferably JP4 (+3.3 V of the main board). Without a closed jumper these boards stay dead. The LDO and both jumpers are gone from w5500 v0.2.0 on.
+
+## Power over Ethernet (J3, optional)
+
+J3 is prepared for a plug-on PoE supply. The supply board does not exist yet and J3 is not populated. It is a single row, 1x8, 2.54 mm SMD socket (LCSC [C55218892](https://www.lcsc.com/product-detail/C55218892.html)):
+
+| Pin | Signal | |
 |---|---|---|
-| **JP4** | +3.3 V of the main board (J7.2) | recommended, the step-down converter of v2.0 has plenty of reserve |
-| JP5 | +5 V of the main board (J7.1) through the LDO U2 on the extension | alternative, if the 3.3 V rail of an old board is too weak |
+| 1 / 2 | POE_B2 / POE_B1 | spare pairs (from the network cable) |
+| 3 / 4 | POE_A2 / POE_A1 | centre taps of the data pairs (from the network cable) |
+| 5 / 6 | not connected | isolation gap |
+| 7 | +5 V | output of the PoE supply, feeds the main board through J7.1 |
+| 8 | GND | |
 
-Without a closed jumper the extension stays dead. Check the jumpers before the first use. The W5500 draws about 130 to 150 mA.
+The PoE supply must have an isolated 5 V output, 1500 V rms. It feeds the 5 V rail of the main board. The 3.3 V always comes from the main board.
+
+> **Warning, main boards before v2.0:** v2.0 has Schottky diodes (D8/D9) in front of the 5 V rail, so PoE cannot flow back into the heating. Older boards do not have them:
+>
+> - Boards with the power select header J3 (on the **main board**): remove the lower jumper (Buderus 5 V) **before** you use PoE.
+> - Boards with 0 Ω resistors instead of the header: do not use PoE unless these resistors are removed. PoE would feed 5 V back into the Logamatic.
 
 ## Mounting
 
@@ -120,5 +135,6 @@ dewenni built the first prototype with a cheap W5500 module and Dupont wires; th
 - [Extension releases](https://github.com/the78mole/km271-wifi/releases?q=w5500&expanded=true): Gerber/JLCPCB package, BOM, schematic and PCB PDFs per version
 - [Schematic (PDF)](https://github.com/the78mole/km271-wifi/blob/main/EXTENSIONS/ETH_W5500/Export/ETH_W5500.pdf)
 - [KiCad project and production files](https://github.com/the78mole/km271-wifi/tree/main/EXTENSIONS/ETH_W5500)
+- [Simulations](DOC/Simulation/README.md) (German): supply, crystal, Ethernet termination, surge, current distribution in the GND plane
 - [Requirements and architecture of the extension](https://the78mole.github.io/km271-wifi/requirements/) (StrictDoc, documents "ETH-W5500 Extension")
 - [Build your own extension](https://the78mole.github.io/km271-wifi/extensions/build-your-own.html): pinout of J7, space and electrical limits
