@@ -1,7 +1,8 @@
 """openEMS-Modell der W5500-Extension auf dem KM271-WiFi: SCLK, Schirm (GNDPWR), C33 und ein Netzwerkkabel.
 Nutzt Raster, Luftgitter und Superposition aus DOC/EMV-USB/sim, liest das Kupfer mit skripte/gnd/geo.py.
 
-Kupfer: alle GND/GNDA-Flächen, -Leitungen, -Pads und -Vias, dazu SCLK und GNDPWR. Hauptboard als GND-Platte.
+Kupfer: alle GND/GNDA-Flächen, -Leitungen, -Pads und -Vias, dazu SCLK und GNDPWR. Hauptboard als GND-Platte,
+darauf das Schirmblech des ESP32-S3-Moduls, das dicht unter der Extension liegt.
 Ports: 1 = SCLK am Hauptboard (Fuß von J1.9 gegen die Platte), 2 = SCLK an U3 gegen die Chipmasse, 3 = C33.
 Ein Lauf = ein Port angeregt, die anderen mit 50 Ohm.
 
@@ -24,7 +25,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument('pcb'); ap.add_argument('out')
 ap.add_argument('--port', type=int, default=1); ap.add_argument('--cable', type=float, default=1000.0)
 ap.add_argument('--eps', type=float, default=4.5); ap.add_argument('--tand', type=float, default=0.02)
-ap.add_argument('--gap', type=float, default=6.0, help='Abstand Hauptboard - Unterseite der Extension (mm)')
+ap.add_argument('--gap', type=float, default=3.4, help='Abstand Hauptboard - Unterseite der Extension (mm)')
 ap.add_argument('--fine', type=float, default=0.2); ap.add_argument('--coarse', type=float, default=0.5)
 ap.add_argument('--fmax', type=float, default=1e9); ap.add_argument('--endcrit', type=float, default=1e-5)
 ap.add_argument('--nrts', type=int, default=250000); ap.add_argument('--threads', type=int, default=4)
@@ -32,13 +33,14 @@ ap.add_argument('--margin', type=float, default=60.0); ap.add_argument('--dry', 
 a = ap.parse_args(); a.out = os.path.abspath(a.out); os.makedirs(a.out, exist_ok=True)
 
 H, DZ = 1.545, 0.4
-FINE_X, FINE_Y = [(137, 160), (163, 169.5)], [(94, 110)]
+FINE_X, FINE_Y = [(137, 160)], [(93, 110)]
 MAIN = (85.2, 81.9, 186.1, 122.0)                 # Kontur des Hauptboards, über J7/J1 ausgerichtet
-JACK = (167.0, 73.7, 183.4, 89.9); JZ = (0.35, 13.25)  # Schirmblech der RJ45 (Datenblatt)
-LUGS = [(166.135, 79.26), (184.265, 79.26)]
-TUBE_X, TUBE_Z = (172.7, 177.7), (4.0, 9.0)       # Kabelschirm als Rechteckrohr
-CHIP = (150.2, 98.9, 159.3, 107.9)                # Leadframe/Chipmasse von U3, DZ über F.Cu
-CHIP_GND = [(155.5, 99.22), (158.91, 101.14), (158.91, 103.14), (158.91, 105.64), (156.0, 107.55), (153.0, 107.55), (150.59, 106.14)]
+JACK = (169.0, 73.7, 185.4, 89.9); JZ = (0.35, 13.25)  # Schirmblech der RJ45 (Datenblatt)
+LUGS = [(168.135, 79.26), (186.265, 79.26)]
+TUBE_X, TUBE_Z = (174.7, 179.7), (4.0, 9.0)       # Kabelschirm als Rechteckrohr
+CHIP = (150.2, 97.3, 159.3, 106.3)                # Leadframe/Chipmasse von U3, DZ über F.Cu
+CHIP_GND = [(155.5, 97.62), (158.91, 99.54), (158.91, 101.54), (158.91, 104.04), (156.0, 105.95), (153.0, 105.95), (150.59, 104.54)]
+CAN = (163.8, 83.0, 179.8, 101.0); CAN_H = 3.1    # Schirmblech des ESP32-S3-WROOM-1 (auf GND), Höhe über dem Hauptboard
 SIG = ('SCLK', 'GNDPWR'); GND = ('GND', 'GNDA')
 
 # ---------------- Kupfer
@@ -47,6 +49,7 @@ board = max(polygonize([LineString(e) for e in d['edge']]), key=lambda p: p.area
 gnd = {'F': [], 'B': []}; sig = {'F': {}, 'B': {}}
 for n, l, p in d['zones']:
     if n in GND: gnd[l] += [q for q in getattr(p, 'geoms', [p]) if q.geom_type == 'Polygon']
+    elif n in SIG: sig[l].setdefault(n, []).extend(q for q in getattr(p, 'geoms', [p]) if q.geom_type == 'Polygon')
 for n, l, p, q, w in d['tracks']:
     g_ = LineString([p[:2], q[:2]]).buffer(w / 2, quad_segs=4)
     if n in GND: gnd[l].append(g_)
@@ -76,7 +79,7 @@ def axis(lo, hi, fine, blo, bhi, extra, cmax):
 yend = JACK[1] - a.cable if a.cable else JACK[1]
 x = axis(MAIN[0], bx1, FINE_X, bx0, bx1, [], 3.0)
 y = axis(yend, MAIN[3], FINE_Y, by0, by1, [JACK[1]], 10.0 if a.cable else 3.0)
-z = np.unique(np.round(np.r_[np.linspace(-a.gap, 0, int(a.gap) + 1), np.linspace(0, H, 5), H + DZ, H + np.array([1, 2, 3, 4, 5.25, 6.5, 7.75, 9, 11, 13.25])], 4))
+z = np.unique(np.round(np.r_[-a.gap, np.linspace(-a.gap + CAN_H - 2.4, -a.gap + CAN_H, 4), 0, np.linspace(0, H, 5), H + DZ, H + np.array([1, 2, 3, 4, 5.25, 6.5, 7.75, 9, 11, 13.25])], 4))
 z = extend(z, a.margin); g = Grid(x, y)
 
 lay = {l: raster_layer(g, sig[l], gnd[l]) for l in 'FB'}; zl = {'F': H, 'B': 0.0}
@@ -116,6 +119,7 @@ print('GND-Vias neben Signalen ausgelassen:', skip)
 # ---------------- Hauptboard und Steckerstifte (Stift von unten durch das Loch, oben zum SMD-Pad)
 zm, zt = -a.gap, H + DZ
 B([MAIN[0], MAIN[1], zm], [MAIN[2], MAIN[3], zm])
+B([CAN[0], CAN[1], zm], [CAN[2], CAN[3], zm + CAN_H])
 def in_gnd(l, X, Y): return any(q.contains(Point(X, Y)) for q in lay[l][1])
 def post(X, Y, z0, z1):
     i, j = g.nx(X), g.ny(Y); B([g.x[i], g.y[j], z0], [g.x[i], g.y[j], z1]); return i, j
@@ -155,13 +159,13 @@ B([g.x[i9], g.y[j9], z1p], [g.x[i9 + 1], g.y[j9 + 1], z1p])
 px, py = next(p[5] for p in d['pads'] if p[0] == 'U3' and p[2] == 'SCLK')
 i, j = min(cells['F', 'SCLK'], key=lambda c: abs(g.x[c[0]] + g.x[c[0] + 1] - 2 * px) + abs(g.y[c[1]] + g.y[c[1] + 1] - 2 * py))
 lport(2, 'SCLK U3', [g.x[i], g.y[j], H], [g.x[i + 1], g.y[j + 1], zt], 'z')
-c1, c2 = pads['C33', '1'], pads['C33', '2']; j = g.ny(c1[1]); im = g.nx((c1[0] + c2[0]) / 2); yc = (g.y[j] + g.y[j + 1]) / 2
-il = im
-while not in_gnd('F', (g.x[il - 1] + g.x[il]) / 2, yc): il -= 1
-ir = im
-while (ir, j) not in cells['F', 'GNDPWR']: ir += 1
-assert g.x[ir] - g.x[il] < 4, 'C33-Lücke'
-lport(3, 'C33', [g.x[il], g.y[j], H], [g.x[ir], g.y[j + 1], H], 'x')
+c1, c2 = pads['C33', '1'], pads['C33', '2']; i = g.nx(c1[0]); jm = g.ny((c1[1] + c2[1]) / 2); xc = (g.x[i] + g.x[i + 1]) / 2   # C33 steht senkrecht, GND unten
+jg = jm
+while not in_gnd('F', xc, (g.y[jg] + g.y[jg + 1]) / 2): jg += 1
+jp = jm
+while (i, jp - 1) not in cells['F', 'GNDPWR']: jp -= 1
+assert g.y[jg] - g.y[jp] < 4, 'C33-Lücke'
+lport(3, 'C33', [g.x[i], g.y[jg], H], [g.x[i + 1], g.y[jp], H], 'y')
 print('Ports', pinfo)
 
 ncell = len(x) * len(y) * len(z); print(f'Gitter {len(x)} x {len(y)} x {len(z)} = {ncell/1e6:.2f} Mio Zellen, kleinste Zelle {min(np.diff(x).min(), np.diff(y).min(), np.diff(z).min()):.3f}', flush=True)

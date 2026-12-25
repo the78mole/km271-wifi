@@ -69,7 +69,7 @@ if __name__ == '__main__':
     ax[0].legend(frameon=False, fontsize=9.5, loc='upper center', bbox_to_anchor=(.42, -.13), ncols=3)
     ax[1].barh(y, [r['isp']*1e3 for r in R], .58, color='#52514e')
     for yy, r in zip(y, R): ax[1].text(r['isp']*1e3-6, yy, f"{r['isp']*1e3:.0f} mA", va='center', ha='right', color='white', fontsize=10)
-    ax[1].axvline(400, color='#ec4647', lw=1.2, ls='--'); ax[1].text(404, len(R)-.45, 'Ziel ohne Extension: 400 mA', color=MUT, fontsize=9)
+    ax[1].axvline(400, color='#ec4647', lw=1.2, ls='--', zorder=0); ax[1].text(404, len(R)-.45, 'Ziel ohne Extension: 400 mA', color=MUT, fontsize=9)
     ax[1].set_xlim(0, 620); ax[1].set_ylim(-.6, len(R)-.1); ax[1].set_title('Spitze (WLAN sendet bzw. Prozessor voll ausgelastet)', loc='left', color=INK, fontsize=12); ax[1].set_xlabel('Strom aus der Buderus-5-V-Schiene [mA]', color=MUT)
     fig.savefig(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '9_leistung_wlan_eth.png'), dpi=120)
     print('Kontrolle 460 mA: %.0f mA, Grenze %.2f Ohm (Power-Analysis: 386 mA, 2,25 Ohm)' % (quelle(.46)[0]*1e3, ri_grenze(.46)))
