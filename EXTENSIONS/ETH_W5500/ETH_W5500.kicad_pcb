@@ -2689,6 +2689,17 @@
 			(uuid "985c2a3d-406c-4a7e-926f-f56354882f0b")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/3d/PM2.54-1x8PLT-H5.0_C55218892.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Transformer_SMD:Transformer_Ethernet_Wuerth_749013011A"
 		(layer "F.Cu")

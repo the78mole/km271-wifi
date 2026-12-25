@@ -359,4 +359,15 @@
 			)
 		)
 	)
+	(model "${KIPRJMOD}/3d/PM2.54-1x8PLT-H5.0_C55218892.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
 )
