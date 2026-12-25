@@ -1,12 +1,21 @@
 name: EMV-Simulation (openEMS)
 
-# Rechnet die FDTD-Läufe zu DOC/EMV-USB parallel und legt result.pkl/geom.pkl als Artefakte ab.
+# Rechnet die FDTD-Läufe der geänderten Laufliste (USB-Leitungen in DOC/EMV-USB, W5500-Extension) parallel und legt result.pkl/geom.pkl als Artefakte ab.
 # Startet nur, wenn sich die Laufliste ändert (oder von Hand), weil die Läufe mehrere Stunden dauern.
 on:
   workflow_dispatch:
+    inputs:
+      liste:
+        description: Laufliste
+        type: choice
+        options:
+          - DOC/EMV-USB/sim/runs.json
+          - EXTENSIONS/ETH_W5500/DOC/Simulation/emv/runs.json
   push:
     branches-ignore: [main]      # beim Merge liegen die Ergebnisse schon vor
-    paths: ['DOC/EMV-USB/sim/runs.json']
+    paths:
+      - 'DOC/EMV-USB/sim/runs.json'
+      - 'EXTENSIONS/ETH_W5500/DOC/Simulation/emv/runs.json'
 
 concurrency:
   group: emv-sim-${{ github.ref }}
@@ -22,8 +31,20 @@ jobs:
       runs: ${{ steps.r.outputs.runs }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - id: r
-        run: echo "runs=$(jq -c . DOC/EMV-USB/sim/runs.json)" >> "$GITHUB_OUTPUT"
+        env:
+          LISTE: ${{ inputs.liste }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          FILES="$LISTE"
+          if [ -z "$FILES" ]; then
+            git cat-file -e "$BEFORE^{commit}" 2>/dev/null || BEFORE="$(git merge-base origin/main HEAD)"
+            FILES="$(git diff --name-only "$BEFORE" HEAD -- DOC/EMV-USB/sim/runs.json EXTENSIONS/ETH_W5500/DOC/Simulation/emv/runs.json)"
+          fi
+          for f in $FILES; do jq -c --arg d "$(dirname "$f")" 'map(. + {dir: $d})' "$f"; done | jq -sc 'add // []' > runs
+          echo "runs=$(cat runs)" >> "$GITHUB_OUTPUT"
   sim:
     needs: list
     runs-on: ubuntu-latest
@@ -40,7 +61,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          /opt/openEMS/venv/bin/python DOC/EMV-USB/sim/${{ matrix.run.cmd }} 2>&1 | tee run.log | awk '!/Timestep/ || NR%60==0'
+          /opt/openEMS/venv/bin/python ${{ matrix.run.dir }}/${{ matrix.run.cmd }} 2>&1 | tee run.log | awk '!/Timestep/ || NR%60==0'
       - name: Ergebnis sammeln
         if: always()
         shell: bash
