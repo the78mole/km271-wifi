@@ -80,7 +80,54 @@ if [[ ! -f "$BOM" ]]; then
     exit 0
 fi
 
-cp "$BOM" "$OUT/${PROJECT_NAME}_BOM_JLC.csv"
+# JLCPCB's BOM import does not expand ranges such as "C9-C11" (those parts
+# would silently stay unassembled) and deselects a part number that appears
+# on more than one line. Write the BOM with every designator spelled out and
+# one line per LCSC number.
+python3 - "$BOM" "$OUT/${PROJECT_NAME}_BOM_JLC.csv" << 'PY'
+import csv, re, sys
+
+src, dst = sys.argv[1:3]
+rows = list(csv.DictReader(open(src, newline='')))
+fields = list(rows[0].keys()) if rows else []
+lcsc_key = next((k for k in ('LCSC Part #', 'LCSC', 'JLCPCB Part #') if k in fields), None)
+
+def expand(designators):
+    refs = []
+    for s in re.split(r'[,\s]+', designators):
+        m = re.fullmatch(r'([A-Za-z_]+)(\d+)-\1?(\d+)', s)
+        if m:
+            refs += [f'{m[1]}{i}' for i in range(int(m[2]), int(m[3]) + 1)]
+        elif s:
+            refs.append(s)
+    return refs
+
+merged, order = {}, []
+for r in rows:
+    refs = expand(r['Designator'])
+    if 'Qty' in r and r['Qty'].strip() and int(r['Qty']) != len(refs):
+        sys.exit(f'❌ BOM line {r["Designator"]}: Qty {r["Qty"]} but {len(refs)} designators')
+    key = (r.get(lcsc_key) or '').strip() or r['Designator']
+    if key in merged:
+        m = merged[key]
+        m['refs'] += refs
+        if r['Value'] not in m['row']['Value'].split('/'):
+            m['row']['Value'] += '/' + r['Value']
+    else:
+        merged[key] = {'row': dict(r), 'refs': refs}
+        order.append(key)
+
+with open(dst, 'w', newline='') as f:
+    w = csv.DictWriter(f, fieldnames=fields, quoting=csv.QUOTE_ALL)
+    w.writeheader()
+    for key in order:
+        row, refs = merged[key]['row'], merged[key]['refs']
+        row['Designator'] = ','.join(refs)
+        if 'Qty' in row:
+            row['Qty'] = str(len(refs))
+        w.writerow(row)
+print(f'BOM: {len(rows)} lines in, {len(order)} lines out')
+PY
 
 kicad-cli pcb export pos \
   --format csv \
