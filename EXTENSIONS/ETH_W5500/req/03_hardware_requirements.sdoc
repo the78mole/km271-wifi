@@ -11,8 +11,8 @@ IMPORT_FROM_FILE: requirements.sgra
 [TEXT]
 STATEMENT: >>>
 Hardware requirements of the W5500 Ethernet extension. Design compliance
-refers to the repository state 2025-09-28 and the production review of
-2026-11-25 (simulations S1-S4, rule based EMC analysis).
+refers to the design state of 2026-12-25 (w5500 v0.2.0) and the production
+review of 2026-11-25 (simulations S1-S4, rule based EMC analysis).
 <<<
 
 [[SECTION]]
@@ -44,15 +44,11 @@ STATUS: Draft
 TYPE: Functional
 PRIORITY: Must
 VERIFICATION: Inspection
-COMPLIANCE: Not met
-TITLE: Supply selection
+COMPLIANCE: Met
+TITLE: Supply without user action
 STATEMENT: >>>
-The supply source shall be selectable by solder jumpers, and the default
-assembly shall have the 3.3 V jumper (JP4) closed.
-<<<
-COMMENT: >>>
-JP4/JP5 are open ex works. Proposal: SolderJumper_2_Bridged for JP4, U2 and
-JP5 as option.
+The extension shall be supplied from the 3.3 V of the main board (J1.2)
+without any jumper to set.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -75,7 +71,7 @@ The W5500 supply shall stay within 2.97-3.63 V during ESP32-S3 load steps at a
 slot source resistance of up to 2 Ohm.
 <<<
 SOURCE: ETH review 2026-11-25 (S1)
-COMMENT: With JP4.
+COMMENT: Supplied from the 3.3 V of the main board.
 RELATIONS:
 - TYPE: Parent
   VALUE: ETH-SYS-011
@@ -126,11 +122,11 @@ STATUS: Draft
 TYPE: Constraint
 PRIORITY: Must
 VERIFICATION: Inspection
-COMPLIANCE: Not met
+COMPLIANCE: Met
 TITLE: Unused pins
 STATEMENT: Reserved W5500 pins shall be connected as the datasheet requires.
 SOURCE: ETH review 2026-11-25
-COMMENT: Pin 23 (RSVD) is open; datasheet requires GND.
+COMMENT: Pin 23 (RSVD) is connected to GND.
 RELATIONS:
 - TYPE: Parent
   VALUE: ETH-SYA-010
@@ -163,7 +159,7 @@ STATUS: Draft
 TYPE: Performance
 PRIORITY: Must
 VERIFICATION: Analysis
-COMPLIANCE: Not met
+COMPLIANCE: Met
 TITLE: Clock accuracy
 STATEMENT: >>>
 The 25 MHz clock shall stay within +-50 ppm including tolerance, temperature
@@ -171,9 +167,7 @@ drift, ageing and load capacitance mismatch.
 <<<
 SOURCE: ETH review 2026-11-25 (S2)
 COMMENT: >>>
-18 pF load capacitors give about 13 pF effective load; HC-49 crystals with CL
-18-20 pF run 120-150 ppm fast. Proposal: 3225 crystal C9006 (CL 12 pF) with 15
-pF.
+3225 crystal C9006 (CL 12 pF) with 15 pF load capacitors.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -187,13 +181,16 @@ STATUS: Draft
 TYPE: EMC
 PRIORITY: Must
 VERIFICATION: Review
-COMPLIANCE: Not met
+COMPLIANCE: Partially met
 TITLE: Crystal placement
 STATEMENT: >>>
 Crystal and load capacitors shall be placed close to XI/XO over an
 uninterrupted GND area without other signals below.
 <<<
-COMMENT: Crystal 7-10 mm from the pins, +3V3/5VBUD traces on B.Cu below it.
+COMMENT: >>>
+The +5V trace no longer runs below the crystal. The crystal is still 7-10 mm
+away from the pins, XI has a reference plane over 75 % of its length.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: ETH-SYS-022
@@ -263,17 +260,17 @@ STATUS: Draft
 TYPE: Protection
 PRIORITY: Must
 VERIFICATION: Simulation, Inspection
-COMPLIANCE: Partially met
+COMPLIANCE: Met
 TITLE: Common mode termination
 STATEMENT: >>>
 The Bob Smith termination capacitors shall be rated for the common mode surge
-they see (at least 100 V for 0603, or 2 kV), and the capacitor to
-chassis/shield shall be rated 2 kV and placed close to the shield pin.
+they see (at least 100 V), and the capacitor to GND shall be rated at least
+2 kV and placed close to the jack.
 <<<
 SOURCE: ETH review 2026-11-25 (S4)
 COMMENT: >>>
-C28/C31/C32/C34 4.7 nF are 50 V; C33 1 nF 2 kV is 44 mm away from the shield
-pad.
+C28/C31/C32/C34 4.7 nF 1 kV (1206), C33 1 nF 3 kV (1808) next to the jack. The
+jack is unshielded.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -289,14 +286,14 @@ STATUS: Draft
 TYPE: Protection
 PRIORITY: Must
 VERIFICATION: Inspection
-COMPLIANCE: Partially met
+COMPLIANCE: Met
 TITLE: Transformer
 STATEMENT: >>>
 The magnetics shall provide 1500 V rms isolation, a 1:1 ratio with centre taps
 and be available at LCSC.
 <<<
 COMMENT: >>>
-Würth 749013011A is expensive; H1102NLT (C18584) is pad and pin compatible.
+H1102NLT (C18584), pad and pin compatible to Würth 749013011A.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -312,13 +309,13 @@ STATUS: Draft
 TYPE: Manufacturing
 PRIORITY: Must
 VERIFICATION: Inspection
-COMPLIANCE: Not met
+COMPLIANCE: Met
 TITLE: RJ45 jack
 STATEMENT: >>>
 The RJ45 jack shall be SMD, have link and activity LEDs and be stocked at LCSC
 for at least 150 boards.
 <<<
-COMMENT: Würth 634008137521: 47 pcs. Proposal HC-RJ45-5JAS-1-5-01.
+COMMENT: HC-RJ45-5JAS-1-5-01 (C20417896), unshielded.
 RELATIONS:
 - TYPE: Parent
   VALUE: ETH-SYS-004
@@ -326,6 +323,25 @@ RELATIONS:
   VALUE: ETH-SYS-030
 - TYPE: Parent
   VALUE: ETH-SYA-101
+
+[REQUIREMENT]
+UID: ETH-HW-026
+STATUS: Draft
+TYPE: Protection
+PRIORITY: Should
+VERIFICATION: Inspection
+COMPLIANCE: Met
+TITLE: ESD protection of the PHY
+STATEMENT: >>>
+The TX and RX pins of the W5500 shall be protected by a low capacitance TVS
+array between PHY and transformer, routed in-line (flow-through).
+<<<
+COMMENT: D11 ULC0524P (C2835428) to GNDA.
+RELATIONS:
+- TYPE: Parent
+  VALUE: ETH-SYS-022
+- TYPE: Parent
+  VALUE: ETH-SYA-011
 
 [[/SECTION]]
 
@@ -358,14 +374,17 @@ STATUS: Draft
 TYPE: Protection
 PRIORITY: Must
 VERIFICATION: Review
-COMPLIANCE: Not met
+COMPLIANCE: Partially met
 TITLE: Line side clearance
 STATEMENT: >>>
-Copper of the line side (after the transformer, PoE pairs, Bob Smith node,
-shield) shall keep at least 2 mm to primary side copper, and the area between
-transformer and jack shall be free of GND.
+Copper of the line side (after the transformer, PoE pairs, Bob Smith node)
+shall keep at least 2.54 mm (100 mil) to all other copper on the same layer,
+and the area between transformer and jack shall be free of GND.
 <<<
-COMMENT: 0.2 mm everywhere; GND under J2 and TR1.
+COMMENT: >>>
+Checked by a custom DRC rule (ETH_W5500.kicad_dru, netclass LINE). Exception:
+1.4 mm at the LED pads of the RJ45 jack, whose own pads are 1.42 mm apart.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: ETH-SYS-021
@@ -399,10 +418,10 @@ STATUS: Draft
 TYPE: Manufacturing
 PRIORITY: Must
 VERIFICATION: Inspection
-COMPLIANCE: Not met
+COMPLIANCE: Met
 TITLE: LCSC part numbers
 STATEMENT: Every assembled part shall have an LCSC part number in the schematic.
-COMMENT: Candidates selected in the review; JLC field not yet in the schematic.
+COMMENT: JLC field in the schematic.
 RELATIONS:
 - TYPE: Parent
   VALUE: ETH-SYS-030
@@ -413,9 +432,9 @@ STATUS: Draft
 TYPE: Manufacturing
 PRIORITY: Should
 VERIFICATION: Inspection
-COMPLIANCE: Not met
+COMPLIANCE: Met
 TITLE: Optional parts not assembled
-STATEMENT: The PoE connector J3 and the LDO U2 shall not be assembled by default.
+STATEMENT: The PoE connector J3 shall not be assembled by default.
 RELATIONS:
 - TYPE: Parent
   VALUE: ETH-SYS-031
