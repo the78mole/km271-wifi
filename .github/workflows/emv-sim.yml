@@ -1,0 +1,52 @@
+name: EMV-Simulation (openEMS)
+
+# Rechnet die FDTD-Läufe zu DOC/EMV-USB parallel und legt result.pkl/geom.pkl als Artefakte ab.
+# Startet nur, wenn sich die Laufliste ändert (oder von Hand), weil die Läufe mehrere Stunden dauern.
+on:
+  workflow_dispatch:
+  push:
+    paths: ['DOC/EMV-USB/sim/runs.json']
+
+concurrency:
+  group: emv-sim-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      runs: ${{ steps.r.outputs.runs }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: r
+        run: echo "runs=$(jq -c . DOC/EMV-USB/sim/runs.json)" >> "$GITHUB_OUTPUT"
+  sim:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    container: ghcr.io/the78mole/openems:0.1.0
+    strategy:
+      fail-fast: false
+      matrix:
+        run: ${{ fromJson(needs.list.outputs.runs) }}
+    name: ${{ matrix.run.name }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: openEMS
+        shell: bash
+        run: |
+          set -o pipefail
+          /opt/openEMS/venv/bin/python DOC/EMV-USB/sim/${{ matrix.run.cmd }} 2>&1 | tee run.log | awk '!/Timestep/ || NR%60==0'
+      - name: Ergebnis sammeln
+        if: always()
+        shell: bash
+        run: mkdir -p res && cp -f run.log out/*.pkl res/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: sim-${{ matrix.run.name }}
+          path: res
+          retention-days: 30
