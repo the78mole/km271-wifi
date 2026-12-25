@@ -6,7 +6,7 @@ from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from post import MultiPort
 RUN, GEOM, OUT = sys.argv[1:4]
-mp = MultiPort([f'{RUN}/e4.5_t0.02_p{p}' for p in (1, 2, 3, 4)])
+mp = MultiPort([f'{RUN}/e4.5_t0.02_p{p}' for p in (1, 2, 3, 4)], 920e6)
 d = pickle.load(open(GEOM, 'rb'))
 bx = np.array(d['board'].exterior.coords)
 cx, cy = (bx[:, 0].min() + bx[:, 0].max()) / 2, (bx[:, 1].min() + bx[:, 1].max()) / 2
@@ -61,7 +61,7 @@ ax.view_init(elev=28, azim=-60)
 ax.set_title('Koordinatensystem der Simulation\n(KiCad-Koordinaten, +y zeigt zur Steckzunge, +z aus der Bestückseite)', fontsize=10)
 
 # ---------- 3D-Keulen
-sel = [(np.argmin(abs(mp.f - 100e6)), 'DM'), (np.argmin(abs(mp.f - 100e6)), 'CM'), (np.argmin(abs(mp.f - 1e9)), 'DM'), (np.argmin(abs(mp.f - 1e9)), 'CM')]
+sel = [(np.argmin(abs(mp.f - 100e6)), 'DM'), (np.argmin(abs(mp.f - 100e6)), 'CM'), (np.argmin(abs(mp.f - 900e6)), 'DM'), (np.argmin(abs(mp.f - 900e6)), 'CM')]
 pos = [2, 3, 5, 6]
 TH, PH = np.meshgrid(th, ph, indexing='ij')
 for (fi, mode), k in zip(sel, pos):

@@ -7,8 +7,9 @@ from post import MultiPort
 
 CAB, NOC, OUT = sys.argv[1:4]; os.makedirs(OUT, exist_ok=True)
 plt.rcParams.update({'font.size': 10, 'axes.grid': True, 'grid.alpha': .3})
-mc = MultiPort([f'{CAB}/p{p}' for p in (1, 2, 3)])            # Ports: U1 D+, U1 D-, R60
-mn = MultiPort([f'{NOC}/e4.5_t0.02_p{p}' for p in (1, 2, 3, 4)])  # Ports: J2 D+, J2 D-, U1 D+, U1 D-
+FMAX = 920e6     # darüber endet das Anregungsspektrum, die Energiebilanz geht dort nicht auf
+mc = MultiPort([f'{CAB}/p{p}' for p in (1, 2, 3)], FMAX)            # Ports: U1 D+, U1 D-, R60
+mn = MultiPort([f'{NOC}/e4.5_t0.02_p{p}' for p in (1, 2, 3, 4)], FMAX)  # Ports: J2 D+, J2 D-, U1 D+, U1 D-
 CTVS, CPIN = 3e-12, 4e-12
 
 R60 = {'R60 = 22 Ω (Bestückung heute)': lambda f: 22.0,

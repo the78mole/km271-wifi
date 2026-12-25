@@ -10,10 +10,11 @@ plt.rcParams.update({'font.size': 10, 'axes.grid': True, 'grid.alpha': .3})
 
 MATS = [('4.5', '0.02', 'εr 4,5 / tanδ 0,02 (nominal)'), ('4.2', '0.02', 'εr 4,2 / tanδ 0,02'), ('4.8', '0.02', 'εr 4,8 / tanδ 0,02'),
         ('4.5', '0.01', 'εr 4,5 / tanδ 0,01'), ('4.5', '0.03', 'εr 4,5 / tanδ 0,03')]
+FMAX = 920e6     # darüber endet das Anregungsspektrum, die Energiebilanz geht dort nicht auf
 MP = {}
 for e, t, lab in MATS:
     dirs = [f'{RUN}/e{e}_t{t}_p{p}' for p in (1, 2, 3, 4)]
-    if all(os.path.exists(d + '/result.pkl') for d in dirs): MP[(e, t)] = (MultiPort(dirs), lab)
+    if all(os.path.exists(d + '/result.pkl') for d in dirs): MP[(e, t)] = (MultiPort(dirs, FMAX), lab)
 print('Materialvarianten vollständig:', list(MP))
 nom = MP[('4.5', '0.02')][0]
 f = nom.f; fM = f / 1e6
@@ -64,7 +65,7 @@ plt.tight_layout(); plt.savefig(f'{OUT}/02_transfer_dm_cm.png', dpi=110); plt.cl
 
 # ---------------- Abstrahlcharakteristik (nominal, DM am S3)
 EtD, EpD = field_mode(nom, 'DM'); EtC, EpC = field_mode(nom, 'CM')
-sel = [np.argmin(abs(f - x)) for x in (100e6, 300e6, 1e9)]
+sel = [np.argmin(abs(f - x)) for x in (100e6, 300e6, 900e6)]
 fig, ax = plt.subplots(2, 3, figsize=(14, 7.5))
 for r, (Et, Ep, mn) in enumerate(((EtD, EpD, 'DM'), (EtC, EpC, 'CM'))):
     for c, fi in enumerate(sel):
@@ -155,7 +156,7 @@ for i, (name, sc) in enumerate(SCEN.items()):
     marg = cispr(fn[ok]) - E[ok]
     summary[name] = dict(max_dBuV_m=float(np.nanmax(E)), f_max_MHz=float(fn[ok][np.argmax(E[ok])] / 1e6),
                          min_abstand_dB=float(marg.min()), f_min_abstand_MHz=float(fn[ok][np.argmin(marg)] / 1e6),
-                         fr4_abw_dB=fr4dev(E, var))
+                         fr4_abw_dB=fr4dev(E, var), fr4_max_dB=[float(np.nanmax(v) - np.nanmax(E)) for v in var])
 fx = np.array([30e6, 230e6, 230e6, 1e9])
 ax.plot(fx / 1e6, [30, 30, 37, 37], 'k-', lw=2, label='CISPR 32 Klasse B, 10 m (QP)')
 ax.set_xlim(30, 1000); ax.set_ylim(-60, 45)

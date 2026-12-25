@@ -10,8 +10,8 @@ rf = pickle.load(open(f'{F}/result.pkl', 'rb')) if os.path.exists(f'{F}/result.p
 Z0 = 376.73; KI = 1  # Index 2,442 GHz
 
 def prad(r, k):
-    """Abgestrahlte Leistung durch eigene Integration über die Kugel (r = 1 m). Das Prad von
-    CalcNF2FF lag hier um Faktor 4-5 zu niedrig und wird nicht benutzt."""
+    """Abgestrahlte Leistung, integriert über die Fernfeldkugel (r = 1 m). Muss zu Prad aus CalcNF2FF passen,
+    verlustfrei auch zur angenommenen Leistung (siehe Läufe ant_ll_*)."""
     t = np.radians(r['theta']); dt = np.radians(r['theta'][1] - r['theta'][0]); dp = np.radians(r['phi'][1] - r['phi'][0])
     U = (np.abs(r['E_theta'][k]) ** 2 + np.abs(r['E_phi'][k]) ** 2) / (2 * Z0)
     return float(np.sum(U * np.sin(t)[:, None]) * dt * dp)

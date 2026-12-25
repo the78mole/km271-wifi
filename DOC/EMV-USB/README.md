@@ -15,9 +15,9 @@ Signalpfad: J2 (Mini-USB) → U3 (TVS SRV05-4, im Signalweg) → JP1/JP2 (gebrü
 
 - **Die Impedanz liegt deutlich über 90 Ω.** Auf den geraden F.Cu-Strecken beträgt sie 116–140 Ω differenziell (Median 126 Ω) und 90–110 Ω single-ended. Am D−-Mäander und am 45°-Stück vor R69 steigt Zdiff bis etwa 250 Ω, im B.Cu-Stück an der TVS liegt sie bei etwa 190 Ω.
 - **Für USB Full-Speed (12 Mbit/s) ist das unkritisch.** Der ESP32-S3 kann nur Full-Speed. Bei mindestens 4 ns Flankenzeit ist der rund 92 mm lange Pfad mit etwa 0,5 ns Laufzeit elektrisch kurz, Reflexionen klingen innerhalb der Flanke ab. Für High-Speed (480 Mbit/s) wäre die Führung ungeeignet, das spielt hier aber keine Rolle.
-- **Abstrahlung der Platine (ohne Kabel):** In allen untersuchten Fällen liegt sie **24 bis 35 dB unter CISPR 32 Klasse B** (10 m). Am meisten strahlt nicht die fehlangepasste Leitung, sondern ein **Flanken-Ungleichgewicht zwischen D+ und D−**, weil es Gleichtakt erzeugt.
-- **Anpassung** ändert die Abstrahlung nur um wenige dB, **FR4-Streuung** (εr 4,2–4,8, tanδ 0,02–0,03) um höchstens 1,7 dB.
-- **WLAN-Antenne:** Auf der Platine strahlt das Modul nahezu rundum mit höchstens 4,3 dBi Richtfaktor. Schwächste Richtung in der Platinenebene ist die Modulseite (rechts, etwa −5 dBi). Die Hauptplatinen-Masse verbessert den Strahlungswirkungsgrad gegenüber dem Modul allein deutlich (Modell: etwa 48 % statt 10 %).
+- **Abstrahlung der Platine (ohne Kabel):** In allen untersuchten Fällen liegt sie **mindestens 29 dB unter CISPR 32 Klasse B** (10 m). Am meisten strahlt nicht die fehlangepasste Leitung, sondern ein **Flanken-Ungleichgewicht zwischen D+ und D−**, weil es Gleichtakt erzeugt.
+- **Anpassung** (Quelle und Abschluss) ändert das Maximum um 1 bis 10 dB, ausgehend von sehr kleinen Werten. **FR4-Streuung** (εr 4,2–4,8, tanδ 0,02–0,03) ändert es um höchstens 0,7 dB.
+- **WLAN-Antenne:** Auf der Platine strahlt das Modul bevorzugt nach links (USB-Seite) und senkrecht zur Platine, mit höchstens 3,9 dBi Richtfaktor. Nach rechts, zur Modulseite hin, liegt in der Platinenebene ein tiefer Einbruch (etwa −15 dBi). Der Strahlungswirkungsgrad beträgt im Modell 76–86 % auf der Platine und 90 % beim Modul allein.
 - **Ohne Kabel:** In der Praxis strahlt das USB-Kabel den Gleichtaktanteil weit besser ab als die Platine. Die Platinenwerte sind deshalb eine Untergrenze, kein Nachweis für das Gerät. Siehe [Grenzen und nächste Schritte](#grenzen-und-nächste-schritte).
 
 ## 1. Leitungsimpedanz
@@ -91,12 +91,16 @@ Mit demselben Löser für eine gerade Strecke mit koplanarer Masse auf F.Cu und 
 ![Modell](00_modell.png)
 
 - **Geometrie** direkt aus `KM217-WiFi.kicad_pcb`: ganze Platine mit Kontur, GND-Füllungen beider Lagen mit allen Freistellungen und Schlitzen, alle GND-Vias, der komplette USB-Pfad einschließlich der offenen CP2102N-Stichleitungen (Net-(JP1-B), Net-(JP2-B)) als schwebendes Kupfer. Andere Signalleitungen sind nur als Aussparung in der Masse enthalten.
-- **Gitter** 0,2 mm im Leitungsbereich, sonst 0,5 mm, 25 mm Luft, PML-Rand, 2,1 Mio Zellen. Die Bahnen werden mit erzwungenem Zusammenhang und mindestens einer freien Zelle zu GND und zum Nachbarnetz gerastert. Das 45°-Paar liegt dadurch im Modell lokal etwa 0,1 mm weiter auseinander.
+- **Gitter** 0,2 mm im Leitungsbereich, sonst 0,5 mm, 60 mm Luft, PML-Rand, 4,1 Mio Zellen. Die Bahnen werden mit erzwungenem Zusammenhang und mindestens einer freien Zelle zu GND und zum Nachbarnetz gerastert. Das 45°-Paar liegt dadurch im Modell lokal etwa 0,1 mm weiter auseinander.
 - **Vier Ports:** D+ und D− an J2 gegen den Steckerkörper (Referenzplatte, verbunden mit J2-Pin 5) sowie D+ und D− an U1 gegen die Modul-GND (Platte 0,4 mm über F.Cu, verbunden über Pin 1, Pin 40 und EP).
 - **Bauteile** werden nachträglich eingerechnet: R69/R70 2,2 Ω in Reihe zum Treiber, TVS 3 pF je Leitung an J2, ESP32-S3-Pin 4 pF.
 - **Superposition:** Je FR4-Variante vier Läufe, in jedem ein Port angeregt und die übrigen mit 50 Ω abgeschlossen. Aus S-Matrix und Fernfeld je Port lassen sich beliebige Quellen und Abschlüsse ohne neue Läufe nachrechnen.
 - **FR4-Varianten:** εr 4,2 / 4,5 / 4,8 bei tanδ 0,02 sowie tanδ 0,03 bei εr 4,5.
-- **Plausibilität:** Gegentakt-Abstrahlung bei 100 MHz 13 dBµV/m pro Volt in 10 m. Die Formel für eine kleine Schleife (Fläche ≈ 75 × 0,5 mm², ≈ 10 mA) ergibt 14 dBµV/m.
+- **Prüfung des Fernfelds:** Die Auswertefläche liegt 10 mm vor dem Kupfer in einem gleichmäßigen 2-mm-Gitter. Drei Gegenproben sichern sie ab:
+    - Ein verlustfreier 1,1-m-Leiter strahlt zwischen 90 und 600 MHz 94–103 % der eingespeisten Leistung ab.
+    - Mit einer zweiten Fläche in 20 mm Abstand ändern sich die Maximalwerte des USB-Modells zwischen 30 und 900 MHz um höchstens 1 dB (Gegentakt und Gleichtakt).
+    - Ab etwa 250 MHz stimmt auch die Leistung durch die Fläche mit der Leistung im Fernfeld überein. Darunter strahlt die Platine so wenig, dass dieser Vergleich im Rechenrauschen untergeht.
+- **Auswertebereich** bis 920 MHz. Darüber endet das Spektrum der Anregung, und die Energiebilanz geht nicht mehr auf.
 
 ### Szenarien
 
@@ -104,12 +108,12 @@ Full-Speed-Dauerwechsel J/K (6-MHz-Rechteck, ungünstigster Fall mit Spektrallin
 
 | Fall | Quelle | Quellimpedanz | Abschluss Gegenseite | max. E in 10 m | Abstand zu CISPR 32 B |
 |---|---|---|---|---|---|
-| A | S3 | 45 + 2,2 Ω | 45 Ω/Leitung (Kabel 90 Ω diff.) | −1,6 dBµV/m bei 42 MHz | 31,6 dB |
-| B | S3 | 10 + 2,2 Ω | 45 Ω/Leitung | 2,5 dBµV/m bei 42 MHz | 27,5 dB |
-| C | S3 | 45 + 2,2 Ω | 150 Ω/Leitung (300 Ω diff.) | −3,7 dBµV/m bei 42 MHz | 33,7 dB |
-| D | S3 | 10 + 2,2 Ω | 150 Ω/Leitung | −1,6 dBµV/m bei 54 MHz | 31,6 dB |
-| E | S3, Flanken D+/D− 4,0/4,4 ns, 0,3 ns Versatz | 45 + 2,2 Ω | 45 Ω/Leitung | 5,5 dBµV/m bei 90 MHz | 24,5 dB |
-| F | Host über J2 | 45 Ω | S3 hochohmig + 4 pF | −5,4 dBµV/m bei 66 MHz | 35,4 dB |
+| A | S3 | 45 + 2,2 Ω | 45 Ω/Leitung (Kabel 90 Ω diff.) | −6,6 dBµV/m bei 906 MHz | 43,6 dB |
+| B | S3 | 10 + 2,2 Ω | 45 Ω/Leitung | −0,1 dBµV/m bei 906 MHz | 37,1 dB |
+| C | S3 | 45 + 2,2 Ω | 150 Ω/Leitung (300 Ω diff.) | −5,4 dBµV/m bei 906 MHz | 42,4 dB |
+| D | S3 | 10 + 2,2 Ω | 150 Ω/Leitung | 3,3 dBµV/m bei 906 MHz | 33,7 dB |
+| E | S3, Flanken D+/D− 4,0/4,4 ns, 0,3 ns Versatz | 45 + 2,2 Ω | 45 Ω/Leitung | 7,5 dBµV/m bei 834 MHz | 29,5 dB |
+| F | Host über J2 | 45 Ω | S3 hochohmig + 4 pF | −7,6 dBµV/m bei 702 MHz | 44,6 dB |
 
 Freiraum, Maximum über alle Richtungen, Effektivwert der Spektrallinie. Bei Messung über leitendem Boden kommen bis zu 6 dB hinzu. Der Dauerwechsel ist gegenüber dem Quasi-Peak-Grenzwert konservativ.
 
@@ -119,25 +123,27 @@ Freiraum, Maximum über alle Richtungen, Effektivwert der Spektrallinie. Bei Mes
 
 ![Feldstärke je Volt, DM und CM](02_transfer_dm_cm.png)
 
-Pro Volt strahlt Gleichtakt auf dem Paar etwa 30 dB stärker als Gegentakt. Die Platine wirkt dann als kurzer Dipol. Größte Abweichung der FR4-Varianten vom Nominalwert, auf Spektrallinien bis 20 dB unter dem jeweiligen Maximum:
+Pro Volt strahlt Gleichtakt auf dem Paar bei 100–300 MHz etwa 29 dB stärker als Gegentakt, bei 900 MHz noch etwa 22 dB. Die Platine wirkt dann als kurzer Dipol. FR4-Einfluss auf das Maximum des Spektrums und, als größte Abweichung einer einzelnen Linie (bis 20 dB unter dem Maximum):
 
-| Fall | εr 4,2 / tanδ 0,02 | εr 4,8 / tanδ 0,02 | εr 4,5 / tanδ 0,03 |
-|---|---|---|---|
-| A | 0,3 dB | 0,8 dB | 0,2 dB |
-| B | 0,4 dB | 0,9 dB | 0,1 dB |
-| C | 1,2 dB | 1,1 dB | 0,4 dB |
-| D | 0,9 dB | 0,8 dB | 0,3 dB |
-| E | 1,7 dB | 1,5 dB | 0,1 dB |
-| F | 0,9 dB | 1,0 dB | 0,7 dB |
+| Fall | εr 4,2 / tanδ 0,02 | εr 4,8 / tanδ 0,02 | εr 4,5 / tanδ 0,03 | größte Einzelabweichung |
+|---|---|---|---|---|
+| A | 0,3 dB | −0,5 dB | −0,1 dB | 3,5 dB |
+| B | 0,5 dB | −0,7 dB | −0,1 dB | 3,4 dB |
+| C | 0,2 dB | −0,4 dB | −0,1 dB | 4,5 dB |
+| D | −0,2 dB | −0,2 dB | −0,2 dB | 0,9 dB |
+| E | 0,4 dB | −0,3 dB | 0,0 dB | 0,7 dB |
+| F | −0,3 dB | 0,1 dB | −0,1 dB | 5,2 dB |
+
+Die großen Einzelabweichungen treten in den Einbrüchen des Flankenspektrums und unter 80 MHz auf, wo die Feldstärken 50 dB unter dem Grenzwert liegen und das Rechenrauschen mitspielt.
 
 ### Mixed-Mode-S-Parameter
 
 | f | Sdd11 (J2) | Sdd21 (J2 → S3) | Scd21 (DM → CM) |
 |---|---|---|---|
-| 30 MHz | −28,9 dB | −0,19 dB | −53,9 dB |
-| 47 MHz | −26,0 dB | −0,19 dB | −50,2 dB |
-| 97 MHz | −20,4 dB | −0,22 dB | −44,8 dB |
-| 487 MHz | −9,7 dB | −0,64 dB | −45,6 dB |
+| 30 MHz | −28,6 dB | −0,19 dB | −56,0 dB |
+| 47 MHz | −25,6 dB | −0,19 dB | −52,7 dB |
+| 97 MHz | −20,0 dB | −0,22 dB | −45,8 dB |
+| 487 MHz | −9,8 dB | −0,63 dB | −45,0 dB |
 
 Bezug 100 Ω differenziell und 25 Ω Gleichtakt. Sdd11 ist gegen 100 Ω angegeben. Gegen 90 Ω wäre die Fehlanpassung etwas größer, aber ebenso unkritisch.
 
@@ -149,7 +155,7 @@ Bezug 100 Ω differenziell und 25 Ω Gleichtakt. Sdd11 ist gegen 100 Ω angegebe
 
 ![Abstrahlcharakteristik](03_pattern.png)
 
-θ = 0° über der Bestückseite (+z), φ = 0° in Platinenlängsrichtung von J2 zum Modul (+x), φ = 90° zur Steckzunge (+y, KiCad-Koordinaten). Die 3D-Bilder oben zeigen das Koordinatensystem an der Platine und die Keulen mit linearem Radius. Bis einige 100 MHz zeigen beide Moden das Bild eines Dipols längs der Platine mit Nullstellen bei φ = 0°/180°, θ = 90°. Gegentakt hat bei 100 MHz sein Maximum senkrecht zur Platine (kleine Schleife).
+θ = 0° über der Bestückseite (+z), φ = 0° in Platinenlängsrichtung von J2 zum Modul (+x), φ = 90° zur Steckzunge (+y, KiCad-Koordinaten). Die 3D-Bilder oben zeigen das Koordinatensystem an der Platine und die Keulen mit linearem Radius. Ab etwa 300 MHz zeigt Gleichtakt das Bild eines Dipols längs der Platine mit Einbrüchen bei φ = 0°/180°, θ = 90°, bei 900 MHz gilt das auch für Gegentakt. Gegentakt strahlt bei 100 und 300 MHz vor allem zur Bestückseite. Die Form der Diagramme ist ab etwa 250 MHz auf 1 dB belastbar. Bei 100 MHz stimmt das Maximum, die Form dagegen nur auf etwa 2 dB (Gegentakt) bis 4 dB (Gleichtakt).
 
 ## 4. WLAN-Antenne des ESP32-S3-WROOM-1
 
@@ -160,13 +166,13 @@ Bezug 100 Ω differenziell und 25 Ω Gleichtakt. Sdd11 ist gegen 100 Ω angegebe
 - **Hauptplatine:** Kontur, GND-Füllungen beider Lagen und 449 GND-Vias aus der `.kicad_pcb`, FR4 εr 4,5, tanδ 0,02. Signalleitungen sind nicht enthalten.
 - **Speisung:** 50-Ω-Port direkt am Antennenfußpunkt. Das Anpassnetz auf dem Modul ist unbekannt und fehlt deshalb.
 - **Vergleich:** das Modul allein im Freiraum.
-- Gitter 0,25 mm an der Antenne, sonst bis 3 mm, 0,5 Mio. Zellen, etwa 3 min je Lauf.
+- Gitter 0,25 mm an der Antenne, sonst bis 3 mm, 60 mm Luft, 1,1 Mio. Zellen, etwa 7 min je Lauf.
 
 ### Fußpunkt
 
 ![S11 und Fußpunktimpedanz](07_antenne_s11.png)
 
-Am 50-Ω-Port liegt das Reflexionsminimum im Modell bei etwa 2,74 GHz. Um 2,45 GHz hat der Fußpunkt eine Parallelresonanz und ist hochohmig (bei 2,44 GHz etwa 230 + j120 Ω). Das passt zu einem Modul, das die Anpassung über ein eigenes Netzwerk herstellt. Teils kommt die Verschiebung auch vom angenommenen Modulträger. Die Wirkungsgrade unten gelten deshalb für die angenommene Leistung am Fußpunkt (Strahlungswirkungsgrad), nicht für den Gewinn im Betrieb.
+Am 50-Ω-Port liegt das Reflexionsminimum auf der Platine bei etwa 2,45 GHz mit −7 dB, die Fußpunktimpedanz beträgt dort etwa 77 − j57 Ω. Das Modul allein hat sein Minimum bei 2,57 GHz mit −5 dB. Die Resonanz liegt also im WLAN-Band, die Feinanpassung übernimmt im echten Modul ein eigenes Netzwerk. Die Wirkungsgrade unten gelten deshalb für die angenommene Leistung am Fußpunkt (Strahlungswirkungsgrad), nicht für den Gewinn im Betrieb.
 
 ### Richtcharakteristik bei 2,442 GHz
 
@@ -176,21 +182,22 @@ Am 50-Ω-Port liegt das Reflexionsminimum im Modell bei etwa 2,74 GHz. Um 2,45 G
 
 | | auf KM271-Platine | Modul allein |
 |---|---|---|
-| max. Richtfaktor | 4,3 dBi (Richtung Lötseite, nach links) | 3,7 dBi |
-| Strahlungswirkungsgrad (Modell) | 47–49 % | 10–11 % |
-| max. Gewinn bezogen auf die angenommene Leistung | 1,2 dBi | −6,1 dBi |
+| max. Richtfaktor | 3,9 dBi (Richtung Lötseite, nach links) | 1,9 dBi |
+| Strahlungswirkungsgrad (Modell) | 76–86 % | 90 % |
+| max. Gewinn bezogen auf die angenommene Leistung | 3,1 dBi | 1,4 dBi |
 
-- **In der Platinenebene** strahlt die Platine am stärksten zur Unterkante bzw. Steckzunge und nach links unten (+2 bis +3 dBi). Am schwächsten ist die Richtung zur Modulseite nach rechts mit etwa −5 dBi. Zur Antennenkante nach oben liegt sie bei etwa −1 dBi.
-- **Senkrecht zur Platine** ist das Diagramm zur Bestück- wie zur Lötseite gut gefüllt. Es gibt keine tiefen Nullstellen, nur Einbrüche von 6–10 dB in wenigen Richtungen.
-- **Die Platinenmasse wirkt als Gegengewicht.** Ohne sie fließen die Antennenströme nur über die kleine Modulmasse, und der Strahlungswirkungsgrad bricht im Modell auf etwa ein Fünftel ein. Die über die Kante ragende Antenne und die durchgehende GND-Fläche dahinter sind deshalb richtig gewählt.
-- **FR4-Streuung der Hauptplatine** verschiebt das Reflexionsminimum zwischen 2,71 GHz (εr 4,8) und 2,78 GHz (εr 4,2). Das Diagramm ändert sich nur in den Einbrüchen um einige dB. Der höchste Richtfaktor liegt zwischen 4,0 und 4,7 dBi, der Strahlungswirkungsgrad zwischen 37 und 51 %. Die dünnen Linien in den Diagrammen zeigen die Varianten.
+- **Prüfung:** Dieselben Modelle ohne Verluste strahlen 105 % (Platine) und 110 % (Modul allein) der eingespeisten Leistung ab. Die Wirkungsgrade sind damit auf etwa 5 bis 10 % genau.
+- **In der Platinenebene** strahlt die Platine am stärksten nach links zur USB-Seite (+3 dBi). Zur Antennenkante und zur Steckzunge liegt sie bei etwa −4 dBi. Nach rechts, zur Modulseite, liegt ein tiefer Einbruch (−13 bis −16 dBi).
+- **Senkrecht zur Platine** sind es +2 dBi zur Bestückseite und +3 dBi zur Lötseite.
+- **Einfluss der Hauptplatine:** Das Modul allein strahlt wie ein kleiner Dipol, fast gleichmäßig nach links und rechts. Die Platinenmasse links vom Modul verschiebt die Abstrahlung nach links. Der Wirkungsgrad sinkt durch die Verluste im FR4 der Hauptplatine leicht, er bricht aber nicht ein.
+- **FR4-Streuung der Hauptplatine** ändert das Diagramm vor allem im Einbruch rechts. Der höchste Richtfaktor liegt zwischen 3,9 und 4,3 dBi, der Strahlungswirkungsgrad zwischen 60 und 86 %. Die dünnen Linien in den Diagrammen zeigen die Varianten.
 
 | Platine | Minimum S11 | max. Richtfaktor | Strahlungswirkungsgrad 2,412 / 2,442 / 2,472 GHz |
 |---|---|---|---|
-| εr 4,5 / tanδ 0,02 (nominal) | 2,735 GHz | 4,3 dBi | 48 / 49 / 47 % |
-| εr 4,2 / tanδ 0,02 | 2,78 GHz | 4,0 dBi | 48 / 50 / 51 % |
-| εr 4,8 / tanδ 0,02 | 2,71 GHz | 4,7 dBi | 47 / 43 / 37 % |
-| εr 4,5 / tanδ 0,03 | 2,735 GHz | 4,4 dBi | 46 / 45 / 43 % |
+| εr 4,5 / tanδ 0,02 (nominal) | 2,445 GHz | 3,9 dBi | 86 / 83 / 76 % |
+| εr 4,2 / tanδ 0,02 | 2,485 GHz | 4,1 dBi | 86 / 85 / 83 % |
+| εr 4,8 / tanδ 0,02 | 2,40 GHz (zweites bei 2,71 GHz) | 4,3 dBi | 80 / 71 / 60 % |
+| εr 4,5 / tanδ 0,03 | 2,445 GHz | 3,9 dBi | 82 / 78 / 71 % |
 
 - **Einbausituation:** Die Logamatic, Gehäuse und Kabel sind nicht modelliert. Metallteile in wenigen Zentimetern Abstand verändern das Diagramm stärker als jede der hier untersuchten Platinendetails.
 

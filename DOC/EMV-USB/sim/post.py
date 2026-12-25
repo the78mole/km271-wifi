@@ -5,9 +5,14 @@ import os, pickle, numpy as np
 Z0 = 50.0
 
 class MultiPort:
-    def __init__(self, rundirs):
+    def __init__(self, rundirs, fmax=None):
         R = [pickle.load(open(os.path.join(d, 'result.pkl'), 'rb')) for d in rundirs]
         R.sort(key=lambda r: r['port'])
+        if fmax:                                            # Stützstellen über fmax verwerfen
+            m = np.asarray(R[0]['ff_f']) <= fmax
+            for r in R:
+                for k in ('E_theta', 'E_phi', *(q for q in r if q[:3] in ('aff', 'bff'))): r[k] = r[k][m]
+                r['ff_f'] = np.asarray(r['ff_f'])[m]
         self.R = R; N = self.N = len(R)
         self.f = R[0]['ff_f']; nf = len(self.f)
         A = np.zeros((nf, N, N), complex); B = np.zeros_like(A)
