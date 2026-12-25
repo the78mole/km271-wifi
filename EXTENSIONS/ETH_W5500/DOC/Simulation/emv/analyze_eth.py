@@ -6,12 +6,19 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.jo
 from post import MultiPort
 RUN, OUT = sys.argv[1:3]; os.makedirs(OUT, exist_ok=True)
 plt.rcParams.update({'font.size': 10, 'axes.grid': True, 'grid.alpha': .3})
-FMAX = 920e6; FCLK = 20e6; V = 3.3; DUTY = 0.45; CIN = 5e-12
+FMAX = 920e6; FCLK = 20e6; V = 3.3; CIN = 5e-12
 MP = {k: MultiPort([f'{RUN}/{p}_p{i}' for i in (1, 2, 3)], FMAX) for k, p in (('mit 1 m Kabel', 'eth_cab'), ('ohne Kabel', 'eth'))}
-f = MP['ohne Kabel'].f; fM = f / 1e6; n = np.round(f / FCLK).astype(int)
+REC = {k: mp.S.copy() for k, mp in MP.items()}
+# Die Kopplung nach C33 liegt unter 100 MHz im Abbruchrest der Läufe 1 und 2 (rund -50 dB). Lauf 3 misst sie direkt, Reziprozität liefert den Rest.
+for mp in MP.values():
+    for j in (0, 1): mp.S[:, 2, j] = mp.S[:, j, 2]
+f = MP['ohne Kabel'].f; fM = f / 1e6
 def cap(C, L=1.5e-9, R=0.03): return lambda w: R + 1j * w * L + 1 / (1j * w * C)
 C33 = {'C33 1 nF (bestückt)': cap(1e-9), 'C33 10 nF': cap(10e-9), 'C33 fehlt': lambda w: 1e6, 'direkt verbunden (0 Ω, nur zum Vergleich)': lambda w: 0.01 + 1j * w * 1e-9}
-def line(tr): return np.abs(2 * V * DUTY * np.sinc(n * DUTY) * np.sinc(n * FCLK * tr / 0.8)) / np.sqrt(2)   # Trapez, 10-90 %, Effektivwert
+def line(tr, fclk=FCLK):
+    """Hüllkurve der Oberwellen eines Trapezes mit 50 % Tastgrad, Flanke tr 10-90 %, Effektivwert. Ohne die Nullstellen, die nur ein ideales Trapez hat."""
+    x = np.pi * f * tr / 0.8
+    return 2 * V / np.pi * fclk / f * np.minimum(1, 1 / x) / np.sqrt(2)
 def field(mp, z33, rs):
     """max. |E| in 10 m je 1 V am SCLK-Treiber (gleiche Einheit wie die Quelle)"""
     out = np.zeros(len(mp.f)); v3 = np.zeros(len(mp.f))
@@ -27,20 +34,21 @@ for a, (k, mp) in zip(ax, MP.items()):
     for (c, z), q in zip(C33.items(), col): a.semilogx(fM, db(field(mp, z, 62)[0]), 'o-', ms=3, color=q, label=c)
     a.set_title(k); a.set_xlabel('f / MHz'); a.legend(fontsize=8)
 ax[0].set_ylabel('max. E in 10 m, dBµV/m je 1 V an SCLK'); fig.savefig(f'{OUT}/11_emv_schirmanbindung.png', dpi=120)
-# 2 Spektrum des 20-MHz-Takts
-S = {'Treiber 40 Ω + R48 22 Ω, Flanke 3 ns': (62, 3e-9), 'wie oben, Flanke 1,5 ns': (62, 1.5e-9), 'ohne R48, Flanke 3 ns': (40, 3e-9)}
-fig, ax = plt.subplots(1, 2, figsize=(14, 5), sharey=True, layout='constrained')
+# 2 Spektrum des Takts je Betriebsfall
+S = {'8 MHz, R48 22 Ω, Flanke 3 ns (dewenni)': (62, 3e-9, 8e6), '26,7 MHz, R48 22 Ω, Flanke 3 ns (Vorgabe ESPHome)': (62, 3e-9, 26.67e6),
+     '26,7 MHz, R48 22 Ω, Flanke 1,5 ns': (62, 1.5e-9, 26.67e6), '8 MHz, R48 100 Ω, Flanke 3 ns': (140, 3e-9, 8e6), '26,7 MHz, R48 100 Ω, Flanke 3 ns': (140, 3e-9, 26.67e6)}
+fig, ax = plt.subplots(1, 2, figsize=(14, 5.4), sharey=True, layout='constrained')
 for a, (k, mp) in zip(ax, MP.items()):
-    for (s, (rs, tr)), q in zip(S.items(), col):
-        E = db(field(mp, C33['C33 1 nF (bestückt)'], rs)[0] * line(tr)); a.semilogx(fM, E, 'o', ms=4, color=q, label=s); m = np.argmin(lim - E)
+    for (s, (rs, tr, fc)), q in zip(S.items(), ('#1f77b4', '#d62728', '#ff7f0e', '#17becf', '#9467bd')):
+        E = db(field(mp, C33['C33 1 nF (bestückt)'], rs)[0] * line(tr, fc)); a.semilogx(fM, E, '-', lw=1.4, color=q, label=s); m = np.argmin(lim - E)
         res[f'{k} | {s}'] = dict(Emax=round(float(E.max()), 1), bei=float(fM[E.argmax()]), Abstand=round(float((lim - E)[m]), 1), Abstand_bei=float(fM[m]))
-    a.step(fM, lim, where='mid', color='k', lw=1, label='CISPR 32 Klasse B, 10 m'); a.set_title(k); a.set_xlabel('f / MHz'); a.legend(fontsize=8)
-ax[0].set_ylabel('dBµV/m in 10 m'); ax[0].set_ylim(-60, 50); fig.savefig(f'{OUT}/12_emv_spektrum.png', dpi=120)
+    a.step(fM, lim, where='mid', color='k', lw=1.4, label='CISPR 32 Klasse B, 10 m'); a.set_title(k); a.set_xlabel('f / MHz'); a.legend(fontsize=8, loc='lower right')
+ax[0].set_ylabel('dBµV/m in 10 m, Hüllkurve der Taktoberwellen'); ax[0].set_ylim(-30, 70); fig.savefig(f'{OUT}/12_emv_spektrum.png', dpi=120)
 for k, mp in MP.items():
     for c, z in C33.items():
         E = db(field(mp, z, 62)[0] * line(3e-9)); m = np.argmin(lim - E)
         res[f'{k} | {c}'] = dict(Emax=round(float(E.max()), 1), bei=float(fM[E.argmax()]), Abstand=round(float((lim - E)[m]), 1), Abstand_bei=float(fM[m]))
-    rec = max(np.max(abs(mp.S[:, i, j] - mp.S[:, j, i])) for i, j in ((0, 1), (0, 2), (1, 2))); res[f'{k} | Reziprozität max |Sij-Sji|'] = round(float(rec), 3)
+    rec = max(np.max(abs(REC[k][:, i, j] - REC[k][:, j, i])) for i, j in ((0, 1), (0, 2), (1, 2))); res[f'{k} | Reziprozität max |Sij-Sji|'] = round(float(rec), 3)
     for r in mp.R: res[f"{k} | Port {r['port']} Pfar/Prad"] = [round(float(v), 2) for v in (r['Pfar'] / r['Prad'])[[1, 3, 7, 14, 24, 40]]]
 # 3 Modell
 from matplotlib.patches import Rectangle

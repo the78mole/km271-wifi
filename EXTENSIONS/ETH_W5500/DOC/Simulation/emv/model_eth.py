@@ -26,6 +26,7 @@ ap.add_argument('pcb'); ap.add_argument('out')
 ap.add_argument('--port', type=int, default=1); ap.add_argument('--cable', type=float, default=1000.0)
 ap.add_argument('--eps', type=float, default=4.5); ap.add_argument('--tand', type=float, default=0.02)
 ap.add_argument('--gap', type=float, default=3.4, help='Abstand Hauptboard - Unterseite der Extension (mm)')
+ap.add_argument('--link', default='', help='zusätzliche GND-Verbindung zum Hauptboard, x,y in mm')
 ap.add_argument('--fine', type=float, default=0.2); ap.add_argument('--coarse', type=float, default=0.5)
 ap.add_argument('--fmax', type=float, default=1e9); ap.add_argument('--endcrit', type=float, default=1e-5)
 ap.add_argument('--nrts', type=int, default=250000); ap.add_argument('--threads', type=int, default=4)
@@ -133,6 +134,8 @@ for hole, pad, start in (((140.38, 108.13), pads['J1', '9'], z1p), ((142.92, 108
     for l in 'FB': assert not in_gnd(l, g.x[g.nx(hole[0])], g.y[g.ny(hole[1])]), ('Stift berührt GND', hole, l)
     post(*hole, start, zt); bridge([hole, pad]); post(*pad, H, zt)
     if start == zm: assert in_gnd('F', *pad), ('kein GND am Pad', pad)
+if a.link:
+    lx, ly = map(float, a.link.split(',')); assert in_gnd('B', g.x[g.nx(lx)], g.y[g.ny(ly)]); post(lx, ly, zm, H)
 i9, j9 = g.nx(140.38), g.ny(108.13)
 assert nodecells(g.nx(pads['J1', '9'][0]), g.ny(pads['J1', '9'][1])) <= cells['F', 'SCLK']
 # U3: Leadframe

@@ -9,6 +9,7 @@ Stand des Layouts: Commit `3b369bb` (25.12.2026, U3 nach oben gerückt, +5 V an 
 | [Ethernet-Abschluss](#3-ethernet-abschluss) | Rückflussdämpfung mindestens 17,5 dB von 2 bis 80 MHz, über der Grenze der Norm |
 | [Gleichtakt und Stoß](#4-gleichtakt-und-stoßspannung) | Die Kondensatoren haben bei 2,1 kV Spitze ausreichend Reserve |
 | [Leistung WLAN gegen Ethernet](#6-leistungsaufnahme-wlan-gegen-ethernet) | Ethernet kostet im Mittel rund 100 mA mehr aus der Buderus-5-V als WLAN mit Energiesparen, die Spitze sinkt aber von 359 auf 197 mA, sobald WLAN aus ist |
+| [Abstrahlung](#7-abstrahlung-durch-den-spi-takt) | Kritisch zwischen 400 und 900 MHz: Extension und Hauptboard wirken als Antenne. Niedriger SPI-Takt, langsamere Flanken und ein zweiter GND-Kontakt helfen |
 | [Strom in der GND-Fläche](#5-stromverteilung-in-der-gnd-fläche) | Gleichstrom und PoE sind unkritisch, die SPI-Rückströme liegen nahe am Stand von v0.1.0 |
 
 ## 1. Versorgung aus dem Hauptboard
@@ -132,6 +133,45 @@ Empfehlung: WLAN abschalten, sobald Ethernet verbunden ist, und erst bei Verlust
 
 Nicht gemessen. Beim Mittelwert machen Prozessorlast und Funkverkehr leicht ±30 mA aus. Das W5500-Datenblatt nennt keine Maximalwerte und sagt nicht, ob der Strom durch den Übertrager enthalten ist, der reale Wert kann also höher liegen. Die Spitzenwerte sind der eingeschwungene Zustand. Einzelne kurze WLAN-Pakete dämpfen die Elkos auf dem Hauptboard. Zur Kontrolle: Die Simulation aus Abschnitt 1 liefert mit denselben Lasten 348 und 487 mA statt 359 und 510 mA, weil sie einen etwas höheren Wirkungsgrad ansetzt.
 
+## 7. Abstrahlung durch den SPI-Takt
+
+Feldsimulation mit openEMS: Extension auf dem Hauptboard mit 3,4 mm Abstand, darunter das Schirmblech des ESP32-S3-Moduls. Angeregt wird SCLK. Das Netzwerkkabel ist ein 1 m langes geschirmtes Kabel, dessen Schirm an der Buchse liegt.
+
+![Modell](10_emv_modell.png)
+
+![Spektrum](12_emv_spektrum.png)
+
+Kleinster Abstand zum Grenzwert CISPR 32 Klasse B in 10 m, negativ heißt darüber:
+
+| SCLK an der Extension | 8 MHz ohne Kabel | 8 MHz mit Kabel | 26,7 MHz ohne Kabel | 26,7 MHz mit Kabel |
+|---|---|---|---|---|
+| heute: R48 = 22 Ω, Flanke 3 ns | −1 dB | −10 dB | −12 dB | −21 dB |
+| R48 = 100 Ω | 3 dB | −6 dB | −8 dB | −17 dB |
+| Flanke 6 ns | 5 dB | −4 dB | −6 dB | −15 dB |
+| R48 = 100 Ω und Flanke 6 ns | 9 dB | 0 dB | −2 dB | −11 dB |
+| zusätzlicher GND-Kontakt rechts | 5 dB | nicht gerechnet | −6 dB | nicht gerechnet |
+| GND-Kontakt und 22 pF hinter R48 | 18 dB | nicht gerechnet | 7 dB | nicht gerechnet |
+
+8 MHz nutzt die Firmware von dewenni, 26,7 MHz ist die Vorgabe von ESPHome.
+
+- **Ursache:** Beide Platinen sind nur links über J1 verbunden. Extension und Hauptboard wirken dadurch wie eine Antenne mit einer Resonanz um 550 MHz. Unter 230 MHz bleibt das Ergebnis bei 3 ns Flanke unter dem Grenzwert, bei 26,7 MHz mit Kabel nur knapp (2 dB).
+- **Der GND-Kontakt wirkt an der Ursache.** Eine zweite Verbindung rechts (gerechnet bei x = 183,2 mm, y = 106,5 mm) verschiebt die Resonanz auf 720 MHz und senkt den höchsten Wert um 6 dB. Erst dann hilft auch ein Kondensator hinter R48. Die gerechnete Stelle dient nur dem Vergleich, dort sitzt auf dem Hauptboard D1. Der Kontakt bräuchte einen eigenen Platz auf beiden Platinen.
+- **C33:** Zwischen 1 nF, 10 nF und direkter Verbindung gibt es keinen Unterschied. Ganz ohne C33 wäre die Abstrahlung kleiner, dann fehlte aber der Weg für Störungen vom Kabel.
+
+![Schirmanbindung](11_emv_schirmanbindung.png)
+
+### Was die Zahlen aussagen
+
+Belastbar ist der Vergleich zwischen den Varianten. Der absolute Abstand zum Grenzwert ist es nicht:
+
+- Zu hoch gerechnet: Kupfer, Schirm und Kabel sind verlustfrei, die Resonanzen dadurch zu spitz. Das Spektrum ist die Hüllkurve eines Trapezes mit Dauertakt, wirklich taktet SCLK nur während der Übertragungen.
+- Zu niedrig gerechnet: Die Reflexion am Boden der Messstrecke (bis 6 dB) und die übrigen SPI-Leitungen fehlen.
+- Flanke 3 ns und 40 Ω Treiberwiderstand sind Annahmen. Gehäuse, Heizungsregler und ungeschirmte Kabel sind nicht im Modell.
+
+Eine Messung am Prototyp ist nötig, vor allem zwischen 400 und 900 MHz.
+
+Prüfung des Modells: Reziprozität der Ports besser als 0,004. Ab 300 MHz stimmen Fernfeld und abgestrahlte Leistung bei den betrachteten Läufen meist auf 10 %, mit Kabel vereinzelt auf 20 %. Darunter ist die Strahlungsleistung aus dem Nahfeld nur Rechenrauschen, das Fernfeld fällt ohne Kabel wie erwartet stetig ab.
+
 ## Skripte
 
 `skripte/s1_power.py` bis `s5_leistung.py` brauchen Python mit numpy und matplotlib, alle außer `s2_xtal.py` und `s5_leistung.py` auch ngspice. `skripte/gnd/` liest die `.kicad_pcb` direkt und braucht zusätzlich scipy und shapely:
@@ -141,3 +181,12 @@ python3 faelle.py neu.kicad_pcb alt.kicad_pcb dc.pkl 0.1 dc
 python3 faelle.py neu.kicad_pcb alt.kicad_pcb hf.pkl 0.1 hf   # optional dahinter neu, alt oder ideal für getrennte Läufe
 python3 bilder.py neu.kicad_pcb alt.kicad_pcb dc.pkl hf.pkl zielordner
 ```
+
+Die Feldsimulation läuft über den Workflow `emv-sim.yml` (startet bei Änderung von `emv/runs.json`). Auswertung der entpackten Artefakte:
+
+```bash
+python3 emv/analyze_eth.py ordner_mit_laeufen zielordner
+python3 emv/abhilfe_eth.py ordner_mit_laeufen            # Tabelle der Abhilfen
+```
+
+Für den GND-Kontakt `model_eth.py` mit `--link 183.2,106.5` aufrufen.
