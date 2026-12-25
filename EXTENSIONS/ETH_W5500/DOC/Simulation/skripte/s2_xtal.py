@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""S2: 25-MHz-Quarz Y1 (C9006): Lastkapazität und Frequenzablage (Pulling).
+"""S2: 25-MHz-Quarz Y1 (C5444544, Daten wie C9006): Lastkapazität und Frequenzablage (Pulling).
 df/f = C1/2 * (1/(C0+CLeff) - 1/(C0+CLspec)); CLeff = C7*C8/(C7+C8) + Cstray."""
 import numpy as np, matplotlib
 matplotlib.use('Agg'); import matplotlib.pyplot as plt

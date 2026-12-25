@@ -167,7 +167,8 @@ drift, ageing and load capacitance mismatch.
 <<<
 SOURCE: ETH review 2026-11-25 (S2)
 COMMENT: >>>
-3225 crystal C9006 (CL 12 pF) with 15 pF load capacitors.
+3225 crystal C5444544 (YXC YSX321SL, CL 12 pF) with 15 pF load capacitors.
+C9006 from the same series is the alternative.
 <<<
 RELATIONS:
 - TYPE: Parent

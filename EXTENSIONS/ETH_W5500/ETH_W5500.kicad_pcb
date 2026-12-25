@@ -7414,7 +7414,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/product-detail/C9006.html"
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C5444544.html"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -7448,7 +7448,7 @@
 				)
 			)
 		)
-		(property "JLC" "C9006"
+		(property "JLC" "C5444544"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -7477,6 +7477,18 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "150cd9a7-5a28-44dd-917f-44e87e256858")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Alternative" "YXC X322525MOB4SI (LCSC C9006, Basic Part, JLC: assembly difficulty high)"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "d23330ac-c5bb-408c-905c-d2ceabc2fab2")
 			(effects
 				(font
 					(size 1.27 1.27)

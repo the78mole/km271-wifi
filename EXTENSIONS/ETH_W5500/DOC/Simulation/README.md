@@ -27,7 +27,7 @@ Seit v0.2.0 kommen die +3,3 V immer vom Schaltregler des Hauptboards. Simuliert 
 
 ![Quarz](2_quarz.png)
 
-Y1 (C9006, 12 pF Lastkapazität) mit C7 = C8 = 15 pF. Bei 4 pF Streukapazität beträgt die Summe aus Lastfehlanpassung, Toleranz, Temperatur und Alterung 41 ppm. C0 und C1 des Quarzes sind typische Werte der Bauform, keine Datenblattwerte.
+Y1 (C5444544, 12 pF Lastkapazität, gleiche Daten wie C9006) mit C7 = C8 = 15 pF. Bei 4 pF Streukapazität beträgt die Summe aus Lastfehlanpassung, Toleranz, Temperatur und Alterung 41 ppm. C0 und C1 des Quarzes sind typische Werte der Bauform, keine Datenblattwerte.
 
 ## 3. Ethernet-Abschluss
 
