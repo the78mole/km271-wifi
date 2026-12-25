@@ -31,6 +31,7 @@ ap.add_argument('--port', type=int, default=1); ap.add_argument('--cable', type=
 ap.add_argument('--eps', type=float, default=4.5); ap.add_argument('--tand', type=float, default=0.02)
 ap.add_argument('--gap', type=float, default=3.4, help='Abstand Hauptboard - Unterseite der Extension (mm)')
 ap.add_argument('--link', default='', help='zusätzliche GND-Verbindung zum Hauptboard, x,y in mm')
+ap.add_argument('--dump', default='', help='Frequenzen in MHz, z. B. 500,740: speichert das H-Feld um die Extension (Hf.h5) für stromkarte.py')
 ap.add_argument('--pair', default='', choices=['', 'TX', 'RX'])
 ap.add_argument('--fine', type=float, default=0.2); ap.add_argument('--coarse', type=float, default=0.5)
 ap.add_argument('--fmax', type=float, default=1e9); ap.add_argument('--endcrit', type=float, default=1e-5)
@@ -196,6 +197,8 @@ ncell = len(x) * len(y) * len(z); print(f'Gitter {len(x)} x {len(y)} x {len(z)} 
 freqs = np.arange(40e6, 961e6, 20e6)               # Oberwellen von 20 MHz
 lo = [MAIN[0], yend, zm]; hi = [bx1, MAIN[3], zb]
 nf2ff = FDTD.CreateNF2FFBox(start=[v - BOX for v in lo], stop=[v + BOX for v in hi], frequency=freqs)
+if a.dump:
+    CSX.AddDump('Hf', dump_type=11, dump_mode=2, file_type=1, frequency=[float(v) * 1e6 for v in a.dump.split(',')]).AddBox([bx0 - 3, JACK[1] - 1, zm], [bx1 + 1, by1 + 3, H + 2.01])
 pickle.dump(dict(x=x, y=y, z=z, sigcells=cells, gnd={l: lay[l][1] for l in 'FB'}, ports=pinfo, board=board), open(os.path.join(a.out, 'geom.pkl'), 'wb'))
 CSX.Write2XML(os.path.join(a.out, 'model.xml'))
 if a.dry: sys.exit(0)
