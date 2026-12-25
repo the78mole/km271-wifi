@@ -109,6 +109,14 @@ jobs:
         INITIAL: ${{ inputs.initial_version }}
       run: |
         VERSION="${SEMVER:-$INITIAL}"
+        # A manual run without changes in change_path yields the last version
+        # again. Never overwrite a release of another commit: take the next
+        # free patch version instead. A re-run on the tagged commit keeps it.
+        while TAGGED=$(git rev-parse -q --verify "refs/tags/${PREFIX}${VERSION}^{commit}") \
+              && [ "$TAGGED" != "$(git rev-parse HEAD)" ]; do
+          echo "${PREFIX}${VERSION} already exists on ${TAGGED:0:7}, using the next patch version"
+          VERSION="${VERSION%.*}.$(( ${VERSION##*.} + 1 ))"
+        done
         echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
         echo "version_tag=${PREFIX}${VERSION}" >> "$GITHUB_OUTPUT"
         echo "🏷️ ${{ inputs.name }}: ${PREFIX}${VERSION}"
