@@ -155,7 +155,7 @@ Kleinster Abstand zum Grenzwert CISPR 32 Klasse B in 10 m, negativ heißt darüb
 8 MHz nutzt die Firmware von dewenni, 26,7 MHz ist die Vorgabe von ESPHome.
 
 - **Ursache:** Beide Platinen sind nur links über J1 verbunden. Extension und Hauptboard wirken dadurch wie eine Antenne mit einer Resonanz um 550 MHz. Unter 230 MHz bleibt das Ergebnis bei 3 ns Flanke unter dem Grenzwert, bei 26,7 MHz mit Kabel nur knapp (2 dB).
-- **Der GND-Kontakt wirkt an der Ursache.** Eine zweite Verbindung rechts (gerechnet bei x = 183,2 mm, y = 106,5 mm) verschiebt die Resonanz auf 720 MHz und senkt den höchsten Wert um 6 dB. Erst dann hilft auch ein Kondensator hinter R48. Die gerechnete Stelle dient nur dem Vergleich, dort sitzt auf dem Hauptboard D1. Der Kontakt bräuchte einen eigenen Platz auf beiden Platinen.
+- **Der GND-Kontakt wirkt an der Ursache.** Eine zweite Verbindung rechts (gerechnet bei x = 183,2 mm, y = 106,5 mm) verschiebt die Resonanz auf 720 MHz und senkt den höchsten Wert um 6 dB. Erst dann hilft auch ein Kondensator hinter R48. Die gerechnete Stelle dient nur dem Vergleich, dort sitzt auf dem Hauptboard D1. Rund 2 mm daneben, bei x = 184 mm, y = 104 mm, sind 3 mm × 2 mm auf beiden Platinen frei und liegen in der GND-Fläche.
 - **C33:** Zwischen 1 nF, 10 nF und direkter Verbindung gibt es keinen Unterschied. Ganz ohne C33 wäre die Abstrahlung kleiner, dann fehlte aber der Weg für Störungen vom Kabel.
 
 ![Schirmanbindung](11_emv_schirmanbindung.png)
