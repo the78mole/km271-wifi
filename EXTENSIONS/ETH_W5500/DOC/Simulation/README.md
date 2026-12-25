@@ -9,7 +9,7 @@ Stand des Layouts: Commit `3b369bb` (25.12.2026, U3 nach oben gerückt, +5 V an 
 | [Ethernet-Abschluss](#3-ethernet-abschluss) | Rückflussdämpfung mindestens 17,5 dB von 2 bis 80 MHz, über der Grenze der Norm |
 | [Gleichtakt und Stoß](#4-gleichtakt-und-stoßspannung) | Die Kondensatoren haben bei 2,1 kV Spitze ausreichend Reserve |
 | [Leistung WLAN gegen Ethernet](#6-leistungsaufnahme-wlan-gegen-ethernet) | Ethernet kostet im Mittel rund 100 mA mehr aus der Buderus-5-V als WLAN mit Energiesparen, die Spitze sinkt aber von 359 auf 197 mA, sobald WLAN aus ist |
-| [Abstrahlung](#7-abstrahlung-durch-den-spi-takt) | Kritisch zwischen 400 und 900 MHz: Extension und Hauptboard wirken als Antenne. Niedriger SPI-Takt, langsamere Flanken und ein zweiter GND-Kontakt helfen |
+| [Abstrahlung](#7-abstrahlung-durch-den-spi-takt) | Kritisch zwischen 400 und 900 MHz: Extension und Hauptboard wirken als Antenne. Niedriger SPI-Takt und langsamere Flanken helfen |
 | [Strom in der GND-Fläche](#5-stromverteilung-in-der-gnd-fläche) | Gleichstrom und PoE sind unkritisch, die SPI-Rückströme liegen nahe am Stand von v0.1.0 |
 
 ## 1. Versorgung aus dem Hauptboard
@@ -155,7 +155,7 @@ Kleinster Abstand zum Grenzwert CISPR 32 Klasse B in 10 m, negativ heißt darüb
 8 MHz nutzt die Firmware von dewenni, 26,7 MHz ist die Vorgabe von ESPHome.
 
 - **Ursache:** Beide Platinen sind nur links über J1 verbunden. Extension und Hauptboard wirken dadurch wie eine Antenne mit einer Resonanz um 550 MHz. Unter 230 MHz bleibt das Ergebnis bei 3 ns Flanke unter dem Grenzwert, bei 26,7 MHz mit Kabel nur knapp (2 dB).
-- **Der GND-Kontakt wirkt an der Ursache.** Eine zweite Verbindung rechts (gerechnet bei x = 183,2 mm, y = 106,5 mm) verschiebt die Resonanz auf 720 MHz und senkt den höchsten Wert um 6 dB. Erst dann hilft auch ein Kondensator hinter R48. Die gerechnete Stelle dient nur dem Vergleich, dort sitzt auf dem Hauptboard D1. Rund 2 mm daneben, bei x = 184 mm, y = 104 mm, sind 3 mm × 2 mm auf beiden Platinen frei und liegen in der GND-Fläche.
+- **Der GND-Kontakt wirkt an der Ursache.** Eine zweite Verbindung rechts (gerechnet bei x = 183,2 mm, y = 106,5 mm) verschiebt die Resonanz auf 720 MHz und senkt den höchsten Wert um 6 dB. Erst dann hilft auch ein Kondensator hinter R48. Die gerechnete Stelle dient nur dem Vergleich, dort sitzt auf dem Hauptboard D1. **Entscheidung 25.12.2026:** Der Kontakt wird nicht vorgesehen. Es bleiben ein niedriger SPI-Takt, langsamere Flanken und ein größerer R48.
 - **C33:** Zwischen 1 nF, 10 nF und direkter Verbindung gibt es keinen Unterschied. Ganz ohne C33 wäre die Abstrahlung kleiner, dann fehlte aber der Weg für Störungen vom Kabel.
 
 ![Schirmanbindung](11_emv_schirmanbindung.png)

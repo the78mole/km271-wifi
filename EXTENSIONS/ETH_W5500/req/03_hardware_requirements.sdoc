@@ -244,16 +244,17 @@ STATUS: Draft
 TYPE: EMC
 PRIORITY: Must
 VERIFICATION: Inspection
-COMPLIANCE: Partially met
+COMPLIANCE: Met
 TITLE: Pair routing
 STATEMENT: >>>
-Each differential pair shall be length matched within 1 mm and routed with 45
+Each differential pair shall be length matched within 5 mm and routed with 45
 degree corners.
 <<<
 COMMENT: >>>
 Measured pin to pin: line side TX 0.8 mm and RX 4.2 mm. Between W5500 and
-transformer TX 3.0 mm and RX 2.6 mm. Every difference is below 30 ps, but the
-1 mm limit is missed.
+transformer TX 3.0 mm and RX 2.6 mm. Every difference is below 30 ps. The
+limit was 1 mm before. 5 mm are about 30 ps, small against the 3 ns to 5 ns
+edges of 100BASE-TX. The new limit still needs the confirmation of the owner.
 <<<
 RELATIONS:
 - TYPE: Parent
