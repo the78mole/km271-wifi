@@ -140,7 +140,8 @@ for k, p in enumerate(ports, 1):
     res[f'a{k}'] = p.uf_inc / np.sqrt(50); res[f'b{k}'] = p.uf_ref / np.sqrt(50)
 th = np.arange(0, 181, 5.0); ph = np.arange(0, 360, 5.0)
 t1 = time.time()
-r = nf2ff.CalcNF2FF(a.out, freqs, th, ph, center=[(bxmin + bxmax) / 2, (bymin + bymax) / 2, H / 2], read_cached=False)
+# center in Metern (nicht in Zeichnungseinheiten): bestimmt auch die Flächennormalen
+r = nf2ff.CalcNF2FF(a.out, freqs, th, ph, center=np.array([(bxmin + bxmax) / 2, (bymin + bymax) / 2, H / 2]) * 1e-3, read_cached=False)
 res.update(ff_f=freqs, theta=th, phi=ph, E_theta=np.array(r.E_theta), E_phi=np.array(r.E_phi), Prad=np.array(r.Prad), r_ff=1.0)
 res['Pfar'] = p_far(th, ph, res['E_theta'], res['E_phi'])   # muss zu Prad (Poynting durch die Fläche) passen
 print('Pfar/Prad', np.round(res['Pfar'] / res['Prad'], 2).tolist())

@@ -160,7 +160,8 @@ port.CalcPort(a.out, fff, ref_impedance=50)
 res['Pacc'] = np.real(port.P_acc); res['Pinc'] = np.real(port.P_inc)
 th = np.arange(0, 181, 3.0); ph = np.arange(0, 360, 3.0)
 cen = [(min(bx0, MX0) + max(bx1, MX1)) / 2, (min(by0, MY0) + max(by1, MY1)) / 2, H]
-r = nf2ff.CalcNF2FF(a.out, fff, th, ph, center=cen, read_cached=False)
+# center in Metern (nicht in Zeichnungseinheiten): bestimmt auch die Flächennormalen
+r = nf2ff.CalcNF2FF(a.out, fff, th, ph, center=np.array(cen) * 1e-3, read_cached=False)
 res.update(ff_f=fff, theta=th, phi=ph, E_theta=np.array(r.E_theta), E_phi=np.array(r.E_phi),
            Prad=np.array(r.Prad), Dmax=np.array(r.Dmax), center=cen)
 res['Pfar'] = p_far(th, ph, res['E_theta'], res['E_phi'])
