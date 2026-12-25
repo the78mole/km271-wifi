@@ -1,6 +1,6 @@
 # Simulationen zur W5500-Extension
 
-Stand des Layouts: Commit `4a6550f` (25.12.2026, geschirmte RJ45-Buchse), Vergleich mit `w5500/v0.1.0`. Alles hier ist gerechnet, nicht gemessen.
+Stand des Layouts: Commit `3b369bb` (25.12.2026, U3 nach oben gerückt, +5 V an der Unterkante, GNDPWR-Fläche), Vergleich mit `w5500/v0.1.0`. Alles hier ist gerechnet, nicht gemessen.
 
 | Thema | Ergebnis |
 |---|---|
@@ -9,7 +9,7 @@ Stand des Layouts: Commit `4a6550f` (25.12.2026, geschirmte RJ45-Buchse), Vergle
 | [Ethernet-Abschluss](#3-ethernet-abschluss) | Rückflussdämpfung mindestens 17,5 dB von 2 bis 80 MHz, über der Grenze der Norm |
 | [Gleichtakt und Stoß](#4-gleichtakt-und-stoßspannung) | Die Kondensatoren haben bei 2,1 kV Spitze ausreichend Reserve |
 | [Leistung WLAN gegen Ethernet](#6-leistungsaufnahme-wlan-gegen-ethernet) | Ethernet kostet im Mittel rund 100 mA mehr aus der Buderus-5-V als WLAN mit Energiesparen, die Spitze sinkt aber von 359 auf 197 mA, sobald WLAN aus ist |
-| [Strom in der GND-Fläche](#5-stromverteilung-in-der-gnd-fläche) | Gleichstrom und PoE sind unkritisch, die SPI-Rückströme liegen auf dem Stand von v0.1.0 |
+| [Strom in der GND-Fläche](#5-stromverteilung-in-der-gnd-fläche) | Gleichstrom und PoE sind unkritisch, die SPI-Rückströme liegen nahe am Stand von v0.1.0 |
 
 ## 1. Versorgung aus dem Hauptboard
 
@@ -51,25 +51,23 @@ Y1 (C9006, 12 pF Lastkapazität) mit C7 = C8 = 15 pF. Bei 4 pF Streukapazität b
 
 | | v0.1.0 | v0.2.0 |
 |---|---|---|
-| GND-Pin U3.29 gegen J1.10 | 0,77 mV | 0,84 mV |
-| schlechtester AGND-Pin (U3.48) gegen J1.10 | 2,71 mV | 2,78 mV |
-| höchster Strom in einem Via | 40 mA | 47 mA |
+| GND-Pin U3.29 gegen J1.10 | 0,77 mV | 0,77 mV |
+| schlechtester AGND-Pin (U3.48) gegen J1.10 | 2,71 mV | 2,58 mV |
+| höchster Strom in einem Via | 40 mA | 61 mA |
 
 Angenommen sind 150 mA: 30 mA über Pin 29 und 120 mA gleichmäßig über die GNDA-Pins und R2. Das Datenblatt nennt keine Aufteilung.
 
 ### PoE-Speisung mit 1 A
 
-> Bild und Tabelle zeigen den Stand vor dem Umbau vom 25.12.2026. Seitdem laufen die +5 V an der unteren Kante und J3 ist um 180° gedreht. Neu gerechnet (Raster 0,15 mm): GND 11,1 mΩ, +5 V 38 mΩ (1,0 mm breit).
-
 ![PoE](6_gnd_poe.png)
 
 | | v0.1.0 | v0.2.0 |
 |---|---|---|
-| GND J3 bis J1 | 7,6 mΩ | 31,5 mΩ |
-| +5 V J3 bis J1 | nicht verglichen | 47,4 mΩ |
-| höchster Strom in einem GND-Via | 0,43 A | 0,44 A |
+| GND J3 bis J1 | 7,6 mΩ | 11,0 mΩ |
+| +5 V J3 bis J1 | nicht verglichen | 38,8 mΩ |
+| höchster Strom in einem GND-Via | 0,43 A | 0,43 A |
 
-Hin- und Rückweg zusammen verlieren 79 mV bei 1 A. Der höhere GND-Widerstand kommt von der 0,7 mm breiten GND-Leitung neben der +5-V-Leitung. Sie ist nötig, weil GND unter der Buchse wegen der Isolation nicht durchgehen darf. Die +5 V wechseln neben J3 über ein einzelnes Via die Lage, dort fließt der volle Strom.
+Hin- und Rückweg zusammen verlieren 50 mV bei 1 A. Der GND-Strom läuft im Engpass unter TR1 vorbei, weil GND unter der Buchse wegen der Isolation nicht durchgehen darf. Die +5 V liegen als 1 mm breite Leitung an der Unterkante und wechseln neben J3 über zwei Vias die Lage.
 
 ### Rückstrom der SPI-Leitungen
 
@@ -81,12 +79,12 @@ Schleifeninduktivität bei 20 MHz. „Ideal“ ist dasselbe Layout mit geschloss
 
 | Leitung | ideal | v0.1.0 | v0.2.0 |
 |---|---|---|---|
-| SCLK | 15,8 nH | 25,0 nH | 25,4 nH |
-| MOSI | 18,7 nH | 23,1 nH | 23,5 nH |
-| MISO | 18,2 nH | 22,6 nH | 22,9 nH |
-| nCS | 16,8 nH | 22,0 nH | 22,5 nH |
+| SCLK | 17,1 nH | 25,0 nH | 26,1 nH |
+| MOSI | 19,5 nH | 23,1 nH | 23,7 nH |
+| MISO | 19,4 nH | 22,6 nH | 23,7 nH |
+| nCS | 17,9 nH | 22,0 nH | 23,2 nH |
 
-Die +3,3-V-Leitung auf der Unterseite unterbricht die GND-Fläche zwischen J1 und W5500, deshalb bleibt der Abstand zum Idealwert. Schaltet eine Leitung 8 mA in 3 ns (Annahme), entstehen an den rund 10 nH über dem Idealwert bei SCLK etwa 26 mV im GND. Für die Logikpegel ist das unkritisch.
+Die Leitungen sind durch die neue Lage von U3 gut 1 mm länger als in v0.1.0, daher die etwas höheren Werte. Die +3,3-V-Leitung auf der Unterseite unterbricht die GND-Fläche zwischen J1 und W5500, deshalb bleibt der Abstand zum Idealwert. Schaltet eine Leitung 8 mA in 3 ns (Annahme), entstehen an den rund 9 nH über dem Idealwert bei SCLK etwa 24 mV im GND. Für die Logikpegel ist das unkritisch.
 
 ### Modell
 
@@ -140,6 +138,6 @@ Nicht gemessen. Beim Mittelwert machen Prozessorlast und Funkverkehr leicht ±30
 
 ```bash
 python3 faelle.py neu.kicad_pcb alt.kicad_pcb dc.pkl 0.1 dc
-python3 faelle.py neu.kicad_pcb alt.kicad_pcb hf.pkl 0.1 hf
+python3 faelle.py neu.kicad_pcb alt.kicad_pcb hf.pkl 0.1 hf   # optional dahinter neu, alt oder ideal für getrennte Läufe
 python3 bilder.py neu.kicad_pcb alt.kicad_pcb dc.pkl hf.pkl zielordner
 ```

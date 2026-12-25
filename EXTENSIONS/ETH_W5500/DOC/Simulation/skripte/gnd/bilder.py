@@ -1,9 +1,9 @@
-"""Heatmaps. Aufruf: bilder.py neu alt dc.pkl hf.pkl zielordner"""
+"""Heatmaps. Aufruf: bilder.py neu alt dc.pkl hf.pkl[,hf2.pkl...] zielordner"""
 import sys,pickle,numpy as np,matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt; from matplotlib.colors import LogNorm; from matplotlib.patches import Polygon as MP
 import geo; from shapely.ops import unary_union
 from shapely.geometry import LineString
-dn,do=geo.load(sys.argv[1]),geo.load(sys.argv[2]); D=pickle.load(open(sys.argv[3],'rb')); H=pickle.load(open(sys.argv[4],'rb')); Z=sys.argv[5]
+dn,do=geo.load(sys.argv[1]),geo.load(sys.argv[2]); D=pickle.load(open(sys.argv[3],'rb')); H={k:v for f in sys.argv[4].split(',') for k,v in pickle.load(open(f,'rb')).items()}; Z=sys.argv[5]
 plt.rcParams.update({'font.size':8,'axes.titlesize':9,'font.family':'DejaVu Sans'})
 cm=plt.get_cmap('inferno').copy(); cm.set_bad((0,0,0,0))
 def draw(ax,d,J,li,ext,norm,refs,h,win=None,seg=None,other=('GND','GNDA')):

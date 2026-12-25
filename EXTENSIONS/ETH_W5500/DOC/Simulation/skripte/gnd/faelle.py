@@ -63,10 +63,11 @@ if __name__=='__main__':
       di=dict(dn); bd=max(polygonize([LineString(e) for e in dn['edge']]),key=lambda p:p.area).buffer(-.3)   # Vergleich: B.Cu als geschlossene GND-Flaeche
       di['zones']=[z for z in dn['zones'] if z[1]=='F' and z[0]=='GND']+[('GND','B',bd)]
       for who,d in(('neu',dn),('alt',do),('ideal',di)):
+        if len(sys.argv)>6 and who!=sys.argv[6]: continue   # eine Variante je Prozess, bilder.py nimmt mehrere Dateien, durch Komma getrennt
         g=grid(d,h) if who!='ideal' else Grid(d,['GND'],h)
         for net in('SCLK','MOSI','MISO','nCS'):
             u=next(p for p in d['pads'] if p[0]=='U3' and p[2]==net)[1]; jp=next(p for p in d['pads'] if p[0]=='J1' and p[2]==net)[1]
-            seg,L=path(dn,net,('J1',jp),('U3',u)); v,k,_=inj(g,d,{('U3','29'):1.},('J1','10')); As=g.Asrc(seg); res={}
+            seg,L=path(d,net,('J1',jp),('U3',u)); v,k,_=inj(g,d,{('U3','29'):1.},('J1','10')); As=g.Asrc(seg); res={}
             # Teilinduktivitaet der Leiterbahn (Neumann, mittl. geom. Abstand 0,2235(w+t))
             P=[];D=[];W=[]
             for p,q,l,w in seg:

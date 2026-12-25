@@ -251,9 +251,9 @@ Each differential pair shall be length matched within 1 mm and routed with 45
 degree corners.
 <<<
 COMMENT: >>>
-Measured pin to pin: line side TX 0.4 mm and RX 0.3 mm. Between W5500 and
-transformer TX 2.6 mm and RX 3.0 mm (below 20 ps), so the 1 mm limit is missed
-there.
+Measured pin to pin: line side TX 0.8 mm and RX 4.2 mm. Between W5500 and
+transformer TX 3.0 mm and RX 2.6 mm. Every difference is below 30 ps, but the
+1 mm limit is missed.
 <<<
 RELATIONS:
 - TYPE: Parent

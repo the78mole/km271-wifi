@@ -130,8 +130,8 @@ STATUS: Draft
 KIND: Module
 TITLE: PCB
 DESCRIPTION: >>>
-Two layers, 59.9 x 34.7 mm, separate GND/GNDA areas joined at R2. No copper pour
-on the line side (jack, transformer, PoE).
+Two layers, 59.9 x 34.7 mm, separate GND/GNDA areas joined at R2. No GND pour
+on the line side (jack, transformer, PoE), only GNDPWR around the jack.
 <<<
 REALIZATION: ETH_W5500.kicad_pcb
 RELATIONS:
