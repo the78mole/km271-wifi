@@ -5,7 +5,8 @@ Diese Seite untersucht das USB-Paar der S3-Platine (KM217-WiFi, 2 Lagen, 1,51 mm
 1. Leitungsimpedanz entlang der Bahn (single-ended und differenziell)
 2. was das für USB 2.0 Full-Speed bedeutet
 3. die Abstrahlung bei guter und schlechter Anpassung und bei streuendem FR4
-4. als Ergänzung die Richtcharakteristik der WLAN-Antenne des ESP32-S3-WROOM-1 auf dieser Platine
+4. die Abstrahlung mit 1 m USB-Kabel und die Schirmanbindung über R60
+5. als Ergänzung die Richtcharakteristik der WLAN-Antenne des ESP32-S3-WROOM-1 auf dieser Platine
 
 Stand des Layouts: main vom 24.12.2026. Werkzeuge: eigener 2D-Feldlöser für die Querschnitte und [openEMS](https://www.openems.de) (FDTD, v0.37.0-114) für die 3D-Simulation. Die Skripte liegen in [`sim/`](sim/).
 
@@ -18,7 +19,7 @@ Signalpfad: J2 (Mini-USB) → U3 (TVS SRV05-4, im Signalweg) → JP1/JP2 (gebrü
 - **Abstrahlung der Platine (ohne Kabel):** In allen untersuchten Fällen liegt sie **mindestens 29 dB unter CISPR 32 Klasse B** (10 m). Am meisten strahlt nicht die fehlangepasste Leitung, sondern ein **Flanken-Ungleichgewicht zwischen D+ und D−**, weil es Gleichtakt erzeugt.
 - **Anpassung** (Quelle und Abschluss) ändert das Maximum um 1 bis 10 dB, ausgehend von sehr kleinen Werten. **FR4-Streuung** (εr 4,2–4,8, tanδ 0,02–0,03) ändert es um höchstens 0,7 dB.
 - **WLAN-Antenne:** Auf der Platine strahlt das Modul bevorzugt nach links (USB-Seite) und senkrecht zur Platine, mit höchstens 3,9 dBi Richtfaktor. Nach rechts, zur Modulseite hin, liegt in der Platinenebene ein tiefer Einbruch (etwa −15 dBi). Der Strahlungswirkungsgrad beträgt im Modell 76–86 % auf der Platine und 90 % beim Modul allein.
-- **Ohne Kabel:** In der Praxis strahlt das USB-Kabel den Gleichtaktanteil weit besser ab als die Platine. Die Platinenwerte sind deshalb eine Untergrenze, kein Nachweis für das Gerät. Siehe [Grenzen und nächste Schritte](#grenzen-und-nächste-schritte).
+- **Mit 1 m USB-Kabel** steigt die Abstrahlung bei 40 bis 150 MHz um 20 bis 45 dB, darüber meist um 10 bis 30 dB. Das Kabel ist also die eigentliche Antenne. **R60 mit 10 nF parallel wirkt praktisch wie ein Kurzschluss** (Unterschied meist unter 1 dB). Gegenüber 22 Ω allein sinkt die stärkste Linie um 114 MHz um etwa 10 dB, ein Gewinn bei allen Frequenzen ist es nicht. Siehe [Abschnitt 4](#4-usb-kabel-und-schirmanbindung-r60).
 
 ## 1. Leitungsimpedanz
 
@@ -157,7 +158,49 @@ Bezug 100 Ω differenziell und 25 Ω Gleichtakt. Sdd11 ist gegen 100 Ω angegebe
 
 θ = 0° über der Bestückseite (+z), φ = 0° in Platinenlängsrichtung von J2 zum Modul (+x), φ = 90° zur Steckzunge (+y, KiCad-Koordinaten). Die 3D-Bilder oben zeigen das Koordinatensystem an der Platine und die Keulen mit linearem Radius. Ab etwa 300 MHz zeigt Gleichtakt das Bild eines Dipols längs der Platine mit Einbrüchen bei φ = 0°/180°, θ = 90°, bei 900 MHz gilt das auch für Gegentakt. Gegentakt strahlt bei 100 und 300 MHz vor allem zur Bestückseite. Die Form der Diagramme ist ab etwa 250 MHz auf 1 dB belastbar. Bei 100 MHz stimmt das Maximum, die Form dagegen nur auf etwa 2 dB (Gegentakt) bis 4 dB (Gleichtakt).
 
-## 4. WLAN-Antenne des ESP32-S3-WROOM-1
+## 4. USB-Kabel und Schirmanbindung R60
+
+Der Schirm der Buchse J2 liegt über R60 (22 Ω) an GND. Verglichen werden drei Varianten: 22 Ω wie heute, 22 Ω mit 10 nF parallel und 0 Ω.
+
+### Modell
+
+- Platine wie in Abschnitt 3, dazu das Schirmblech von J2 und ein 1 m langes, gerade nach oben abgehendes USB-Kabel im Freiraum: Schirm als geschlossenes Rohr, darin D+, D− und die Kabelmasse.
+- Host-Seite: D+ und D− sind je Leitung mit dem Wellenwiderstand des Modellkabels gegen die Kabelmasse abgeschlossen, Schirm und Kabelmasse sind dort verbunden. Der Host selbst (PC, Netzleitung) fehlt.
+- Ports an U1 D+, U1 D− und R60. Alle drei Varianten stammen aus denselben drei Läufen und unterscheiden sich nur in der eingerechneten Impedanz von R60. Der 10-nF-Kondensator ist ideal, ohne Eigeninduktivität.
+- **Prüfung:** Vorwärts- und Rückwärtsübertragung zwischen den Ports stimmen auf 0,5 dB überein. Für die Läufe mit Anregung an D+ und D− passt die Strahlungsleistung von etwa 100 bis 840 MHz überwiegend auf 20 % zur Leistung durch die Auswertefläche. Der Lauf mit Anregung an R60 endete am Zeitschrittlimit bei −48 statt −50 dB Restenergie, schmale Resonanzspitzen sind deshalb in der Höhe unsicher.
+
+### Vergleich
+
+![Szenarien mit Kabel](09_kabel_szenarien.png)
+
+| Fall | | 22 Ω (heute) | 22 Ω ∥ 10 nF | 0 Ω | ohne Kabel |
+|---|---|---|---|---|---|
+| A: Treiber 45 Ω | max. E in 10 m | 26,2 dBµV/m (114 MHz) | 20,0 dBµV/m (486 MHz) | 19,9 dBµV/m (486 MHz) | −6,6 dBµV/m |
+| | Abstand zu CISPR 32 B | 3,8 dB | 11,5 dB | 10,8 dB | 43,6 dB |
+| B: Treiber 10 Ω | max. E in 10 m | 29,2 dBµV/m (114 MHz) | 25,0 dBµV/m (486 MHz) | 25,0 dBµV/m (66 MHz) | −0,1 dBµV/m |
+| | Abstand zu CISPR 32 B | 0,8 dB | 5,8 dB | 5,0 dB | 37,1 dB |
+| E: ungleiche Flanken | max. E in 10 m | 23,9 dBµV/m (114 MHz) | 30,3 dBµV/m (486 MHz) | 30,2 dBµV/m (486 MHz) | 7,5 dBµV/m |
+| | Abstand zu CISPR 32 B | 6,1 dB | 6,7 dB | 6,8 dB | 29,5 dB |
+| E*: nur Gleichtakt von E | max. E in 10 m | 20,4 dBµV/m (246 MHz) | 31,0 dBµV/m (486 MHz) | 30,9 dBµV/m (486 MHz) | 7,2 dBµV/m |
+| | Abstand zu CISPR 32 B | 9,9 dB | 6,0 dB | 6,1 dB | 29,8 dB |
+
+![Übertragung Quelle zu Feld](10_kabel_transfer.png)
+
+- **22 Ω ∥ 10 nF und 0 Ω sind gleichwertig.** Der Unterschied liegt meist unter 1 dB, nur um 66 MHz erreicht er beim Gleichtakt 4 dB. 10 nF haben bei 30 MHz nur noch etwa 0,5 Ω. Der Kondensator bringt also die HF-Wirkung des Kurzschlusses, ohne den Schirm bei Gleichstrom und Netzfrequenz niederohmig mit GND zu verbinden.
+- **Unter 100 MHz** strahlt Gleichtakt mit niederohmigem Schirm im Mittel etwa 8 dB weniger. Bei Gegentakt ist der Unterschied dort klein.
+- **Um 114 MHz** liegt mit 22 Ω die stärkste Linie. Dort ist die Anordnung aus Schirm und Platine etwa eine halbe Wellenlänge lang. Ein niederohmiger Schirm senkt diese Linie um etwa 10 dB (Fälle A und B).
+- **Über 230 MHz** hängt es von der Frequenz ab. Bei 342, 486 und 630 MHz strahlt die niederohmige Variante 10 bis 15 dB stärker. Kabelmasse und Schirm sind dann an beiden Enden verbunden und bilden einen Resonator. Das Modellkabel ist verlustfrei und mit Luft gefüllt, ein echtes Kabel dämpft diese Spitzen und verschiebt sie zu tieferen Frequenzen. Die 22 Ω bedämpfen sie.
+
+### Aussagekraft
+
+Der Vergleich der drei Varianten ist belastbar, die absoluten Abstände zum Grenzwert sind es nicht:
+
+- D+ und D− liegen im Modellkabel nebeneinander und leicht außermittig, nicht verdrillt. Dadurch wird ein Teil des Gegentaktsignals auf den Schirm gekoppelt, die Fälle A und B sind also zu hoch. Fall E* zeigt, was bei einem ideal symmetrischen Kabel übrig bleibt.
+- Der Dauerwechsel ist der ungünstigste Fall. Im Betrieb dient USB nur zum Programmieren und Debuggen.
+- Unter etwa 100 MHz ist das Fernfeld des Kabelmodells nur über das USB-Modell ohne Kabel abgesichert.
+- Andere Kabellängen verschieben die Resonanzen. Bei 2 m liegt die erste etwa bei der halben Frequenz.
+
+## 5. WLAN-Antenne des ESP32-S3-WROOM-1
 
 ### Modell
 
@@ -205,11 +248,11 @@ Am 50-Ω-Port liegt das Reflexionsminimum auf der Platine bei etwa 2,45 GHz mit 
 
 1. **Symmetrie vor Impedanz:** Gleiche Länge und gleiche Umgebung für D+ und D− senken die Abstrahlung mehr als eine 90-Ω-Führung.
 2. **GND-Insel unter U1 (B.Cu, x 146–149, y 99–110):** Ein erster Modellansatz mit Port-Bezug auf diese Fläche ergab −4 dB Kopplung zwischen D+ und D−, weil die Insel nur über wenige Vias angebunden ist. Für USB ist das unkritisch, weil der S3 sich auf die Modul-GND bezieht. Für andere Signale am Modulrand würde ein weiteres GND-Via helfen.
-3. **Schirm über R60 (22 Ω):** Bei HF ist der Kabelschirm damit nicht fest an GND. Ein Kondensator parallel zu R60 (z. B. 10 nF) würde Gleichtakt auf dem Schirm ableiten. Das ist nicht simuliert, sondern eine Folgerung aus dem Gleichtakt-Ergebnis.
+3. **Schirm über R60 (22 Ω):** 10 nF parallel zu R60 wirken bei HF wie ein Kurzschluss und senken die stärkste Linie um 114 MHz um etwa 10 dB, können aber oberhalb von 300 MHz einzelne Resonanzen anheben. Empfehlung: einen Kondensatorplatz parallel zu R60 vorsehen und die Bestückung am Prototyp mit Kabel messen. Kritisch ist es nicht, weil USB nur kurzzeitig zum Programmieren und Debuggen genutzt wird.
 
 ## Grenzen und nächste Schritte
 
-- **Kabel fehlt:** Als nächster Schritt gehört ein 0,5–1 m langer USB-Schirm an J2 (über R60) ins Modell, damit die Gleichtaktströme auf dem Kabel sichtbar werden. Das kostet etwa die 2- bis 3-fache Rechenzeit.
+- **Kabelmodell:** Verdrillung, Dielektrikum, Schirmgeflecht und der Host fehlen (siehe Abschnitt 4). Der Ferritkern vieler Kabel ist ebenfalls nicht enthalten.
 - **Gegenprobe am Prototyp:** Nahfeldsonde und Spektrumanalysator (z. B. tinySA) am Paar sowie eine Stromzange am Kabel.
 - **Andere Netze:** Übersprechen auf den parallel laufenden Bus und die Abstrahlung von Buck-Schaltknoten und SPI sind nicht enthalten.
 
@@ -218,17 +261,26 @@ Am 50-Ω-Port liegt das Reflexionsminimum auf der Platine bei etwa 2,45 GHz mit 
 openEMS mit Python-Anbindung installieren (Build-Rezept: [sim/BUILD.md](sim/BUILD.md)), dann aus dem Repo-Wurzelverzeichnis:
 
 ```bash
-# 3D: vier Läufe je FR4-Variante (je ca. 10–13 min auf 4 Kernen)
+# 3D: vier Läufe je FR4-Variante (je ca. 6–10 min auf 4 Kernen)
 DOC/EMV-USB/sim/runall.sh $PWD/KM217-WiFi/KM217-WiFi.kicad_pcb $PWD/build/emv-usb 4.5_0.02 4.2_0.02 4.8_0.02 4.5_0.03
 python DOC/EMV-USB/sim/analyze_usb.py build/emv-usb build/emv-usb-out
 # 2D: Leitungsimpedanz (ca. 1 min)
 python DOC/EMV-USB/sim/zline.py KM217-WiFi/KM217-WiFi.kicad_pcb build/emv-usb-out
 python DOC/EMV-USB/sim/plot_zline.py build/emv-usb-out/zline.pkl build/emv-usb/e4.5_t0.02_p1/geom.pkl build/emv-usb-out
-# WLAN-Antenne: Platine und Modul allein (je ca. 1–3 min)
+# WLAN-Antenne: Platine und Modul allein (je ca. 1–7 min)
 python DOC/EMV-USB/sim/antenna.py KM217-WiFi/KM217-WiFi.kicad_pcb build/ant-board
 python DOC/EMV-USB/sim/antenna.py KM217-WiFi/KM217-WiFi.kicad_pcb build/ant-free --free
 for v in "4.2 0.02" "4.8 0.02" "4.5 0.03"; do set -- $v; python DOC/EMV-USB/sim/antenna.py KM217-WiFi/KM217-WiFi.kicad_pcb build/ant-e$1_t$2 --eps $1 --tand $2; done
 python DOC/EMV-USB/sim/plot_antenna.py build/ant-board build/ant-free build/emv-usb-out build/ant-e4.2_t0.02 build/ant-e4.8_t0.02 build/ant-e4.5_t0.03
 ```
 
-Allgemein verwendbar sind `pcbgeo.py` (liest `.kicad_pcb` ohne KiCad), `raster.py`, `model.py`, `post.py` und `zline.py`. Projektspezifisch sind `km271_usb.py` (Netze, Brücken, Ports, Referenzplatten) und `analyze_usb.py` (Szenarien).
+Mit Kabel dauern die drei Läufe je 1 bis 4 Stunden. Sie rechnen besser in GitHub Actions: Der Workflow `.github/workflows/emv-sim.yml` führt alle Einträge aus [`sim/runs.json`](sim/runs.json) parallel im Image `ghcr.io/the78mole/openems` aus. Er startet, wenn sich `runs.json` ändert, oder von Hand. Jeder Lauf legt `result.pkl` und `geom.pkl` als Artefakt ab.
+
+```bash
+# Artefakte cab_p1..3 nach build/cab/p1..p3 entpacken, dann:
+python DOC/EMV-USB/sim/analyze_cable.py build/cab build/emv-usb build/emv-usb-out
+# Prüfung des Fernfelds an einem verlustfreien Leiter (ca. 5 min)
+python DOC/EMV-USB/sim/validate_ff.py build/validate
+```
+
+Allgemein verwendbar sind `pcbgeo.py` (liest `.kicad_pcb` ohne KiCad), `raster.py`, `model.py`, `post.py`, `airmesh.py` und `zline.py`. Projektspezifisch sind `km271_usb.py` und `km271_usb_cable.py` (Netze, Brücken, Ports, Referenzplatten, Kabel) sowie `analyze_usb.py` und `analyze_cable.py` (Szenarien).

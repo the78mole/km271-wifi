@@ -15,10 +15,12 @@ CTVS, CPIN = 3e-12, 4e-12
 R60 = {'R60 = 22 Ω (Bestückung heute)': lambda f: 22.0,
        'R60 = 22 Ω ∥ 10 nF': lambda f: 22.0 / (1 + 1j * 2 * np.pi * f * 22.0 * 10e-9),
        'R60 = 0 Ω (Schirm direkt auf GND)': lambda f: 1e-3}
-RCOL = ['C3', 'C2', 'C0']
+RSTY = [dict(color='C3', marker='o', ms=5), dict(color='C2', marker='D', ms=6, mfc='none'), dict(color='C0', marker='x', ms=5)]
+RCOL = [q['color'] for q in RSTY]
 
 FS_BIT = 12e6; T = 2 / FS_BIT
 nn = np.arange(1, int(1e9 * T) + 1); fn = nn / T
+odd = nn % 2 == 1        # gerade Harmonische sind beim 50-%-Rechteck praktisch null
 def wave(tr, tf, skew=0.0, inv=False, dt=0.01e-9):
     t = np.arange(0, T, dt); half = T / 2; r = 1.25 * tr; fl = 1.25 * tf
     v = np.interp((t - skew) % T, [0, r, half, half + fl, T], [0, 3.3, 3.3, 0, 0])
@@ -26,10 +28,12 @@ def wave(tr, tf, skew=0.0, inv=False, dt=0.01e-9):
     return (np.fft.rfft(v) / len(t) * 2)[nn]
 SCEN = {'A: S3 sendet, Treiber 45 Ω': dict(Zs=45 + 2.2, tr=(4e-9, 4e-9, 4e-9, 4e-9)),
         'B: S3 sendet, harter Treiber 10 Ω': dict(Zs=10 + 2.2, tr=(4e-9, 4e-9, 4e-9, 4e-9)),
-        'E: wie A, Flanken-Fehlpaarung 10 % + 0,3 ns Versatz': dict(Zs=45 + 2.2, tr=(4e-9, 4e-9, 4.4e-9, 4.4e-9), skew=0.3e-9)}
+        'E: wie A, Flanken-Fehlpaarung 10 % + 0,3 ns Versatz': dict(Zs=45 + 2.2, tr=(4e-9, 4e-9, 4.4e-9, 4.4e-9), skew=0.3e-9),
+        'E*: wie E, nur der Gleichtaktanteil der Quelle (ideal symmetrisches Kabel)': dict(Zs=45 + 2.2, tr=(4e-9, 4e-9, 4.4e-9, 4.4e-9), skew=0.3e-9, cm=True)}
 def volts(sc):
     trp, tfp, trm, tfm = sc['tr']
-    return wave(trp, tfp), wave(tfm, trm, sc.get('skew', 0.0), inv=True)
+    p, m = wave(trp, tfp), wave(tfm, trm, sc.get('skew', 0.0), inv=True)
+    return ((p + m) / 2, (p + m) / 2) if sc.get('cm') else (p, m)
 
 def E10(Et, Ep): return np.sqrt(np.abs(Et) ** 2 + np.abs(Ep) ** 2).max() / 10 / np.sqrt(2)   # Effektivwert in 10 m
 
@@ -72,10 +76,10 @@ fig, axs = plt.subplots(len(SCEN), 1, figsize=(11, 4.2 * len(SCEN)), sharex=True
 for ax, (name, sc) in zip(axs, SCEN.items()):
     Vp, Vm = volts(sc); summary[name] = {}
     E0 = field_nocable(sc['Zs'], Vp, Vm)
-    ax.semilogx(fn / 1e6, E0, 's', ms=2.5, color='0.6', label='ohne Kabel (Platine allein)')
-    for (rn, z60), c in zip(R60.items(), RCOL):
+    ax.semilogx(fn[odd] / 1e6, E0[odd], 's', ms=3, color='0.6', label='ohne Kabel (Platine allein)')
+    for (rn, z60), q in zip(R60.items(), RSTY):
         E = field_cable(sc['Zs'], z60, Vp, Vm)
-        ax.semilogx(fn / 1e6, E, 'o-', ms=3, lw=.6, color=c, label=f'1 m Kabel, {rn}')
+        ax.semilogx(fn[odd] / 1e6, E[odd], ls='', **q, label=f'1 m Kabel, {rn}')
         ok = ~np.isnan(E); marg = cispr(fn[ok]) - E[ok]
         summary[name][rn] = dict(max_dBuV_m=float(np.nanmax(E)), f_max_MHz=float(fn[ok][np.nanargmax(E[ok])] / 1e6),
                                  min_abstand_dB=float(marg.min()), f_min_abstand_MHz=float(fn[ok][np.argmin(marg)] / 1e6))
@@ -83,14 +87,15 @@ for ax, (name, sc) in zip(axs, SCEN.items()):
     summary[name]['ohne Kabel'] = dict(max_dBuV_m=float(np.nanmax(E0)), f_max_MHz=float(fn[ok][np.nanargmax(E0[ok])] / 1e6),
                                        min_abstand_dB=float(marg.min()), f_min_abstand_MHz=float(fn[ok][np.argmin(marg)] / 1e6))
     ax.plot([30, 230, 230, 1000], [30, 30, 37, 37], 'k-', lw=2, label='CISPR 32 Klasse B, 10 m (QP)')
-    ax.set_ylim(-40, 60); ax.set_title(name, fontsize=10); ax.set_ylabel('E in 10 m / dBµV/m')
+    ax.set_ylim(-45, 45); ax.set_title(name, fontsize=10); ax.set_ylabel('E in 10 m / dBµV/m')
     ax.legend(fontsize=7, loc='lower left', ncol=2)
 axs[-1].set_xlim(30, 1000); axs[-1].set_xlabel('f / MHz')
 fig.suptitle('USB-FS-Dauerwechsel (6-MHz-Rechteck) mit 1 m USB-Kabel, Host-Ende 45 Ω je Leitung, Schirm am Host auf Masse\n'
              'Spektrallinien, Freiraum, Maximum über alle Richtungen', fontsize=10)
-fig.tight_layout(); fig.savefig(f'{OUT}/09_kabel_szenarien.png', dpi=110); plt.close(fig)
+fig.tight_layout(rect=(0, 0, 1, .985)); fig.savefig(f'{OUT}/09_kabel_szenarien.png', dpi=110); plt.close(fig)
 
 # Transfer je Volt Gleich-/Gegentakt an U1 (ohne Flankenspektrum)
+cur = {}
 fig, ax = plt.subplots(1, 2, figsize=(13, 4.5), sharey=True)
 for col, (mode, sgn) in enumerate((('Gegentakt (DM)', -1), ('Gleichtakt (CM)', 1))):
     for (rn, z60), c in zip(R60.items(), RCOL):
@@ -100,7 +105,7 @@ for col, (mode, sgn) in enumerate((('Gegentakt (DM)', -1), ('Gleichtakt (CM)', 1
             Zeq = Zs.copy(); Zeq[:2] = Zs[:2] * Zc / (Zs[:2] + Zc)
             Vs = np.array([0.5, 0.5 * sgn, 0]) * np.r_[Zc / (Zs[:2] + Zc), 0]
             a, b, V, I = mc.solve(fi, Vs, Zeq); y.append(20 * np.log10(E10(*mc.field(fi, a)) * np.sqrt(2) * 10) + 120)
-        ax[col].semilogx(mc.f / 1e6, y, color=c, label=f'1 m Kabel, {rn}')
+        cur[mode, rn] = np.array(y); ax[col].semilogx(mc.f / 1e6, y, color=c, ls='--' if '10 nF' in rn else '-', zorder=4 if '10 nF' in rn else 3, label=f'1 m Kabel, {rn}')
     y0 = []
     C = np.array([CTVS, CTVS, CPIN, CPIN]); Zs = np.array([45, 45, 47.2, 47.2], complex)
     for fi, f in enumerate(mn.f):
@@ -113,5 +118,13 @@ for col, (mode, sgn) in enumerate((('Gegentakt (DM)', -1), ('Gleichtakt (CM)', 1
 ax[0].set_ylabel('max. |E| in 1 m / dBµV/m je V'); ax[1].legend(fontsize=8)
 fig.tight_layout(); fig.savefig(f'{OUT}/10_kabel_transfer.png', dpi=110); plt.close(fig)
 
+# Änderung gegenüber der heutigen Bestückung, je Frequenzband: Mittel, bestenfalls, schlimmstenfalls (dB)
+r0, *rest = R60
+for mode in ('Gegentakt (DM)', 'Gleichtakt (CM)'):
+    for rn in rest:
+        d = cur[mode, rn] - cur[mode, r0]
+        summary.setdefault('Aenderung gegen 22 Ohm / dB', {})[f'{mode}, {rn}'] = {
+            f'{lo}-{hi} MHz': [round(float(v), 1) for v in (d[m].mean(), d[m].min(), d[m].max())]
+            for lo, hi in ((30, 100), (100, 230), (230, 920)) for m in [(mc.f >= lo * 1e6) & (mc.f < hi * 1e6)]}
 json.dump(summary, open(f'{OUT}/kennwerte_kabel.json', 'w'), indent=1, ensure_ascii=False)
 print(json.dumps(summary, indent=1, ensure_ascii=False))
