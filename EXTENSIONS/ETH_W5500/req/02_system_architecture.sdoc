@@ -153,7 +153,7 @@ STATUS: Draft
 KIND: Power
 TITLE: PoE module connector (J3)
 DESCRIPTION: 1x8 socket, 2.54 mm, SMD, at the right board edge.
-SIGNALS: 1/2: POE_A1/A2, 3/4: POE_B1/B2, 5/6: not connected (isolation gap), 7: +5V, 8: GND
+SIGNALS: 1/2: POE_B2/B1, 3/4: POE_A2/A1, 5/6: not connected (isolation gap), 7: +5V, 8: GND
 RELATIONS:
 - TYPE: Parent
   VALUE: ETH-SYS-005

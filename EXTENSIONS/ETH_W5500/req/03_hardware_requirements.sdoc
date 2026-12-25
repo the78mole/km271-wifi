@@ -438,6 +438,29 @@ RELATIONS:
 - TYPE: Parent
   VALUE: ETH-SYS-030
 
+[REQUIREMENT]
+UID: ETH-HW-034
+STATUS: Draft
+TYPE: Mechanical
+PRIORITY: Must
+VERIFICATION: Inspection, Test
+COMPLIANCE: Not verified
+TITLE: Insulating pad above the ESP32 module
+STATEMENT: >>>
+An acrylic adhesive pad shall insulate the bottom side of the extension from the
+shield can of the ESP32 module for 1500 V rms. It shall cover the shield can and
+overhang its right edge (x = 179.8 mm) by at least 2.5 mm.
+<<<
+COMMENT: >>>
+GNDPWR and short pieces of POE_A2, POE_B1 and the net at C31 run on B.Cu above
+the shield can, which is GND. The gap is only about 0.3 mm, so air is not
+enough. The DRC cannot see this. The pad must not be thicker than the gap.
+Pad type open, hipot test on the prototype together with the jack.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: ETH-SYS-021
+
 [[/SECTION]]
 
 [[SECTION]]

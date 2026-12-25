@@ -43,8 +43,8 @@ J3 is prepared for a plug-on PoE supply. The supply board does not exist yet and
 
 | Pin | Signal | |
 |---|---|---|
-| 1 / 2 | POE_A1 / POE_A2 | centre taps of the data pairs (from the network cable) |
-| 3 / 4 | POE_B1 / POE_B2 | spare pairs (from the network cable) |
+| 1 / 2 | POE_B2 / POE_B1 | spare pairs (from the network cable) |
+| 3 / 4 | POE_A2 / POE_A1 | centre taps of the data pairs (from the network cable) |
 | 5 / 6 | not connected | isolation gap |
 | 7 | +5 V | output of the PoE supply, feeds the main board through J7.1 |
 | 8 | GND | |
