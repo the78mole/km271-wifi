@@ -8,6 +8,7 @@ Stand des Layouts: Commit `4a6550f` (25.12.2026, geschirmte RJ45-Buchse), Vergle
 | [Quarz](#2-quarz) | ±41 ppm im ungünstigsten Fall, erlaubt sind ±50 ppm |
 | [Ethernet-Abschluss](#3-ethernet-abschluss) | Rückflussdämpfung mindestens 17,5 dB von 2 bis 80 MHz, über der Grenze der Norm |
 | [Gleichtakt und Stoß](#4-gleichtakt-und-stoßspannung) | Die Kondensatoren haben bei 2,1 kV Spitze ausreichend Reserve |
+| [Leistung WLAN gegen Ethernet](#6-leistungsaufnahme-wlan-gegen-ethernet) | Ethernet kostet im Mittel rund 100 mA mehr aus der Buderus-5-V als WLAN mit Energiesparen, die Spitze sinkt aber von 359 auf 197 mA, sobald WLAN aus ist |
 | [Strom in der GND-Fläche](#5-stromverteilung-in-der-gnd-fläche) | Gleichstrom und PoE sind unkritisch, die SPI-Rückströme liegen auf dem Stand von v0.1.0 |
 
 ## 1. Versorgung aus dem Hauptboard
@@ -94,9 +95,48 @@ Die +3,3-V-Leitung auf der Unterseite unterbricht die GND-Fläche zwischen J1 un
 - HF: magneto-quasistatisches Teilinduktivitäts-Modell. Der Rückstrom ist auf 1 A normiert, er tritt an U3 Pin 29 ein und an J1 Pin 10 aus.
 - Der Rechenkern wurde an einem Kupferstreifen (Abweichung unter 0,1 %) und am Rückstrom unter einer Leiterbahn (1 bis 3 % nahe der Leitung) geprüft.
 
+## 6. Leistungsaufnahme: WLAN gegen Ethernet
+
+Strom aus der 5-V-Schiene der Buderus, ohne USB und ohne PoE. Gerechnet mit 5,0 V und 1 Ω Innenwiderstand, inklusive D9 und Schaltregler.
+
+![Leistungsaufnahme](9_leistung_wlan_eth.png)
+
+| Betriebsart | Mittel an 3,3 V | Mittel aus 5 V | Leistung | Spitze an 3,3 V | Spitze aus 5 V | Steckplatz bei Spitze | geregelt bis Ri |
+|---|---|---|---|---|---|---|---|
+| Nur WLAN, Energiesparen an | 69 mA | 54 mA | 0,27 W | 420 mA | 359 mA | 4,64 V | 2,6 Ω |
+| Nur WLAN, Energiesparen aus | 127 mA | 100 mA | 0,50 W | 420 mA | 359 mA | 4,64 V | 2,6 Ω |
+| Nur Ethernet 100 Mbit/s | 198 mA | 157 mA | 0,78 W | 246 mA | 197 mA | 4,80 V | 5,0 Ω |
+| Nur Ethernet 10 Mbit/s | 143 mA | 112 mA | 0,56 W | 191 mA | 151 mA | 4,85 V | 6,6 Ω |
+| Beides aktiv, Energiesparen an | 207 mA | 164 mA | 0,82 W | 558 mA | 510 mA | 4,49 V | 1,8 Ω |
+| Beides aktiv, Energiesparen aus | 265 mA | 214 mA | 1,07 W | 558 mA | 510 mA | 4,49 V | 1,8 Ω |
+| WLAN aktiv, Ethernet ohne Kabel | 192 mA | 152 mA | 0,76 W | 485 mA | 428 mA | 4,57 V | 2,1 Ω |
+| WLAN aktiv, W5500 in Power Down | 140 mA | 110 mA | 0,55 W | 433 mA | 373 mA | 4,63 V | 2,5 Ω |
+
+Die letzten beiden Zeilen gelten mit ausgeschaltetem Energiesparen.
+
+- **Mittelwert:** Ethernet braucht mehr als WLAN, weil der W5500 bei 100 Mbit/s auch ohne Datenverkehr 128 mA zieht. WLAN empfängt im Energiesparmodus nur kurz.
+- **Spitze:** Für eine schwache 5-V-Schiene zählt die Spitze. Ohne WLAN fallen die Sendespitzen weg, die Schiene darf dann bis zu 5 Ω Innenwiderstand haben statt 2,6 Ω.
+- **Ungünstigster Fall ist beides zugleich.** So arbeitet die Firmware von dewenni in v6.2.1: `setupWiFi()` startet immer, `setupETH()` kommt dazu, und bei stehender Ethernet-Verbindung bleibt das WLAN an. Dann liegt die Grenze mit 1,8 Ω unter den 2 Ω, die [KM271-SYS-011](../../../../KM217-WiFi/req/01_system_requirements.sdoc) für das Hauptboard fordert.
+- **10 Mbit/s** spart gegenüber 100 Mbit/s rund 45 mA aus der 5-V-Schiene. Für KM271, MQTT und Weboberfläche reicht das, die Firmware müsste es aber fest einstellen (Register PHYCFGR).
+
+Empfehlung: WLAN abschalten, sobald Ethernet verbunden ist, und erst bei Verlust der Verbindung wieder einschalten.
+
+### Annahmen
+
+| Größe | Wert | Herkunft |
+|---|---|---|
+| ESP32-S3 und Rest, Funk aus | 60 mA, Spitze 108 mA | Annahme wie in [Power-Analysis](../../../../DOC/Power-Analysis/README.md), Datenblatt nennt 33 bis 108 mA |
+| WLAN Empfang, Senden | 95 mA, 355 mA | Datenblatt ESP32-S3-WROOM-1 |
+| Zeitanteile WLAN | Energiesparen aus: Empfang immer, 2 % Senden. An: 10 % Empfang, 1 % Senden | Annahme |
+| W5500 | 128 / 132 mA bei 100 Mbit/s, 75 / 79 mA bei 10 Mbit/s, 65 mA ohne Kabel, 13 mA in Power Down | Datenblatt Kapitel 5.4, typische Werte |
+| LEDs der Extension | 8 mA bei 100 Mbit/s, 6 mA bei 10 Mbit/s | aus den Vorwiderständen |
+| Wirkungsgrad TPS62162 | 91 bis 92,5 % zwischen 100 und 400 mA | Datenblatt Bild 12, abgelesen |
+
+Nicht gemessen. Beim Mittelwert machen Prozessorlast und Funkverkehr leicht ±30 mA aus. Das W5500-Datenblatt nennt keine Maximalwerte und sagt nicht, ob der Strom durch den Übertrager enthalten ist, der reale Wert kann also höher liegen. Die Spitzenwerte sind der eingeschwungene Zustand. Einzelne kurze WLAN-Pakete dämpfen die Elkos auf dem Hauptboard. Zur Kontrolle: Die Simulation aus Abschnitt 1 liefert mit denselben Lasten 348 und 487 mA statt 359 und 510 mA, weil sie einen etwas höheren Wirkungsgrad ansetzt.
+
 ## Skripte
 
-`skripte/s1_power.py` bis `s4_cm.py` brauchen Python mit numpy und matplotlib, alle außer `s2_xtal.py` auch ngspice. `skripte/gnd/` liest die `.kicad_pcb` direkt und braucht zusätzlich scipy und shapely:
+`skripte/s1_power.py` bis `s5_leistung.py` brauchen Python mit numpy und matplotlib, alle außer `s2_xtal.py` und `s5_leistung.py` auch ngspice. `skripte/gnd/` liest die `.kicad_pcb` direkt und braucht zusätzlich scipy und shapely:
 
 ```bash
 python3 faelle.py neu.kicad_pcb alt.kicad_pcb dc.pkl 0.1 dc

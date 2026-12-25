@@ -26,7 +26,7 @@ fig, ax = plt.subplots(1, 2, figsize=(14, 5), sharey=True, layout='constrained')
 for a, (k, mp) in zip(ax, MP.items()):
     for (c, z), q in zip(C33.items(), col): a.semilogx(fM, db(field(mp, z, 62)[0]), 'o-', ms=3, color=q, label=c)
     a.set_title(k); a.set_xlabel('f / MHz'); a.legend(fontsize=8)
-ax[0].set_ylabel('max. E in 10 m, dBµV/m je 1 V an SCLK'); fig.savefig(f'{OUT}/10_emv_schirmanbindung.png', dpi=120)
+ax[0].set_ylabel('max. E in 10 m, dBµV/m je 1 V an SCLK'); fig.savefig(f'{OUT}/11_emv_schirmanbindung.png', dpi=120)
 # 2 Spektrum des 20-MHz-Takts
 S = {'Treiber 40 Ω + R48 22 Ω, Flanke 3 ns': (62, 3e-9), 'wie oben, Flanke 1,5 ns': (62, 1.5e-9), 'ohne R48, Flanke 3 ns': (40, 3e-9)}
 fig, ax = plt.subplots(1, 2, figsize=(14, 5), sharey=True, layout='constrained')
@@ -35,7 +35,7 @@ for a, (k, mp) in zip(ax, MP.items()):
         E = db(field(mp, C33['C33 1 nF (bestückt)'], rs)[0] * line(tr)); a.semilogx(fM, E, 'o', ms=4, color=q, label=s); m = np.argmin(lim - E)
         res[f'{k} | {s}'] = dict(Emax=round(float(E.max()), 1), bei=float(fM[E.argmax()]), Abstand=round(float((lim - E)[m]), 1), Abstand_bei=float(fM[m]))
     a.step(fM, lim, where='mid', color='k', lw=1, label='CISPR 32 Klasse B, 10 m'); a.set_title(k); a.set_xlabel('f / MHz'); a.legend(fontsize=8)
-ax[0].set_ylabel('dBµV/m in 10 m'); ax[0].set_ylim(-60, 50); fig.savefig(f'{OUT}/11_emv_spektrum.png', dpi=120)
+ax[0].set_ylabel('dBµV/m in 10 m'); ax[0].set_ylim(-60, 50); fig.savefig(f'{OUT}/12_emv_spektrum.png', dpi=120)
 for k, mp in MP.items():
     for c, z in C33.items():
         E = db(field(mp, z, 62)[0] * line(3e-9)); m = np.argmin(lim - E)
@@ -54,6 +54,6 @@ for a, l, t in zip(ax, 'FB', ('Oberseite', 'Unterseite, Durchsicht von oben')):
     a.plot(*G['board'].exterior.xy, 'k', lw=1); a.set_aspect('equal'); a.invert_yaxis(); a.set_title(t + ': GND grün, SCLK rot, Schirm (GNDPWR) blau')
     if l == 'F':
         for nm, p, q in G['ports'][1:]: a.plot((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 'k*', ms=9); a.annotate(nm, ((p[0] + q[0]) / 2, p[1] - 1), fontsize=8, ha='center')
-fig.savefig(f'{OUT}/9_emv_modell.png', dpi=120)
+fig.savefig(f'{OUT}/10_emv_modell.png', dpi=120)
 json.dump(res, open(f'{OUT}/emv_kennwerte.json', 'w'), indent=1, ensure_ascii=False)
 for k, v in res.items(): print(k, v)
