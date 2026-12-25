@@ -76,9 +76,9 @@ DESCRIPTION: >>>
 TX: R5/R6 33 Ohm series, R13/R14 49.9 Ohm to 3V3A, centre tap R15/C22. RX:
 R7/R8, R11/R12, R16-R19. D11 TVS array at the W5500 pins. TR1 1:1
 transformer. Bob Smith R20/R21 and C28/C31/C32/C34 (1 kV) to GNDPWR, C33 1 nF
-3 kV to GND.
+3 kV and R24 100 Ohm in series to GND.
 <<<
-REALIZATION: R5-R21, C20-C22, C28, C31-C34, D11, TR1
+REALIZATION: R5-R21, C20-C22, C28, C31-C34, R24, D11, TR1
 RELATIONS:
 - TYPE: Parent
   VALUE: ETH-HW-020
@@ -98,7 +98,8 @@ KIND: Circuit
 TITLE: RJ45 and LEDs
 DESCRIPTION: >>>
 J2 with integrated LEDs driven from LED_LNK/LED_ACT via R23/R22 330 Ohm.
-Shield tabs on GNDPWR, which is connected to GND only through C33.
+Shield tabs on GNDPWR, which is connected to GND only through C33 and
+R24 in series.
 <<<
 REALIZATION: J2, R22, R23, D9, D10
 RELATIONS:

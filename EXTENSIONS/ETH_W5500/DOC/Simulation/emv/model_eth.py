@@ -3,7 +3,7 @@ Nutzt Raster, Luftgitter und Superposition aus DOC/EMV-USB/sim, liest das Kupfer
 
 Kupfer: alle GND/GNDA-Flächen, -Leitungen, -Pads und -Vias, dazu SCLK und GNDPWR. Hauptboard als GND-Platte,
 darauf das Schirmblech des ESP32-S3-Moduls, das dicht unter der Extension liegt.
-Ports: 1 = SCLK am Hauptboard (Fuß von J1.9 gegen die Platte), 2 = SCLK an U3 gegen die Chipmasse, 3 = C33.
+Ports: 1 = SCLK am Hauptboard (Fuß von J1.9 gegen die Platte), 2 = SCLK an U3 gegen die Chipmasse, 3 = C33 (ab R24 in Reihe mit R24).
 Ein Lauf = ein Port angeregt, die anderen mit 50 Ohm.
 
 Mit --pair TX oder RX statt SCLK das Ethernet-Paar zwischen TR1 und Buchse: Port 1 = Gegentaktquelle (100 Ohm) an TR1,
@@ -50,7 +50,7 @@ TUBE_X, TUBE_Z = (174.7, 179.7), (4.0, 9.0)       # Kabelschirm als Rechteckrohr
 CHIP = (150.2, 97.3, 159.3, 106.3)                # Leadframe/Chipmasse von U3, DZ über F.Cu
 CHIP_GND = [(155.5, 97.62), (158.91, 99.54), (158.91, 101.54), (158.91, 104.04), (156.0, 105.95), (153.0, 105.95), (150.59, 104.54)]
 CAN = (163.8, 83.0, 179.8, 101.0); CAN_H = 3.1    # Schirmblech des ESP32-S3-WROOM-1 (auf GND), Höhe über dem Hauptboard
-SIG = ('SCLK', 'GNDPWR'); GND = ('GND', 'GNDA')
+SIG = ('SCLK', 'GNDPWR'); GND = ('GND', 'GNDA', 'Net-(C33-Pad1)')   # Knoten C33-R24: R24 ist im Modell überbrückt und steckt in der Beschaltung von Port 3
 PAIR = {'TX': (('TR1', '16'), ('TR1', '14'), ('J2', '1'), ('J2', '2')), 'RX': (('TR1', '11'), ('TR1', '9'), ('J2', '3'), ('J2', '6'))}.get(a.pair)
 if PAIR: SIG = (f'Net-(TR1-{a.pair}+)', f'Net-(TR1-{a.pair}-)', 'GNDPWR'); FINE_X, FINE_Y = [(137, 146), (168, 188)], [(86, 99), (107, 109)]
 
@@ -71,6 +71,7 @@ for r, num, n, l, p, xy, th in d['pads']:
     if n in GND: gnd[l].append(p)
     elif n in SIG: sig[l].setdefault(n, []).append(p)
 x1, x2 = pads['R2', '1'], pads['R2', '2']; gnd['F'].append(LineString([x1, x2]).buffer(0.4))   # R2 0 Ohm
+if ('R24', '1') in pads: gnd['F'].append(LineString([pads['R24', '1'], pads['R24', '2']]).buffer(0.8, cap_style=2))   # R24, siehe GND
 for l in 'FB':
     u = unary_union(gnd[l]).buffer(0); gnd[l] = [q for q in getattr(u, 'geoms', [u]) if q.area > 1e-3]
 bx0, by0, bx1, by1 = board.bounds
@@ -187,7 +188,7 @@ jp = jm
 while (i, jp - 1) not in cells['F', 'GNDPWR']: jp -= 1
 assert g.y[jg] - g.y[jp] < 4, 'C33-Lücke'
 if PAIR:
-    CSX.AddLumpedElement('C33', ny='y', caps=True, C=1e-9).AddBox([g.x[i], g.y[jp], H], [g.x[i + 1], g.y[jg], H], priority=5)
+    CSX.AddLumpedElement('C33', ny='y', caps=True, C=1e-9, **(dict(R=100.0, LEtype=1) if ('R24', '1') in pads else {})).AddBox([g.x[i], g.y[jp], H], [g.x[i + 1], g.y[jg], H], priority=5)
 else: lport(3, 'C33', [g.x[i], g.y[jg], H], [g.x[i + 1], g.y[jp], H], 'y')
 print('Ports', pinfo)
 

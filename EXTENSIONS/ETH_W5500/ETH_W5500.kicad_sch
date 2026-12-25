@@ -6470,7 +6470,7 @@
 		)
 		(uuid "05e55123-4159-469b-9015-4926037fd05f")
 	)
-	(text "J3 PoE supply (DNP), pin assignment:\n 1 POE_A1   2 POE_A2   PoE input,\n 3 POE_B1   4 POE_B2   line side\n 5 free     6 free     isolation gap\n 7 +5V      8 GND      5 V output\nPins 5/6 have no net. Line side (netclass LINE)\nkeeps 2.54 mm to all other copper (1500 Vrms)."
+	(text "J3 PoE supply (DNP), pin assignment:\n 1 POE_B2   2 POE_B1   PoE input,\n 3 POE_A2   4 POE_A1   line side\n 5 free     6 free     isolation gap\n 7 +5V      8 GND      5 V output\nPins 5/6 have no net. Line side (netclass LINE)\nkeeps 2.54 mm to all other copper (1500 Vrms)."
 		(exclude_from_sim no)
 		(at 223.52 133.35 0)
 		(effects
@@ -8438,13 +8438,13 @@
 	)
 	(wire
 		(pts
-			(xy 266.7 151.13) (xy 266.7 154.94)
+			(xy 254 151.13) (xy 254 154.94)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "9c17c785-f14d-406f-993a-cd965a3cf029")
+		(uuid "88eddb20-5acb-447d-b4b6-a138ba5c00a2")
 	)
 	(wire
 		(pts
@@ -8978,13 +8978,23 @@
 	)
 	(wire
 		(pts
-			(xy 267.97 151.13) (xy 266.7 151.13)
+			(xy 267.97 151.13) (xy 260.35 151.13)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "d1171b05-c535-4ac6-9f8c-c8d410edac44")
+		(uuid "aa2d6912-402d-439f-9d85-ab2780f96dfe")
+	)
+	(wire
+		(pts
+			(xy 255.27 151.13) (xy 254 151.13)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bbce9b40-eb6a-4178-afdd-858a7e23b286")
 	)
 	(wire
 		(pts
@@ -12852,6 +12862,129 @@
 			(project "ETH_W5500"
 				(path "/0c868682-f69f-46dd-a964-ff74e01f36e5"
 					(reference "R20")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R_Small")
+		(at 257.81 151.13 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "21931ef8-3b0f-46c2-9d20-8f876839da75")
+		(property "Reference" "R24"
+			(at 257.81 146.685 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100"
+			(at 257.81 148.59 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
+			(at 257.81 151.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 257.81 151.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 257.81 151.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "JLC" "C17901"
+			(at 257.81 151.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" ""
+			(at 257.81 151.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" ""
+			(at 257.81 151.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "NP" ""
+			(at 257.81 151.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "47d2a931-c33b-4da1-9bd3-fdf8b3aa74df")
+		)
+		(pin "2"
+			(uuid "0e1ff1aa-0a28-4ed7-a3b9-096639f945e4")
+		)
+		(instances
+			(project "ETH_W5500"
+				(path "/0c868682-f69f-46dd-a964-ff74e01f36e5"
+					(reference "R24")
 					(unit 1)
 				)
 			)
@@ -17906,7 +18039,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 266.7 154.94 0)
+		(at 254 154.94 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -17917,7 +18050,7 @@
 		(fields_autoplaced yes)
 		(uuid "ba69cd32-4f43-46c0-9013-b643ba4be04a")
 		(property "Reference" "#PWR027"
-			(at 266.7 161.29 0)
+			(at 254 161.29 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17928,7 +18061,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 266.7 159.385 0)
+			(at 254 159.385 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17938,7 +18071,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 266.7 154.94 0)
+			(at 254 154.94 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17949,7 +18082,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 266.7 154.94 0)
+			(at 254 154.94 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17960,7 +18093,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 266.7 154.94 0)
+			(at 254 154.94 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)

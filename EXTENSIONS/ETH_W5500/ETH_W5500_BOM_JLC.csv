@@ -25,6 +25,7 @@
 "R16,R17","75","Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder","C4275","2"
 "R18,R19","150","Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder","C22808","2"
 "R22,R23","330","Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder","C23138","2"
+"R24","100","Resistor_SMD:R_1206_3216Metric","C17901","1"
 "TR1","Wuerth_7490100111A","Transformer_SMD:Transformer_Ethernet_Wuerth_749013011A","C18584","1"
 "U3","W5500","Package_QFP:LQFP-48_7x7mm_P0.5mm","C32843","1"
 "Y1","25M","Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm","C9006","1"
