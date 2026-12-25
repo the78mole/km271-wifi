@@ -135,5 +135,6 @@ dewenni built the first prototype with a cheap W5500 module and Dupont wires; th
 - [Extension releases](https://github.com/the78mole/km271-wifi/releases?q=w5500&expanded=true): Gerber/JLCPCB package, BOM, schematic and PCB PDFs per version
 - [Schematic (PDF)](https://github.com/the78mole/km271-wifi/blob/main/EXTENSIONS/ETH_W5500/Export/ETH_W5500.pdf)
 - [KiCad project and production files](https://github.com/the78mole/km271-wifi/tree/main/EXTENSIONS/ETH_W5500)
+- [Simulations](DOC/Simulation/README.md) (German): supply, crystal, Ethernet termination, surge, current distribution in the GND plane
 - [Requirements and architecture of the extension](https://the78mole.github.io/km271-wifi/requirements/) (StrictDoc, documents "ETH-W5500 Extension")
 - [Build your own extension](https://the78mole.github.io/km271-wifi/extensions/build-your-own.html): pinout of J7, space and electrical limits
