@@ -9934,7 +9934,7 @@
 	)
 	(global_label "POE_A2"
 		(shape input)
-		(at 203.2 110.49 0)
+		(at 203.2 115.57 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -9944,7 +9944,7 @@
 		)
 		(uuid "91ed8f97-aca0-4839-882a-b5edcef2a06a")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 213.2 110.49 0)
+			(at 213.2 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9958,7 +9958,7 @@
 	)
 	(global_label "POE_B2"
 		(shape input)
-		(at 203.2 113.03 0)
+		(at 203.2 110.49 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -9968,7 +9968,7 @@
 		)
 		(uuid "99d7b81e-63a8-48f4-9ef0-40bbbb310e2e")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 213.2 113.03 0)
+			(at 213.2 110.49 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10126,7 +10126,7 @@
 	)
 	(global_label "POE_B1"
 		(shape input)
-		(at 203.2 115.57 0)
+		(at 203.2 113.03 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -10136,7 +10136,7 @@
 		)
 		(uuid "de555e16-f8c0-464f-9f7b-d10a78b54c59")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 213.2 115.57 0)
+			(at 213.2 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
