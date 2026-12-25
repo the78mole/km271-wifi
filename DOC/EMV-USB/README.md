@@ -274,7 +274,7 @@ for v in "4.2 0.02" "4.8 0.02" "4.5 0.03"; do set -- $v; python DOC/EMV-USB/sim/
 python DOC/EMV-USB/sim/plot_antenna.py build/ant-board build/ant-free build/emv-usb-out build/ant-e4.2_t0.02 build/ant-e4.8_t0.02 build/ant-e4.5_t0.03
 ```
 
-Mit Kabel dauern die drei Läufe je 1 bis 4 Stunden. Sie rechnen besser in GitHub Actions: Der Workflow `.github/workflows/emv-sim.yml` führt alle Einträge aus [`sim/runs.json`](sim/runs.json) parallel im Image `ghcr.io/the78mole/openems` aus. Er startet, wenn sich `runs.json` ändert, oder von Hand. Jeder Lauf legt `result.pkl` und `geom.pkl` als Artefakt ab.
+Mit Kabel dauern die drei Läufe je 1 bis 4 Stunden. Sie rechnen besser in GitHub Actions: Der Workflow `.github/workflows/emv-sim.yml` führt alle Einträge aus [`sim/runs.json`](sim/runs.json) parallel im Image `ghcr.io/the78mole/openems` aus. Er startet, wenn sich `runs.json` auf einem anderen Branch als `main` ändert, oder von Hand. Jeder Lauf legt `result.pkl` und `geom.pkl` als Artefakt ab.
 
 ```bash
 # Artefakte cab_p1..3 nach build/cab/p1..p3 entpacken, dann:

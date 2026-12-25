@@ -5,6 +5,7 @@ name: EMV-Simulation (openEMS)
 on:
   workflow_dispatch:
   push:
+    branches-ignore: [main]      # beim Merge liegen die Ergebnisse schon vor
     paths: ['DOC/EMV-USB/sim/runs.json']
 
 concurrency:
