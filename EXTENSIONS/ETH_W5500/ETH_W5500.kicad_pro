@@ -558,7 +558,6 @@
         "bus_width": 12,
         "clearance": 0.2,
         "diff_pair_gap": 0.25,
-        "diff_pair_via_gap": 0.25,
         "diff_pair_width": 0.2,
         "line_style": 0,
         "microvia_diameter": 0.3,
@@ -577,7 +576,6 @@
         "bus_width": 12,
         "clearance": 0.2,
         "diff_pair_gap": 0.25,
-        "diff_pair_via_gap": 0.25,
         "diff_pair_width": 0.2,
         "line_style": 0,
         "microvia_diameter": 0.3,
@@ -637,7 +635,7 @@
       },
       {
         "netclass": "LINE",
-        "pattern": "Net-(C28-Pad1)"
+        "pattern": "Net-(C28-Pad*)"
       },
       {
         "netclass": "LINE",
