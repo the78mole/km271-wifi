@@ -1,0 +1,15 @@
+(version 1)
+
+# 1500 Vrms isolation of the Ethernet line side (MDI, PoE, Bob-Smith, chassis)
+# against all other copper: 2.54 mm / 100 mil on the outer layers.
+(rule "MDI isolation 2.54 mm"
+	(layer outer)
+	(condition "A.hasNetclass('LINE') && !B.hasNetclass('LINE') && !B.hasNetclass('FLOAT') && B.NetName != '' && !(A.memberOfFootprint('J2') && B.memberOfFootprint('J2'))")
+	(constraint clearance (min 2.54mm)))
+
+# The LED pads of the RJ45 jack J2 are only 1.42 mm away from contacts 1 and 8.
+# Copper of the LED nets within the jack courtyard cannot be better than that.
+(rule "MDI to RJ45 LED pads 1.4 mm"
+	(layer outer)
+	(condition "A.hasNetclass('LINE') && !B.hasNetclass('LINE') && (B.NetName == '+3.3V' || B.NetName == 'Net-(J2-Pad10)' || B.NetName == 'Net-(J2-Pad12)') && B.intersectsCourtyard('J2') && !(A.memberOfFootprint('J2') && B.memberOfFootprint('J2'))")
+	(constraint clearance (min 1.4mm)))
