@@ -254,7 +254,7 @@ COMMENT: >>>
 Measured pin to pin: line side TX 0.8 mm and RX 4.2 mm. Between W5500 and
 transformer TX 3.0 mm and RX 2.6 mm. Every difference is below 30 ps. The
 limit was 1 mm before. 5 mm are about 30 ps, small against the 3 ns to 5 ns
-edges of 100BASE-TX. The new limit still needs the confirmation of the owner.
+edges of 100BASE-TX.
 <<<
 RELATIONS:
 - TYPE: Parent
