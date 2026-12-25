@@ -9593,6 +9593,17 @@
 				(justify right)
 			)
 		)
+		(property "JLC" "C22935"
+			(at 69.85 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Value" "1M"
 			(at 69.85 78.74 0)
 			(effects
@@ -9683,6 +9694,17 @@
 		(uuid "09fa0d1f-392e-4b4f-be6e-5359a9b51172")
 		(property "Reference" "TR1"
 			(at 154.305 78.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "JLC" "C18584"
+			(at 154.305 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9881,6 +9903,17 @@
 				(justify right)
 			)
 		)
+		(property "JLC" "C23140"
+			(at 109.855 49.53 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Value" "33"
 			(at 117.475 49.53 90)
 			(effects
@@ -9975,6 +10008,17 @@
 					(size 1.27 1.27)
 				)
 				(justify left)
+			)
+		)
+		(property "JLC" "C1779"
+			(at 112.395 100.965 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(property "Value" "4u7"
@@ -10126,7 +10170,7 @@
 		(at 36.195 60.96 90)
 		(unit 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(dnp no)
 		(uuid "0bd758ad-fd43-4b72-b4d7-84f8afeb0465")
@@ -10237,6 +10281,17 @@
 					(size 1.27 1.27)
 				)
 				(justify right)
+			)
+		)
+		(property "JLC" "C22808"
+			(at 188.595 80.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(property "Value" "150"
@@ -10465,6 +10520,17 @@
 					(size 1.27 1.27)
 				)
 				(justify left)
+			)
+		)
+		(property "JLC" "C14663"
+			(at 146.685 175.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(property "Value" "100n"
@@ -10773,6 +10839,17 @@
 				(justify left)
 			)
 		)
+		(property "JLC" "C32843"
+			(at 94.9041 41.275 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Value" "W5500"
 			(at 94.9041 43.815 0)
 			(effects
@@ -11070,6 +11147,17 @@
 					(size 1.27 1.27)
 				)
 				(justify left)
+			)
+		)
+		(property "JLC" "C14663"
+			(at 155.575 175.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(property "Value" "100n"
@@ -11462,6 +11550,17 @@
 				(justify right)
 			)
 		)
+		(property "JLC" "C23185"
+			(at 205.74 89.535 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Value" "49R9"
 			(at 205.74 92.075 0)
 			(effects
@@ -11559,6 +11658,17 @@
 				(justify left)
 			)
 		)
+		(property "JLC" "C14663"
+			(at 22.225 179.705 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Value" "100n"
 			(at 22.225 183.515 0)
 			(effects
@@ -11653,6 +11763,17 @@
 					(size 1.27 1.27)
 				)
 				(justify left)
+			)
+		)
+		(property "JLC" "C21122"
+			(at 147.955 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(property "Value" "22n"
@@ -11883,6 +12004,17 @@
 				(justify right)
 			)
 		)
+		(property "JLC" "C23140"
+			(at 109.855 54.61 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Value" "33"
 			(at 117.475 54.61 90)
 			(effects
@@ -11972,6 +12104,17 @@
 		(uuid "48e8bc34-4e09-4c29-bcd1-e2f6c9a3b861")
 		(property "Reference" "J1"
 			(at 46.736 189.738 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "JLC" "C843271"
+			(at 46.736 189.738 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12095,6 +12238,17 @@
 					(size 1.27 1.27)
 				)
 				(justify left)
+			)
+		)
+		(property "JLC" "C14663"
+			(at 137.795 175.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(property "Value" "100n"
@@ -12326,6 +12480,17 @@
 				(justify right)
 			)
 		)
+		(property "JLC" "C21189"
+			(at 90.17 108.585 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Value" "0"
 			(at 92.71 108.585 90)
 			(effects
@@ -12486,6 +12651,17 @@
 					(size 1.27 1.27)
 				)
 				(justify left)
+			)
+		)
+		(property "JLC" "C1631"
+			(at 142.875 73.025 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(property "Value" "6n8"
@@ -12746,6 +12922,17 @@
 				)
 			)
 		)
+		(property "JLC" "C1017"
+			(at 132.08 171.45 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Value" "FB"
 			(at 132.08 174.625 90)
 			(effects
@@ -12938,6 +13125,17 @@
 				(justify right)
 			)
 		)
+		(property "JLC" "C21189"
+			(at 64.77 81.915 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Value" "0"
 			(at 67.31 81.915 90)
 			(effects
@@ -13021,7 +13219,7 @@
 		(at 23.495 48.26 90)
 		(unit 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(dnp no)
 		(uuid "678eb818-4a87-48ac-889f-f93db219102e")
@@ -13131,6 +13329,17 @@
 					(size 1.27 1.27)
 				)
 				(justify left)
+			)
+		)
+		(property "JLC" "C23630"
+			(at 165.735 179.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(property "Value" "2u2"
@@ -13293,6 +13502,17 @@
 					(size 1.27 1.27)
 				)
 				(justify left)
+			)
+		)
+		(property "JLC" "C14663"
+			(at 181.864 130.048 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(property "Value" "100n"
@@ -13522,6 +13742,17 @@
 				(justify left)
 			)
 		)
+		(property "JLC" "C23630"
+			(at 90.805 178.435 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Value" "2u2"
 			(at 90.805 182.245 0)
 			(effects
@@ -13701,7 +13932,7 @@
 		(at 29.845 54.61 90)
 		(unit 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(dnp no)
 		(uuid "8060fe2c-afac-4cd0-afdd-f3725fcf97bb")
@@ -13806,6 +14037,17 @@
 		(uuid "8355e4fd-a7cc-4ad5-abf2-dd0def871f3d")
 		(property "Reference" "D10"
 			(at 118.11 82.55 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "JLC" "C12624"
+			(at 118.11 82.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14071,6 +14313,17 @@
 				(justify right)
 			)
 		)
+		(property "JLC" "C23228"
+			(at 112.395 81.915 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Value" "680"
 			(at 116.84 81.915 90)
 			(effects
@@ -14166,6 +14419,17 @@
 					(size 1.27 1.27)
 				)
 				(justify left)
+			)
+		)
+		(property "JLC" "C14663"
+			(at 116.205 181.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(property "Value" "100n"
@@ -14264,6 +14528,17 @@
 				(justify right)
 			)
 		)
+		(property "JLC" "C23140"
+			(at 109.855 57.15 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Value" "33"
 			(at 117.475 57.15 90)
 			(effects
@@ -14358,6 +14633,17 @@
 					(size 1.27 1.27)
 				)
 				(justify left)
+			)
+		)
+		(property "JLC" "C14663"
+			(at 53.975 161.925 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(property "Value" "100n"
@@ -14522,6 +14808,17 @@
 				(justify left)
 			)
 		)
+		(property "JLC" "C9196"
+			(at 272.415 148.59 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Value" "1n"
 			(at 271.78 154.305 90)
 			(effects
@@ -14617,6 +14914,17 @@
 					(size 1.27 1.27)
 				)
 				(justify right)
+			)
+		)
+		(property "JLC" "C23255"
+			(at 131.445 78.105 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(property "Value" "82"
@@ -14781,6 +15089,17 @@
 				(justify left)
 			)
 		)
+		(property "JLC" "C45783"
+			(at 97.155 178.435 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Value" "22u"
 			(at 97.155 182.245 0)
 			(effects
@@ -14878,6 +15197,17 @@
 				(justify right)
 			)
 		)
+		(property "JLC" "C23185"
+			(at 135.89 41.275 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Value" "49R9"
 			(at 135.89 43.815 0)
 			(effects
@@ -14972,6 +15302,17 @@
 					(size 1.27 1.27)
 				)
 				(justify right)
+			)
+		)
+		(property "JLC" "C23185"
+			(at 140.97 41.275 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(property "Value" "49R9"
@@ -15071,6 +15412,17 @@
 				(justify left)
 			)
 		)
+		(property "JLC" "C14663"
+			(at 142.875 181.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Value" "100n"
 			(at 142.875 185.42 0)
 			(effects
@@ -15165,6 +15517,17 @@
 					(size 1.27 1.27)
 				)
 				(justify right)
+			)
+		)
+		(property "JLC" "C22865"
+			(at 119.38 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(property "Value" "12K4"
@@ -15455,6 +15818,17 @@
 					(size 1.27 1.27)
 				)
 				(justify right)
+			)
+		)
+		(property "JLC" "C23228"
+			(at 112.395 76.835 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(property "Value" "680"
@@ -15848,6 +16222,17 @@
 				(justify right)
 			)
 		)
+		(property "JLC" "C4275"
+			(at 180.34 76.835 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Value" "75"
 			(at 183.515 76.835 90)
 			(effects
@@ -16039,6 +16424,17 @@
 					(size 1.27 1.27)
 				)
 				(justify left)
+			)
+		)
+		(property "JLC" "C45783"
+			(at 83.185 178.435 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(property "Value" "22u"
@@ -16269,6 +16665,17 @@
 				(justify left)
 			)
 		)
+		(property "JLC" "C57112"
+			(at 107.315 100.965 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Value" "10n"
 			(at 107.315 104.775 0)
 			(effects
@@ -16365,6 +16772,17 @@
 				(justify right)
 			)
 		)
+		(property "JLC" "C23185"
+			(at 212.09 89.535 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Value" "49R9"
 			(at 212.09 92.075 0)
 			(effects
@@ -16459,6 +16877,17 @@
 					(size 1.27 1.27)
 				)
 				(justify left)
+			)
+		)
+		(property "JLC" "C14663"
+			(at 120.015 175.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(property "Value" "100n"
@@ -16624,6 +17053,17 @@
 				(justify left)
 			)
 		)
+		(property "JLC" "C14663"
+			(at 208.026 130.048 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Value" "100n"
 			(at 215.9 130.048 90)
 			(effects
@@ -16713,6 +17153,17 @@
 		(uuid "cb5b2664-3a7a-41fd-963e-fa5f88e99f4a")
 		(property "Reference" "D9"
 			(at 118.11 77.47 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "JLC" "C2286"
+			(at 118.11 77.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -16880,6 +17331,17 @@
 				(justify right)
 			)
 		)
+		(property "JLC" "C23138"
+			(at 238.76 60.325 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Value" "330"
 			(at 243.205 60.325 90)
 			(effects
@@ -17042,6 +17504,17 @@
 				(justify right)
 			)
 		)
+		(property "JLC" "C23140"
+			(at 109.855 46.99 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Value" "33"
 			(at 117.475 46.99 90)
 			(effects
@@ -17136,6 +17609,17 @@
 					(size 1.27 1.27)
 				)
 				(justify right)
+			)
+		)
+		(property "JLC" "C4275"
+			(at 172.72 81.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(property "Value" "75"
@@ -17235,6 +17719,17 @@
 				(justify left)
 			)
 		)
+		(property "JLC" "C14663"
+			(at 151.765 181.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Value" "100n"
 			(at 151.765 185.42 0)
 			(effects
@@ -17329,6 +17824,17 @@
 					(size 1.27 1.27)
 				)
 				(justify right)
+			)
+		)
+		(property "JLC" "C23138"
+			(at 238.76 79.375 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(property "Value" "330"
@@ -17426,6 +17932,17 @@
 					(size 1.27 1.27)
 				)
 				(justify left)
+			)
+		)
+		(property "JLC" "C14663"
+			(at 125.095 181.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(property "Value" "100n"
@@ -17587,6 +18104,17 @@
 					(size 1.27 1.27)
 				)
 				(justify right)
+			)
+		)
+		(property "JLC" "C22859"
+			(at 148.59 41.275 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(property "Value" "10"
@@ -17917,6 +18445,17 @@
 				(justify left)
 			)
 		)
+		(property "JLC" "C14663"
+			(at 34.925 161.925 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Value" "100n"
 			(at 34.925 165.735 0)
 			(effects
@@ -18011,6 +18550,17 @@
 					(size 1.27 1.27)
 				)
 				(justify right)
+			)
+		)
+		(property "JLC" "C23255"
+			(at 136.525 78.105 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(property "Value" "82"
@@ -18109,6 +18659,17 @@
 				(justify left)
 			)
 		)
+		(property "JLC" "C14663"
+			(at 66.675 179.705 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Value" "100n"
 			(at 66.675 183.515 0)
 			(effects
@@ -18203,6 +18764,17 @@
 					(size 1.27 1.27)
 				)
 				(justify left)
+			)
+		)
+		(property "JLC" "C57112"
+			(at 135.89 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(property "Value" "10n"
@@ -18301,6 +18873,17 @@
 				(justify left)
 			)
 		)
+		(property "JLC" "C1631"
+			(at 142.875 67.945 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Value" "6n8"
 			(at 142.875 70.485 90)
 			(effects
@@ -18395,6 +18978,17 @@
 					(size 1.27 1.27)
 				)
 				(justify right)
+			)
+		)
+		(property "JLC" "C22808"
+			(at 194.31 80.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(property "Value" "150"
