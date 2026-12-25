@@ -1,6 +1,6 @@
 # Simulationen zur W5500-Extension
 
-Stand des Layouts: Commit `3b369bb` (25.12.2026, U3 nach oben gerückt, +5 V an der Unterkante, GNDPWR-Fläche), Vergleich mit `w5500/v0.1.0`. Alles hier ist gerechnet, nicht gemessen.
+Stand des Layouts: Commit `82b0733` (25.12.2026, mit R24 und D12 am Schirm), Vergleich mit `w5500/v0.1.0`. Alles hier ist gerechnet, nicht gemessen.
 
 | Thema | Ergebnis |
 |---|---|
@@ -10,6 +10,8 @@ Stand des Layouts: Commit `3b369bb` (25.12.2026, U3 nach oben gerückt, +5 V an 
 | [Gleichtakt und Stoß](#4-gleichtakt-und-stoßspannung) | Die Kondensatoren haben bei 2,1 kV Spitze ausreichend Reserve |
 | [Leistung WLAN gegen Ethernet](#6-leistungsaufnahme-wlan-gegen-ethernet) | Ethernet kostet im Mittel rund 100 mA mehr aus der Buderus-5-V als WLAN mit Energiesparen, die Spitze sinkt aber von 359 auf 197 mA, sobald WLAN aus ist |
 | [Abstrahlung](#7-abstrahlung-durch-den-spi-takt) | Kritisch zwischen 400 und 900 MHz: Extension und Hauptboard wirken als Antenne. Niedriger SPI-Takt und langsamere Flanken helfen |
+| [SPI mit Serienwiderstand](#8-spi-mit-größerem-serienwiderstand) | Bei 8 MHz sind 100 Ω für R45 bis R48 unkritisch. Bei 26,7 MHz begrenzt schon heute der Rückweg über MISO |
+| [Spannung an C33 und R24](#9-spannung-an-c33-und-r24) | Bei schnellen Flanken liegt die Spannung an R24. D12 begrenzt sie auf unter 100 V |
 | [Strom in der GND-Fläche](#5-stromverteilung-in-der-gnd-fläche) | Gleichstrom und PoE sind unkritisch, die SPI-Rückströme liegen nahe am Stand von v0.1.0 |
 
 ## 1. Versorgung aus dem Hauptboard
@@ -40,8 +42,8 @@ Y1 (C9006, 12 pF Lastkapazität) mit C7 = C8 = 15 pF. Bei 4 pF Streukapazität b
 
 ![Gleichtakt](4_gleichtakt.png)
 
-- Die Leitungsseite und der Schirm der Buchse sind nur über C33 (1 nF/3 kV) mit GND verbunden. Zwischen 10 und 200 MHz bleibt der Weg unter 40 Ω. Darüber begrenzt die Induktivität der Leitung, angenommen sind 30 nH.
-- Stoß mit 2,1 kV Spitze (Scheitelwert von 1500 V AC): an C33 1,95 kV, an den 4,7-nF-Kondensatoren 103 V.
+- Die Leitungsseite und der Schirm der Buchse sind nur über C33 (1 nF/3 kV) in Reihe mit R24 (100 Ω) mit GND verbunden. Zwischen 5 und 250 MHz liegt der Weg dadurch bei 113 bis 122 Ω, noch unter den etwa 150 Ω des Kabels. Ohne R24 wären es 13 bis 50 Ω. Das ist der Preis für die geringere Abstrahlung, siehe [Abschnitt 7](#7-abstrahlung-durch-den-spi-takt).
+- Stoß mit 2,1 kV Spitze (Scheitelwert von 1500 V AC): an C33 1,95 kV, an den 4,7-nF-Kondensatoren 103 V. An R24 wären es ohne D12 rund 280 V, siehe [Abschnitt 9](#9-spannung-an-c33-und-r24).
 - Das ist eine Aussage über die Kondensatoren. Die Isolationsfestigkeit der Buchse muss ein Hochspannungstest zeigen, ihr Datenblatt nennt nur 1000 V AC oder 1500 V DC.
 
 ## 5. Stromverteilung in der GND-Fläche
@@ -52,9 +54,9 @@ Y1 (C9006, 12 pF Lastkapazität) mit C7 = C8 = 15 pF. Bei 4 pF Streukapazität b
 
 | | v0.1.0 | v0.2.0 |
 |---|---|---|
-| GND-Pin U3.29 gegen J1.10 | 0,77 mV | 0,77 mV |
-| schlechtester AGND-Pin (U3.48) gegen J1.10 | 2,71 mV | 2,58 mV |
-| höchster Strom in einem Via | 40 mA | 61 mA |
+| GND-Pin U3.29 gegen J1.10 | 0,77 mV | 0,63 mV |
+| schlechtester AGND-Pin (U3.48) gegen J1.10 | 2,71 mV | 2,47 mV |
+| höchster Strom in einem Via | 40 mA | 43 mA |
 
 Angenommen sind 150 mA: 30 mA über Pin 29 und 120 mA gleichmäßig über die GNDA-Pins und R2. Das Datenblatt nennt keine Aufteilung.
 
@@ -64,11 +66,11 @@ Angenommen sind 150 mA: 30 mA über Pin 29 und 120 mA gleichmäßig über die GN
 
 | | v0.1.0 | v0.2.0 |
 |---|---|---|
-| GND J3 bis J1 | 7,6 mΩ | 11,0 mΩ |
+| GND J3 bis J1 | 7,6 mΩ | 14,9 mΩ |
 | +5 V J3 bis J1 | nicht verglichen | 38,8 mΩ |
-| höchster Strom in einem GND-Via | 0,43 A | 0,43 A |
+| höchster Strom in einem GND-Via | 0,43 A | 0,39 A |
 
-Hin- und Rückweg zusammen verlieren 50 mV bei 1 A. Der GND-Strom läuft im Engpass unter TR1 vorbei, weil GND unter der Buchse wegen der Isolation nicht durchgehen darf. Die +5 V liegen als 1 mm breite Leitung an der Unterkante und wechseln neben J3 über zwei Vias die Lage.
+Hin- und Rückweg zusammen verlieren 54 mV bei 1 A. Der GND-Strom läuft im Engpass unter TR1 vorbei, weil GND unter der Buchse wegen der Isolation nicht durchgehen darf. Die +5 V liegen als 1 mm breite Leitung an der Unterkante und wechseln neben J3 über zwei Vias die Lage.
 
 ### Rückstrom der SPI-Leitungen
 
@@ -80,12 +82,12 @@ Schleifeninduktivität bei 20 MHz. „Ideal“ ist dasselbe Layout mit geschloss
 
 | Leitung | ideal | v0.1.0 | v0.2.0 |
 |---|---|---|---|
-| SCLK | 17,1 nH | 25,0 nH | 26,1 nH |
-| MOSI | 19,5 nH | 23,1 nH | 23,7 nH |
-| MISO | 19,4 nH | 22,6 nH | 23,7 nH |
-| nCS | 17,9 nH | 22,0 nH | 23,2 nH |
+| SCLK | 16,9 nH | 25,0 nH | 25,1 nH |
+| MOSI | 19,4 nH | 23,1 nH | 22,8 nH |
+| MISO | 19,2 nH | 22,6 nH | 22,7 nH |
+| nCS | 17,6 nH | 22,0 nH | 21,9 nH |
 
-Die Leitungen sind durch die neue Lage von U3 gut 1 mm länger als in v0.1.0, daher die etwas höheren Werte. Die +3,3-V-Leitung auf der Unterseite unterbricht die GND-Fläche zwischen J1 und W5500, deshalb bleibt der Abstand zum Idealwert. Schaltet eine Leitung 8 mA in 3 ns (Annahme), entstehen an den rund 9 nH über dem Idealwert bei SCLK etwa 24 mV im GND. Für die Logikpegel ist das unkritisch.
+Damit liegt das neue Layout gleichauf mit v0.1.0. Die +3,3-V-Leitung auf der Unterseite unterbricht die GND-Fläche zwischen J1 und W5500, deshalb bleibt der Abstand zum Idealwert. Schaltet eine Leitung 8 mA in 3 ns (Annahme), entstehen an den rund 8 nH über dem Idealwert bei SCLK etwa 22 mV im GND. Für die Logikpegel ist das unkritisch.
 
 ### Modell
 
@@ -172,9 +174,46 @@ Eine Messung am Prototyp ist nötig, vor allem zwischen 400 und 900 MHz.
 
 Prüfung des Modells: Reziprozität der Ports besser als 0,004. Ab 300 MHz stimmen Fernfeld und abgestrahlte Leistung bei den betrachteten Läufen meist auf 10 %, mit Kabel vereinzelt auf 20 %. Darunter ist die Strahlungsleistung aus dem Nahfeld nur Rechenrauschen, das Fernfeld fällt ohne Kabel wie erwartet stetig ab.
 
+## 8. SPI mit größerem Serienwiderstand
+
+Die Serienwiderstände R45 bis R48 (22 Ω) sitzen auf dem Hauptboard. Größere Werte dämpfen die Flanken, kosten aber Zeit.
+
+![SPI mit Serienwiderstand](14_spi_serienwiderstand.png)
+
+Zeitreserve beim Einlesen von MISO, dem engsten Punkt der Übertragung:
+
+| R45 bis R48 | 8 MHz typisch | 8 MHz ungünstig | 26,7 MHz typisch | 26,7 MHz ungünstig |
+|---|---|---|---|---|
+| 22 Ω (heute) | 54,4 ns | 26,6 ns | 10,6 ns | −17,1 ns |
+| 100 Ω | 53,4 ns | 25,3 ns | 9,7 ns | −18,5 ns |
+| 220 Ω | 51,6 ns | 22,7 ns | 7,9 ns | −21,0 ns |
+| 470 Ω | 47,5 ns | 16,8 ns | 3,8 ns | −26,3 ns |
+
+- Bei 8 MHz (Firmware von dewenni) sind 100 Ω ohne Einschränkung möglich.
+- Bei 26,7 MHz (Vorgabe von ESPHome) kostet der Schritt von 22 auf 100 Ω nur rund 1 ns. Der ungünstige Fall ist schon mit 22 Ω negativ. Er enthält 25 ns Eingangsverzögerung im ESP32-S3 über die GPIO-Matrix. Dieser Wert ist angenommen.
+
+## 9. Spannung an C33 und R24
+
+![Spannung an C33 und R24](15_schirm_rc.png)
+
+C33 und R24 teilen sich die Spannung zwischen Schirm und GND. Unter 1,6 MHz trägt C33 den größeren Teil, darüber R24. Bei einer einzelnen Flanke liegt mehr als die Hälfte der Amplitude an R24, wenn sie schneller als etwa 160 ns ist.
+
+| Störung direkt auf den Schirm | C33 | R24 ohne D12 | R24 mit D12 |
+|---|---|---|---|
+| 1500 V, 50 Hz | 1500 V | 0,05 V | 0,05 V |
+| Stoß 1,2/50 µs, 2,1 kV, 42 Ω | 2072 V | 297 V | 10 V |
+| Burst 5/50 ns, 1 kV, 50 Ω | 252 V | 625 V | 18 V |
+| ESD 8 kV Kontakt | 1082 V | 1960 V | 36 V |
+| ESD 15 kV Luft, wie Kontakt gerechnet | 2029 V | 3676 V | 61 V |
+
+- Ein normaler Widerstand 1206 ist für 200 V gebaut, kurzzeitig für 400 V. Auch spannungsfeste 1206 enden bei 700 bis 1000 V. Deshalb liegt die ESD-Diode D12 (BSD5C051U, höchstens 0,5 pF) parallel zu R24. Bei schnellen Störungen verhält sich der Schirm damit wie ohne R24.
+- Mit D12 reichen die 0,5 mm Abstand des Knotens zwischen C33 und R24 zu GND. **Ohne D12 darf R24 nicht mit 100 Ω bestückt werden**, dann 0 Ω einsetzen.
+- C33 bleibt in allen Fällen unter seinen 3 kV.
+- GND liegt in der Rechnung fest auf Erde, das ist der ungünstigste Fall. Die ESD-Quelle ist ein Ersatzschaltbild, abgeglichen auf den Strom nach IEC 61000-4-2.
+
 ## Skripte
 
-`skripte/s1_power.py` bis `s5_leistung.py` brauchen Python mit numpy und matplotlib, alle außer `s2_xtal.py` und `s5_leistung.py` auch ngspice. `skripte/gnd/` liest die `.kicad_pcb` direkt und braucht zusätzlich scipy und shapely:
+`skripte/s1_power.py` bis `s7_schirm_rc.py` brauchen Python mit numpy und matplotlib, alle außer `s2_xtal.py` und `s5_leistung.py` auch ngspice. `skripte/gnd/` liest die `.kicad_pcb` direkt und braucht zusätzlich scipy und shapely:
 
 ```bash
 python3 faelle.py neu.kicad_pcb alt.kicad_pcb dc.pkl 0.1 dc
