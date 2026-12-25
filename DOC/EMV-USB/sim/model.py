@@ -1,0 +1,153 @@
+"""Generisches openEMS-Modell für Leitungen auf einer 2-Lagen-Platine (KiCad-.kicad_pcb).
+Kupfer: GND-Füllungen + gewählte Netze (gerastert), Vias als PEC-Linien, FR4-Kern, Lumped Ports.
+Ein Lauf = ein Port angeregt, alle anderen 50 Ohm. Fernfeld (NF2FF) und Portwellen werden gespeichert,
+damit beliebige Abschlüsse später per Superposition nachgerechnet werden können (post.py).
+
+Aufruf: model.py <pcb> <outdir> --cfg km271_usb --eps 4.5 --tand 0.02 --port 1 [--dry]"""
+import sys, os, math, argparse, pickle, time, importlib
+import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from CSXCAD import ContinuousStructure
+from CSXCAD.SmoothMeshLines import SmoothMeshLines
+from openEMS import openEMS
+from openEMS.physical_constants import EPS0
+from pcbgeo import load_board
+from airmesh import extend, p_far, BOX
+from raster import Grid, raster_layer, cells_to_polys, fracture, dilate
+
+ap = argparse.ArgumentParser()
+ap.add_argument('pcb'); ap.add_argument('out')
+ap.add_argument('--cfg', default='km271_usb')
+ap.add_argument('--eps', type=float, default=4.5); ap.add_argument('--tand', type=float, default=0.02)
+ap.add_argument('--port', type=int, default=1); ap.add_argument('--dry', action='store_true')
+ap.add_argument('--fine', type=float, default=0.2); ap.add_argument('--coarse', type=float, default=0.5)
+ap.add_argument('--fmax', type=float, default=1e9); ap.add_argument('--nf', type=int, default=40)
+ap.add_argument('--endcrit', type=float, default=1e-5); ap.add_argument('--threads', type=int, default=4)
+ap.add_argument('--margin', type=float, default=60.0); ap.add_argument('--nrts', type=int, default=1000000)
+a = ap.parse_args(); a.out = os.path.abspath(a.out)      # openEMS wechselt in den Simulationsordner
+C = importlib.import_module(a.cfg)
+H = C.H
+os.makedirs(a.out, exist_ok=True)
+
+G = load_board(a.pcb, C.NETS, C.BRIDGES, C.ALIAS)
+bxmin, bymin, bxmax, bymax = G['board'].bounds
+
+# ---------------- Gitter
+def axis(lo, hi, fine):
+    pts = [lo, hi]
+    for a0, a1 in fine: pts += list(np.round(np.arange(a0, a1 + 1e-9, a.fine), 4))
+    for v in np.arange(lo, hi + 1e-9, a.coarse):
+        if not any(a0 - a.coarse < v < a1 + a.coarse for a0, a1 in fine): pts.append(v)
+    v = np.unique(np.round(pts, 4))
+    v = SmoothMeshLines(v, 4.0, 1.3)
+    keep = [v[0]]
+    for t in v[1:]:
+        if t - keep[-1] >= 0.9 * a.fine: keep.append(t)
+    return extend(keep, a.margin)
+x = axis(bxmin, bxmax, C.FINE_X); y = axis(bymin, bymax, C.FINE_Y)
+zp = H + C.DZ
+z = extend(np.r_[np.linspace(0, H, 5), zp], a.margin)
+g = Grid(x, y)
+
+# ---------------- Rastern
+lay = {}
+for L in ('F.Cu', 'B.Cu'):
+    lay[L] = raster_layer(g, G['sig'][L], G['gnd'][L])
+
+FDTD = openEMS(EndCriteria=a.endcrit, NrTS=a.nrts)
+f0 = a.fmax / 2; FDTD.SetGaussExcite(f0, f0)
+FDTD.SetBoundaryCond(['PML_8'] * 6)
+CSX = ContinuousStructure(); FDTD.SetCSX(CSX)
+mesh = CSX.GetGrid(); mesh.SetDeltaUnit(1e-3)
+mesh.AddLine('x', x); mesh.AddLine('y', y); mesh.AddLine('z', z)
+
+kappa = 2 * math.pi * f0 * EPS0 * a.eps * a.tand          # tan d gilt exakt bei fmax/2
+fr4 = CSX.AddMaterial('FR4', epsilon=a.eps, kappa=kappa)
+bx = np.array(G['board'].exterior.coords)[:-1]
+fr4.AddLinPoly(points=[bx[:, 0], bx[:, 1]], norm_dir='z', elevation=0, length=H, priority=1)
+air = CSX.AddMaterial('cutout', epsilon=1.0)
+for h in G['holes']:
+    hb = h.bounds; air.AddBox([hb[0], hb[1], 0], [hb[2], hb[3], H], priority=2)
+
+pec = CSX.AddMetal('cu')
+zl = {'F.Cu': H, 'B.Cu': 0.0}
+def addpoly(p, zz):
+    for q in fracture(p.simplify(0.002)):
+        c = np.array(q.exterior.coords)[:-1]
+        pec.AddPolygon(points=[c[:, 0], c[:, 1]], norm_dir='z', elevation=zz, priority=10)
+sigcells = {}
+for L in ('F.Cu', 'B.Cu'):
+    nets, gnd = lay[L]
+    for p in gnd: addpoly(p, zl[L])
+    for n, S in nets.items():
+        sigcells[(L, n)] = S
+        for p in cells_to_polys(g, S): addpoly(p, zl[L])
+
+# Vias: auf Gitterknoten schieben; GND-Vias, die dabei Signalzellen berühren, entfallen
+def node_cells(i, j): return {(i - 1, j - 1), (i, j - 1), (i - 1, j), (i, j)}
+allsig = set().union(*sigcells.values())
+near = dilate(allsig, 1)
+skipped = 0
+for n, (vx, vy) in G['vias']:
+    i, j = g.nx(vx), g.ny(vy)
+    n2 = C.ALIAS.get(n, n)
+    if n == 'GND':
+        if node_cells(i, j) & near: skipped += 1; continue
+    else:
+        def ok(ii, jj): return all(node_cells(ii, jj) & sigcells.get((L, n2), set()) for L in ('F.Cu', 'B.Cu'))
+        if not ok(i, j):
+            cand = [(abs(g.x[ii] - vx) + abs(g.y[jj] - vy), ii, jj) for ii in range(i - 3, i + 4) for jj in range(j - 3, j + 4) if ok(ii, jj)]
+            if not cand: print('WARN Signal-Via ohne Anschluss', n, vx, vy); continue
+            _, i, j = min(cand)
+    pec.AddBox([g.x[i], g.y[j], 0], [g.x[i], g.y[j], H], priority=10)
+print('GND-Vias wegen Signalnähe ausgelassen:', skipped)
+
+# Referenzplatten (Stecker, Modul-GND) mit PEC-Stiften zu den GND-Pads
+for pl in C.PLATES:
+    pb = pl['box']
+    i0, i1, j0, j1 = g.nx(pb[0]), g.nx(pb[2]), g.ny(pb[1]), g.ny(pb[3])
+    pec.AddBox([g.x[i0], g.y[j0], zp], [g.x[i1], g.y[j1], zp], priority=10)
+    for gx_, gy_ in pl['gnd']:
+        gi, gj = g.nx(gx_), g.ny(gy_)
+        pec.AddBox([g.x[gi], g.y[gj], H], [g.x[gi], g.y[gj], zp], priority=10)
+
+# Ports: auf die nächstgelegene Zelle des Netzes (F.Cu) legen
+ports = []; pinfo = []
+for k, (name, net, px, py) in enumerate(C.PORTS, 1):
+    S = sigcells[('F.Cu', net)]
+    i, j = min(S, key=lambda c: abs((g.x[c[0]] + g.x[c[0] + 1]) / 2 - px) + abs((g.y[c[1]] + g.y[c[1] + 1]) / 2 - py))
+    z1, z2 = H, zp
+    ports.append(FDTD.AddLumpedPort(k, 50, [g.x[i], g.y[j], z1], [g.x[i + 1], g.y[j + 1], z2], 'z', excite=1.0 if k == a.port else 0))
+    pinfo.append((name, float(g.x[i]), float(g.y[j])))
+print('Ports', pinfo)
+
+ncell = len(x) * len(y) * len(z)
+print(f'Gitter {len(x)} x {len(y)} x {len(z)} = {ncell/1e6:.2f} Mio Zellen', flush=True)
+freqs = np.logspace(np.log10(30e6), np.log10(a.fmax), a.nf)
+nf2ff = FDTD.CreateNF2FFBox(start=[bxmin - BOX, bymin - BOX, -BOX], stop=[bxmax + BOX, bymax + BOX, zp + BOX], frequency=freqs)
+pickle.dump(dict(x=x, y=y, z=z, sigcells=sigcells, gnd={L: lay[L][1] for L in lay}, ports=pinfo, board=G['board'], holes=G['holes']),
+            open(os.path.join(a.out, 'geom.pkl'), 'wb'))
+if a.dry:
+    CSX.Write2XML(os.path.join(a.out, 'model.xml')); sys.exit(0)
+
+t0 = time.time()
+FDTD.Run(a.out, verbose=1, cleanup=True, numThreads=a.threads)
+trun = time.time() - t0
+res = {'eps': a.eps, 'tand': a.tand, 'port': a.port, 'trun': trun, 'ncell': ncell, 'ports': pinfo}
+f = np.linspace(5e6, a.fmax, 400); res['f'] = f
+for k, p in enumerate(ports, 1):
+    p.CalcPort(a.out, f, ref_impedance=50)
+    res[f'a{k}'] = p.uf_inc / np.sqrt(50); res[f'b{k}'] = p.uf_ref / np.sqrt(50)
+th = np.arange(0, 181, 5.0); ph = np.arange(0, 360, 5.0)
+t1 = time.time()
+# center in Metern (nicht in Zeichnungseinheiten): bestimmt auch die Flächennormalen
+r = nf2ff.CalcNF2FF(a.out, freqs, th, ph, center=np.array([(bxmin + bxmax) / 2, (bymin + bymax) / 2, H / 2]) * 1e-3, read_cached=False)
+res.update(ff_f=freqs, theta=th, phi=ph, E_theta=np.array(r.E_theta), E_phi=np.array(r.E_phi), Prad=np.array(r.Prad), r_ff=1.0)
+res['Pfar'] = p_far(th, ph, res['E_theta'], res['E_phi'])   # muss zu Prad (Poynting durch die Fläche) passen
+print('Pfar/Prad', np.round(res['Pfar'] / res['Prad'], 2).tolist())
+for k, p in enumerate(ports, 1):
+    p.CalcPort(a.out, freqs, ref_impedance=50)
+    res[f'aff{k}'] = p.uf_inc / np.sqrt(50); res[f'bff{k}'] = p.uf_ref / np.sqrt(50)
+res['tnf'] = time.time() - t1
+pickle.dump(res, open(os.path.join(a.out, 'result.pkl'), 'wb'))
+print(f'fertig: FDTD {trun:.0f} s, NF2FF {res["tnf"]:.0f} s', flush=True)
