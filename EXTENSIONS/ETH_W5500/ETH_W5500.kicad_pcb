@@ -3331,7 +3331,7 @@
 		(embedded_fonts no)
 		(model "${KIPRJMOD}/3d/H1102NLT_C18584.step"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 0 0.2)
 			)
 			(scale
 				(xyz 1 1 1)
