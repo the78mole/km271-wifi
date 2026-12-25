@@ -12,7 +12,7 @@
 		(comment 1 "Author: ${AUTHOR}")
 	)
 	(lib_symbols
-		(symbol "Connector:RJ45_LED"
+		(symbol "ETH_W5500:RJ45_LED_Shielded"
 			(pin_names
 				(offset 1.016)
 			)
@@ -31,7 +31,7 @@
 					)
 				)
 			)
-			(property "Value" "RJ45_LED"
+			(property "Value" "RJ45_LED_Shielded"
 				(at -1.905 13.97 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -63,7 +63,7 @@
 					)
 				)
 			)
-			(property "Description" "RJ connector, 8P8C (8 positions 8 connected), two LEDs, Shielded"
+			(property "Description" "RJ connector, 8P8C, two LEDs with cathode at pin 9/11, shield pin SH"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -129,7 +129,7 @@
 					)
 				)
 			)
-			(symbol "RJ45_LED_0_1"
+			(symbol "RJ45_LED_Shielded_0_1"
 				(polyline
 					(pts
 						(xy -7.62 10.16) (xy -6.35 10.16)
@@ -492,7 +492,7 @@
 					)
 				)
 			)
-			(symbol "RJ45_LED_1_1"
+			(symbol "RJ45_LED_Shielded_1_1"
 				(pin passive line
 					(at 10.16 -7.62 180)
 					(length 2.54)
@@ -638,6 +638,24 @@
 					)
 				)
 				(pin passive line
+					(at -5.08 15.24 270)
+					(length 2.54)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "SH"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
 					(at -10.16 7.62 0)
 					(length 2.54)
 					(name ""
@@ -647,7 +665,7 @@
 							)
 						)
 					)
-					(number "9"
+					(number "12"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -665,7 +683,7 @@
 							)
 						)
 					)
-					(number "10"
+					(number "11"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -683,7 +701,7 @@
 							)
 						)
 					)
-					(number "11"
+					(number "10"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -701,7 +719,7 @@
 							)
 						)
 					)
-					(number "12"
+					(number "9"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -10158,6 +10176,104 @@
 			)
 		)
 	)
+	(wire
+		(pts
+			(xy 255.27 82.55) (xy 261.62 82.55)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "76edd048-36e9-4713-bb08-0e62565f7dd4")
+	)
+	(wire
+		(pts
+			(xy 261.62 82.55) (xy 261.62 83.82)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1c319605-692e-472a-951e-9dd0ecf0105e")
+	)
+	(symbol
+		(lib_id "power:GNDPWR")
+		(at 261.62 83.82 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "64c24ef1-740e-40cf-b2ad-1f989c503839")
+		(property "Reference" "#PWR040"
+			(at 261.62 88.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GNDPWR"
+			(at 258.953 88.265 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 261.62 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 261.62 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 261.62 83.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "79fb4df8-c775-4197-94f9-5ad3f78c5726")
+		)
+		(instances
+			(project "ETH_W5500"
+				(path "/0c868682-f69f-46dd-a964-ff74e01f36e5"
+					(reference "#PWR040")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "power:+3.3V")
 		(at 261.62 57.15 0)
@@ -16860,7 +16976,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Connector:RJ45_LED")
+		(lib_id "ETH_W5500:RJ45_LED_Shielded")
 		(at 250.19 67.31 180)
 		(unit 1)
 		(body_style 1)
@@ -16880,8 +16996,8 @@
 				)
 			)
 		)
-		(property "Value" "HC-RJ45-5JAS-1-5-01"
-			(at 252.095 81.28 0)
+		(property "Value" "RJ45-884-810-3"
+			(at 245.11 55.88 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -16890,7 +17006,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ETH_W5500:RJ45_HCTL_HC-RJ45-5JAS-1-5-01"
+		(property "Footprint" "ETH_W5500:RJ45_Hanbo_RJ45-884-810-3"
 			(at 250.19 67.945 90)
 			(hide yes)
 			(show_name no)
@@ -16901,7 +17017,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/product-detail/C20417896.html"
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C47326541.html"
 			(at 250.19 67.945 90)
 			(hide yes)
 			(show_name no)
@@ -16923,7 +17039,7 @@
 				)
 			)
 		)
-		(property "JLC" "C20417896"
+		(property "JLC" "C47326541"
 			(at 256.54 55.88 0)
 			(hide yes)
 			(show_name no)
@@ -16970,13 +17086,13 @@
 		(pin "1"
 			(uuid "dac4ac4e-bda8-468e-a148-b092275b16e4")
 		)
-		(pin "9"
+		(pin "12"
 			(uuid "36775d3a-76c6-478f-b766-bcf0967703d7")
 		)
-		(pin "12"
+		(pin "9"
 			(uuid "d16913aa-0d5d-4bab-9905-28cc8505c8d7")
 		)
-		(pin "11"
+		(pin "10"
 			(uuid "eabfd055-0e57-4eb5-a674-e79b8bc11bf1")
 		)
 		(pin "2"
@@ -17000,8 +17116,11 @@
 		(pin "8"
 			(uuid "d7be448d-8d5e-4536-895f-56edaf52479b")
 		)
-		(pin "10"
+		(pin "11"
 			(uuid "ee553d7e-f0c8-4fa7-b2ae-73ac1a1f0982")
+		)
+		(pin "SH"
+			(uuid "7098619d-3b86-4707-93d2-8575b2a3bb04")
 		)
 		(instances
 			(project "ETH_W5500"

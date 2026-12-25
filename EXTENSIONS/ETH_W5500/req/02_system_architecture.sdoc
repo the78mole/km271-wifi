@@ -138,7 +138,8 @@ STATUS: Draft
 KIND: Electrical
 TITLE: Network port (J2)
 DESCRIPTION: >>>
-RJ45 with link (green) and activity LEDs, 10/100 Mbit/s, auto-negotiation.
+Shielded RJ45 with activity (green) and link (yellow) LEDs, 10/100 Mbit/s,
+auto-negotiation.
 <<<
 RELATIONS:
 - TYPE: Parent

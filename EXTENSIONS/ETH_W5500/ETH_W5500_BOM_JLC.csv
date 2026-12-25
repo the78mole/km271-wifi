@@ -12,7 +12,7 @@
 "D10","green","LED_SMD:LED_0603_1608Metric_Pad1.05x0.95mm_HandSolder","C12624","1"
 "D11","ULC0524P","Package_SON:USON-10_2.5x1.0mm_P0.5mm","C2835428","1"
 "J1","EXT","the78mole:WE_PinSocket_TH_2x05_P2.54mm_Vertical_SMD","C843271","1"
-"J2","HC-RJ45-5JAS-1-5-01","ETH_W5500:RJ45_HCTL_HC-RJ45-5JAS-1-5-01","C20417896","1"
+"J2","RJ45-884-810-3","ETH_W5500:RJ45_Hanbo_RJ45-884-810-3","C47326541","1"
 "L2","FB","Inductor_SMD:L_0805_2012Metric_Pad1.05x1.20mm_HandSolder","C1017","1"
 "R1,R2","0","Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder","C21189","2"
 "R3","1M","Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder","C22935","1"

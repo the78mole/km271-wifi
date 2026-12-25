@@ -98,7 +98,7 @@ KIND: Circuit
 TITLE: RJ45 and LEDs
 DESCRIPTION: >>>
 J2 with integrated LEDs driven from LED_LNK/LED_ACT via R23/R22 330 Ohm.
-Unshielded.
+Shield tabs on GNDPWR, which is connected to GND only through C33.
 <<<
 REALIZATION: J2, R22, R23, D9, D10
 RELATIONS:

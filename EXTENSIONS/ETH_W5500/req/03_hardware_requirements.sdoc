@@ -275,7 +275,7 @@ they see (at least 100 V), and the capacitor to GND shall be rated at least
 SOURCE: ETH review 2026-11-25 (S4)
 COMMENT: >>>
 C28/C31/C32/C34 4.7 nF 1 kV (1206), C33 1 nF 3 kV (1808) next to the jack. The
-jack is unshielded.
+shield of the jack is connected to the same node (GNDPWR).
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -318,9 +318,13 @@ COMPLIANCE: Met
 TITLE: RJ45 jack
 STATEMENT: >>>
 The RJ45 jack shall be SMD, have link and activity LEDs and be stocked at LCSC
-for at least 150 boards.
+for at least 150 boards. It shall be shielded, and its shield shall be soldered
+to the board with at least two tabs.
 <<<
-COMMENT: HC-RJ45-5JAS-1-5-01 (C20417896), unshielded.
+COMMENT: >>>
+Hanbo RJ45-884-810-3 (C47326541, 579 in stock on 2026-12-25), two SMD shield
+tabs on GNDPWR. Same land pattern: C55547812, C55547811, C50691306.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: ETH-SYS-004
@@ -389,6 +393,7 @@ and the area between transformer and jack shall be free of GND.
 COMMENT: >>>
 Checked by a custom DRC rule (ETH_W5500.kicad_dru, netclass LINE). Exception:
 1.4 mm at the LED pads of the RJ45 jack, whose own pads are 1.42 mm apart.
+The shield tabs of the jack belong to the line side and keep 2.54 mm.
 <<<
 RELATIONS:
 - TYPE: Parent

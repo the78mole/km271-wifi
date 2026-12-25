@@ -192,8 +192,8 @@ according to IEEE 802.3 (1500 V rms).
 <<<
 COMMENT: >>>
 Transformer is rated, line side copper keeps 2.54 mm (see ETH-HW-031). Limited
-by the RJ45 jack: its LED pads are 1.42 mm away from contacts 1 and 8. Hipot
-test pending.
+by the RJ45 jack: its LED pads are 1.42 mm away from contacts 1 and 8, and the
+data sheet rates it 1000 V AC or 1500 V DC for 1 minute. Hipot test pending.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -235,8 +235,8 @@ stock at LCSC for a batch of 100 boards.
 <<<
 SOURCE: ETH review 2026-11-25
 COMMENT: >>>
-Würth RJ45 634008137521 only 47 pcs in stock; SMD alternative
-HC-RJ45-5JAS-1-5-01 (C20417896) needs a footprint change.
+All parts have LCSC numbers. The Würth RJ45 634008137521 was replaced by the
+Hanbo RJ45-884-810-3 (C47326541). Quote and stock check are pending.
 <<<
 RELATIONS:
 - TYPE: Parent
