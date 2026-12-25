@@ -87,7 +87,7 @@ Every merge to `main` that changes hardware files creates a release automaticall
 | Main board | `KM217-WiFi/`, `DOC/` | `v2.0.1` | marked as "Latest" |
 | Ethernet extension | `EXTENSIONS/ETH_W5500/` | `w5500/v0.1.0` | never "Latest" |
 
-Only the components whose files changed get a new release. The version comes from the commit messages since the last tag of that component: `feat!:`, `fix!:` or `refactor!:` bump the major version, `feat:` the minor version, anything else the patch version. The release version is written to the `REVISION` text variable, so silkscreen and PDFs show it. A release can also be started by hand (Actions, "Run workflow", choose the component).
+Only the components whose files changed get a new release. The version comes from the commit messages since the last tag of that component: `feat!:`, `fix!:` or `refactor!:` bump the major version, `feat:` the minor version, anything else the patch version. The release version is written to the `REVISION` text variable and the release date to `CREATION_DATE`, so silkscreen and PDFs show it. A release can also be started by hand (Actions, "Run workflow", choose the component).
 
 New extensions get their own prefix (e.g. `rs485/v`): add a job to `release.yml` like the `w5500` one.
 
