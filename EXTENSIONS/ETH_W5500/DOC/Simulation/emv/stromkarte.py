@@ -42,7 +42,7 @@ def layout(ax, d, l):
     for r, num, n, L, p, xy, th in d['pads']:
         if L == l: ax.plot(*p.exterior.xy, color='#5fd3e8', lw=.7, alpha=.9)
 # Stellen, an denen der Strom der Resonanz sichtbar gebündelt ist (Lage, x, y)
-STELLEN = {1: ('FB', 139.2, 108.1), 2: ('F', 170.5, 102.5), 3: ('F', 189.2, 101.2), 4: ('B', 173, 90.2), 5: ('F', 148.5, 92.3)}
+STELLEN = {1: ('FB', 139.2, 108.1), 2: ('F', 170.5, 102.5), 3: ('F', 189.2, 101.2), 4: ('F', 148.5, 92.3)}
 if __name__ == '__main__':
     run, pcb, out = sys.argv[1:4]; fs = [float(v) * 1e6 for v in sys.argv[4].split(',')]; d = geo.load(pcb)
     plt.rcParams.update({'font.size': 9}); fig, ax = plt.subplots(2 * len(fs), 2, figsize=(16, 9.4 * len(fs)), layout='constrained', squeeze=False); r = 0
