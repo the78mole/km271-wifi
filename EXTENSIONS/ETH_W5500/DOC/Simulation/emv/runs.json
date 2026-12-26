@@ -8,5 +8,15 @@
  {"name": "tx_neu_cab", "cmd": "model_eth.py EXTENSIONS/ETH_W5500/ETH_W5500.kicad_pcb out --gap 3.4 --pair TX"},
  {"name": "tx_neu", "cmd": "model_eth.py EXTENSIONS/ETH_W5500/ETH_W5500.kicad_pcb out --gap 3.4 --pair TX --cable 0"},
  {"name": "rx_neu_cab", "cmd": "model_eth.py EXTENSIONS/ETH_W5500/ETH_W5500.kicad_pcb out --gap 3.4 --pair RX"},
- {"name": "rx_neu", "cmd": "model_eth.py EXTENSIONS/ETH_W5500/ETH_W5500.kicad_pcb out --gap 3.4 --pair RX --cable 0"}
+ {"name": "rx_neu", "cmd": "model_eth.py EXTENSIONS/ETH_W5500/ETH_W5500.kicad_pcb out --gap 3.4 --pair RX --cable 0"},
+ {"name": "fl_eth_cab_p1", "cmd": "model_eth.py EXTENSIONS/ETH_W5500/DOC/Simulation/emv/varianten/var_flaeche.kicad_pcb out --gap 3.4 --port 1"},
+ {"name": "fl_eth_cab_p2", "cmd": "model_eth.py EXTENSIONS/ETH_W5500/DOC/Simulation/emv/varianten/var_flaeche.kicad_pcb out --gap 3.4 --port 2"},
+ {"name": "fl_eth_cab_p3", "cmd": "model_eth.py EXTENSIONS/ETH_W5500/DOC/Simulation/emv/varianten/var_flaeche.kicad_pcb out --gap 3.4 --port 3"},
+ {"name": "fl_eth_p1", "cmd": "model_eth.py EXTENSIONS/ETH_W5500/DOC/Simulation/emv/varianten/var_flaeche.kicad_pcb out --gap 3.4 --port 1 --cable 0"},
+ {"name": "fl_eth_p2", "cmd": "model_eth.py EXTENSIONS/ETH_W5500/DOC/Simulation/emv/varianten/var_flaeche.kicad_pcb out --gap 3.4 --port 2 --cable 0"},
+ {"name": "fl_eth_p3", "cmd": "model_eth.py EXTENSIONS/ETH_W5500/DOC/Simulation/emv/varianten/var_flaeche.kicad_pcb out --gap 3.4 --port 3 --cable 0"},
+ {"name": "fl_tx_neu_cab", "cmd": "model_eth.py EXTENSIONS/ETH_W5500/DOC/Simulation/emv/varianten/var_flaeche.kicad_pcb out --gap 3.4 --pair TX"},
+ {"name": "fl_tx_neu", "cmd": "model_eth.py EXTENSIONS/ETH_W5500/DOC/Simulation/emv/varianten/var_flaeche.kicad_pcb out --gap 3.4 --pair TX --cable 0"},
+ {"name": "fl_rx_neu_cab", "cmd": "model_eth.py EXTENSIONS/ETH_W5500/DOC/Simulation/emv/varianten/var_flaeche.kicad_pcb out --gap 3.4 --pair RX"},
+ {"name": "fl_rx_neu", "cmd": "model_eth.py EXTENSIONS/ETH_W5500/DOC/Simulation/emv/varianten/var_flaeche.kicad_pcb out --gap 3.4 --pair RX --cable 0"}
 ]
