@@ -60,6 +60,7 @@ nav:
   - Hardware:
       - hardware/index.md
       - Hardware Description: DOC/Hardware Description.md
+      - Interactive BOMs: hardware/ibom/index.md
       - Changelog: KM217-WiFi/CHANGELOG.md
       - BOM Snapshot: bom/index.md
       - Versorgungsanalyse (DE): DOC/Power-Analysis/README.md
