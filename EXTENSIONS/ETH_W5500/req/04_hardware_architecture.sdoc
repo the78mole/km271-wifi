@@ -132,7 +132,9 @@ KIND: Module
 TITLE: PCB
 DESCRIPTION: >>>
 Two layers, 59.9 x 34.7 mm, separate GND/GNDA areas joined at R2. No GND pour
-on the line side (jack, transformer, PoE), only GNDPWR around the jack.
+on the line side (jack, transformer, PoE), only GNDPWR around the jack. The
+GNDPWR area on B.Cu below the jack lowers the simulated emission of the SPI
+clock by about 6 dB and shall stay.
 <<<
 REALIZATION: ETH_W5500.kicad_pcb
 RELATIONS:
