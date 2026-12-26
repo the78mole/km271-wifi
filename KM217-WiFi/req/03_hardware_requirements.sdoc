@@ -473,7 +473,7 @@ VERIFICATION: Inspection
 COMPLIANCE: Met
 TITLE: Series resistors in the USB lines
 STATEMENT: >>>
-D+ and D- shall have series resistors of 2.2 Ohm to limit ESD current and damp
+D+ and D- shall have series resistors of 22 Ohm to limit ESD current and damp
 ringing.
 <<<
 COMMENT: R69/R70.
@@ -602,7 +602,7 @@ STATEMENT: >>>
 One input shall accept a 5 V pulse signal (e.g. reed contact of an oil meter)
 without exceeding 3.3 V at the controller pin.
 <<<
-COMMENT: J6 pin 2: R9 series resistor, R16 1 kOhm pull-down.
+COMMENT: J6 pin 2: R9 680 Ohm in series, R16 1 kOhm pull-down: 2.98 V at 5 V input.
 RELATIONS:
 - TYPE: Parent
   VALUE: KM271-SYS-021
@@ -621,7 +621,7 @@ STATEMENT: >>>
 The board shall provide a OneWire bus with a fitted pull-up resistor and a
 series resistor at the controller pin.
 <<<
-COMMENT: GPIO15, R6 10 Ohm, R49 1 kOhm via R57.
+COMMENT: GPIO15, R6 22 Ohm, R49 1 kOhm via R57.
 RELATIONS:
 - TYPE: Parent
   VALUE: KM271-SYS-021

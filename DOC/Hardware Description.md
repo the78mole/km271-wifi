@@ -61,7 +61,7 @@ There are no jumpers to set: the board is powered from the Buderus control unit 
 | IO16 | SDA | I2C data, J7.6 (also W5500 reset of the Ethernet extension) |
 | IO17 | U1TX | to Logamatic (via U5) |
 | IO18 | U1RX | from Logamatic (via U4) |
-| IO19/IO20 | USB D−/D+ | native USB via R70/R69 (2.2 Ω) |
+| IO19/IO20 | USB D−/D+ | native USB via R70/R69 (22 Ω) |
 | IO21 | LED D1 | green, WiFi status |
 | IO38 | LED D2 | green, heartbeat |
 | IO39 | LED D3 | yellow, log mode |
@@ -121,7 +121,7 @@ The USB Mini-B connector J2 supplies power and carries data. Behind the connecto
 
 | JP1/JP2 | Data path | Use |
 |---------|-----------|-----|
-| pads 1–2 bridged (default) | native USB of the ESP32-S3 (IO19/IO20 via R70/R69 2.2 Ω, right at the module) | flashing, serial console, no driver needed |
+| pads 1–2 bridged (default) | native USB of the ESP32-S3 (IO19/IO20 via R70/R69 22 Ω, right at the module) | flashing, serial console, no driver needed |
 | pads 2–3 bridged | CP2102N USB-serial converter U10 → UART0 | option, e.g. for recovery |
 
 Always change JP1 and JP2 together, and never bridge all three pads.
@@ -158,19 +158,19 @@ J6 ("ASENS") is a WAGO 2086-1208 push-in terminal. It provides power and three a
 | J6 pin | Signal | ESP32-S3 | Circuit (default) |
 |--------|--------|----------|-------------------|
 | 1 | GND | | |
-| 2 | CH7 | IO8 | R9 330 Ω series, R16 1 kΩ pull-down, C15 100 nF (oil counter) |
+| 2 | CH7 | IO8 | R9 680 Ω series, R16 1 kΩ pull-down, C15 100 nF (oil counter) |
 | 3 | GND | | |
 | 4 | CH6 | IO7 | R8 0 Ω, R51 1 kΩ pull-up, C17 100 nF |
 | 5 | +3V3 | | via R65 0 Ω |
 | 6 | CH5 | IO6 | R7 0 Ω, R50 1 kΩ pull-up, C16 100 nF |
 | 7 | +5 V | | via R64 0 Ω |
-| 8 | OW | IO15 | R6 10 Ω series, R49 1 kΩ pull-up |
+| 8 | OW | IO15 | R6 22 Ω series, R49 1 kΩ pull-up |
 
 The pull-ups R49–R52 share a common node that is fed from +3.3 V through R57 (0 Ω). Alternatively, populate R53 instead of R57 so that IO5 (VDRV) switches the sensor supply. R13–R15 (pull-downs) and R52 (pull-up on CH7) are not populated.
 
 **Analog inputs (CH5, CH6):** With the 1 kΩ pull-up you get a simple voltage divider. For example, a 10 kΩ NTC between pin 6 and GND can be read with ESPHome by chaining the `adc`, `resistance` and `ntc` platforms (see the [ESPHome NTC documentation](https://esphome.io/components/sensor/ntc.html)).
 
-**Oil counter (CH7):** This input has a pull-down and a series resistor, so it suits a counter output that switches to the supply (e.g. +5 V from pin 7).
+**Oil counter (CH7):** This input has a pull-down and a series resistor, so it suits a counter output that switches to the supply (+5 V from pin 7). R9 and R16 divide 5 V down to 2.98 V at the ESP32-S3. A counter that switches to +3.3 V only reaches 1.96 V, which is not a safe high level.
 
 **OneWire (IO15):** OneWire runs directly on IO15 and is ready to use. R49 (1 kΩ) suits short lines. Depending on bus length and number of devices, a different value may work better, see [Guidelines for Reliable Long Line 1-Wire Networks](https://www.analog.com/en/technical-articles/guidelines-for-reliable-long-line-1wire-networks.html). DS18B20 sensors do not work with parasite power above 85 °C, which is common at heating systems, so supply them from pin 5 (+3.3 V) or pin 7 (+5 V).
 

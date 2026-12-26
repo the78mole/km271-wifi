@@ -94,7 +94,7 @@ Mit demselben Löser für eine gerade Strecke mit koplanarer Masse auf F.Cu und 
 - **Geometrie** direkt aus `KM217-WiFi.kicad_pcb`: ganze Platine mit Kontur, GND-Füllungen beider Lagen mit allen Freistellungen und Schlitzen, alle GND-Vias, der komplette USB-Pfad einschließlich der offenen CP2102N-Stichleitungen (Net-(JP1-B), Net-(JP2-B)) als schwebendes Kupfer. Andere Signalleitungen sind nur als Aussparung in der Masse enthalten.
 - **Gitter** 0,2 mm im Leitungsbereich, sonst 0,5 mm, 60 mm Luft, PML-Rand, 4,1 Mio Zellen. Die Bahnen werden mit erzwungenem Zusammenhang und mindestens einer freien Zelle zu GND und zum Nachbarnetz gerastert. Das 45°-Paar liegt dadurch im Modell lokal etwa 0,1 mm weiter auseinander.
 - **Vier Ports:** D+ und D− an J2 gegen den Steckerkörper (Referenzplatte, verbunden mit J2-Pin 5) sowie D+ und D− an U1 gegen die Modul-GND (Platte 0,4 mm über F.Cu, verbunden über Pin 1, Pin 40 und EP).
-- **Bauteile** werden nachträglich eingerechnet: R69/R70 2,2 Ω in Reihe zum Treiber, TVS 3 pF je Leitung an J2, ESP32-S3-Pin 4 pF.
+- **Bauteile** werden nachträglich eingerechnet: R69/R70 2,2 Ω (Stand bis v2.0.7, danach 22 Ω bestückt) in Reihe zum Treiber, TVS 3 pF je Leitung an J2, ESP32-S3-Pin 4 pF.
 - **Superposition:** Je FR4-Variante vier Läufe, in jedem ein Port angeregt und die übrigen mit 50 Ω abgeschlossen. Aus S-Matrix und Fernfeld je Port lassen sich beliebige Quellen und Abschlüsse ohne neue Läufe nachrechnen.
 - **FR4-Varianten:** εr 4,2 / 4,5 / 4,8 bei tanδ 0,02 sowie tanδ 0,03 bei εr 4,5.
 - **Prüfung des Fernfelds:** Die Auswertefläche liegt 10 mm vor dem Kupfer in einem gleichmäßigen 2-mm-Gitter. Drei Gegenproben sichern sie ab:
