@@ -203,7 +203,7 @@ Prüfung des Modells: Reziprozität der Ports besser als 0,006. Zwischen 440 und
 
 ## 8. SPI mit größerem Serienwiderstand
 
-Die Serienwiderstände R45 bis R48 (22 Ω) sitzen auf dem Hauptboard. Größere Werte dämpfen die Flanken, kosten aber Zeit.
+Die Serienwiderstände R45 bis R48 sitzen auf dem Hauptboard. Bis v2.0.7 waren es 22 Ω, danach 100 Ω. Größere Werte dämpfen die Flanken, kosten aber Zeit.
 
 ![SPI mit Serienwiderstand](14_spi_serienwiderstand.png)
 
@@ -211,8 +211,8 @@ Zeitreserve beim Einlesen von MISO, dem engsten Punkt der Übertragung:
 
 | R45 bis R48 | 8 MHz typisch | 8 MHz ungünstig | 26,7 MHz typisch | 26,7 MHz ungünstig |
 |---|---|---|---|---|
-| 22 Ω (heute) | 54,4 ns | 26,6 ns | 10,6 ns | −17,1 ns |
-| 100 Ω | 53,4 ns | 25,3 ns | 9,7 ns | −18,5 ns |
+| 22 Ω (bis v2.0.7) | 54,4 ns | 26,6 ns | 10,6 ns | −17,1 ns |
+| 100 Ω (nach v2.0.7) | 53,4 ns | 25,3 ns | 9,7 ns | −18,5 ns |
 | 220 Ω | 51,6 ns | 22,7 ns | 7,9 ns | −21,0 ns |
 | 470 Ω | 47,5 ns | 16,8 ns | 3,8 ns | −26,3 ns |
 

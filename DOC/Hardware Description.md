@@ -178,7 +178,7 @@ The terminal can also be used to supply the board with 5 V or 3.3 V.
 
 ## Extension Header J7
 
-J7 carries SPI, I2C, an interrupt line and power, e.g. for a display or the Ethernet extension. All signal lines have 22 Ω series resistors (R45–R48, R54–R56). I2C is connected directly to the ESP32-S3 (no level shifter anymore), R4/R30 (4.7 kΩ) pull SDA/SCL up to 3.3 V, R63 (4.7 kΩ) pulls nINT up. **All signals are 3.3 V only.**
+J7 carries SPI, I2C, an interrupt line and power, e.g. for a display or the Ethernet extension. All signal lines have series resistors: 100 Ω for SPI (R45–R48, lower emission of the SPI clock) and 22 Ω for I2C and nINT (R54–R56). I2C is connected directly to the ESP32-S3 (no level shifter anymore), R4/R30 (4.7 kΩ) pull SDA/SCL up to 3.3 V, R63 (4.7 kΩ) pulls nINT up. **All signals are 3.3 V only.**
 
 | J7 pin | Signal | ESP32-S3 | Description |
 |--------|--------|----------|-------------|

@@ -324,7 +324,7 @@ STATUS: Draft
 KIND: Circuit
 TITLE: Extension header circuit
 DESCRIPTION: >>>
-J7 2x5 SMD header. SPI via R45-R48 22 Ohm, I2C via R54/R55 22 Ohm directly
+J7 2x5 SMD header. SPI via R45-R48 100 Ohm, I2C via R54/R55 22 Ohm directly
 from GPIO9/GPIO16 with pull-ups R4/R30, nINT via R56 with pull-up R63 4.7
 kOhm.
 <<<

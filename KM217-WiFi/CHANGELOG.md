@@ -1,5 +1,9 @@
 = Changelog
 
+== after v2.0.7
+
+    - R45-R48 (SPI series resistors on J7): 22R -> 100R (0603, LCSC C22775, JLCPCB Basic), lowers the emission of the SPI clock with the Ethernet extension by about 3 dB
+
 == v1.0.x -> v2.0 (SMPS + USB-serial, in preparation)
 
     - Power supply

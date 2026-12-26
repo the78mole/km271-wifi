@@ -678,10 +678,14 @@ VERIFICATION: Inspection
 COMPLIANCE: Met
 TITLE: SPI series termination
 STATEMENT: >>>
-The SPI lines on J7 shall have series resistors (22 Ohm) at the controller
+The SPI lines on J7 shall have series resistors (100 Ohm) at the controller
 side.
 <<<
-COMMENT: R45-R48.
+COMMENT: >>>
+R45-R48. 100 Ohm instead of 22 Ohm lowers the emission of the SPI clock with
+the Ethernet extension by about 3 dB. Timing margin at 8 MHz is unaffected, see
+EXTENSIONS/ETH_W5500/DOC/Simulation.
+<<<
 RELATIONS:
 - TYPE: Parent
   VALUE: KM271-SYA-103

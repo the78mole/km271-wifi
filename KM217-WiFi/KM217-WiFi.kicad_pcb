@@ -18695,7 +18695,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "22"
+		(property "Value" "100"
 			(at 0 -1.43 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -18745,7 +18745,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "R0603_22"
+		(property "MPN" "0603WAF1000T5E"
 			(at 256.7 220.4 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -18786,7 +18786,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufacturer" "multipart"
+		(property "Manufacturer" "UNI-ROYAL"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -18800,7 +18800,7 @@
 				(justify mirror)
 			)
 		)
-		(property "JLC" "C23345"
+		(property "JLC" "C22775"
 			(at 0 0 0)
 			(layer "B.SilkS")
 			(hide yes)
@@ -18812,7 +18812,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C23345"
+		(property "LCSC" "C22775"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -18826,7 +18826,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSCstock" "6174575"
+		(property "LCSCstock" "11320566"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -18840,7 +18840,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSCprice" "0.002"
+		(property "LCSCprice" "0.0014"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -18969,7 +18969,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "22"
+		(property "Value" "100"
 			(at 0 -1.43 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -19019,7 +19019,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "R0603_22"
+		(property "MPN" "0603WAF1000T5E"
 			(at 256.7 226.6 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -19060,7 +19060,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufacturer" "multipart"
+		(property "Manufacturer" "UNI-ROYAL"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -19074,7 +19074,7 @@
 				(justify mirror)
 			)
 		)
-		(property "JLC" "C23345"
+		(property "JLC" "C22775"
 			(at 0 0 0)
 			(layer "B.SilkS")
 			(hide yes)
@@ -19086,7 +19086,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C23345"
+		(property "LCSC" "C22775"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -19100,7 +19100,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSCstock" "6174575"
+		(property "LCSCstock" "11320566"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -19114,7 +19114,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSCprice" "0.002"
+		(property "LCSCprice" "0.0014"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -26164,7 +26164,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "22"
+		(property "Value" "100"
 			(at 0 -1.43 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -26214,7 +26214,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "R0603_22"
+		(property "MPN" "0603WAF1000T5E"
 			(at 256.7 223.5 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -26255,7 +26255,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufacturer" "multipart"
+		(property "Manufacturer" "UNI-ROYAL"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -26269,7 +26269,7 @@
 				(justify mirror)
 			)
 		)
-		(property "JLC" "C23345"
+		(property "JLC" "C22775"
 			(at 0 0 0)
 			(layer "B.SilkS")
 			(hide yes)
@@ -26281,7 +26281,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C23345"
+		(property "LCSC" "C22775"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -26295,7 +26295,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSCstock" "6174575"
+		(property "LCSCstock" "11320566"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -26309,7 +26309,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSCprice" "0.002"
+		(property "LCSCprice" "0.0014"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -31678,7 +31678,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "22"
+		(property "Value" "100"
 			(at 0 -1.43 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -31728,7 +31728,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "R0603_22"
+		(property "MPN" "0603WAF1000T5E"
 			(at 256.7 217.3 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -31769,7 +31769,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufacturer" "multipart"
+		(property "Manufacturer" "UNI-ROYAL"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -31783,7 +31783,7 @@
 				(justify mirror)
 			)
 		)
-		(property "JLC" "C23345"
+		(property "JLC" "C22775"
 			(at 0 0 0)
 			(layer "B.SilkS")
 			(hide yes)
@@ -31795,7 +31795,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C23345"
+		(property "LCSC" "C22775"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -31809,7 +31809,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSCstock" "6174575"
+		(property "LCSCstock" "11320566"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -31823,7 +31823,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSCprice" "0.002"
+		(property "LCSCprice" "0.0014"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "B.Fab")
