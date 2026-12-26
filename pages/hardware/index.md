@@ -23,6 +23,18 @@ attached to every [release](https://github.com/the78mole/km271-wifi/releases/lat
 
     [:octicons-arrow-right-24: Read](../extensions/index.md)
 
+-   :material-cursor-default-click-outline:{ .lg .middle } __Interactive BOMs__
+
+    ---
+
+    Clickable placement plan with parts list for the current and older boards:
+    [v2.1.3](ibom/ibom-v2.1.3.html), [v2.0.x](ibom/ibom-v2.0.7.html),
+    [v1.0.12](ibom/ibom-v1.0.12.html), [v1.0.9](ibom/ibom-v1.0.9.html),
+    [v1.0.3](ibom/ibom-v1.0.3.html), [0.1.0](ibom/ibom-0.1.0.html) and earlier.
+    Board printed "v1.0.3"? Use the overview.
+
+    [:octicons-arrow-right-24: Find the one for your board](ibom/index.md)
+
 -   :material-history:{ .lg .middle } __Changelog__
 
     ---

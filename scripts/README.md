@@ -26,6 +26,20 @@ Comprehensive analysis tool for Renovate configuration and dependency coverage.
 - Renovate manager coverage analysis
 - Coverage statistics
 
+### 🖱️ `ibom-history.py`
+
+Generates the interactive BOMs of older board revisions from their git tags
+into `pages/hardware/ibom/`. The files are committed, the Pages build only
+copies them. Needs KiCad, so run it in the kicaddev image:
+
+```bash
+docker run --rm --entrypoint python3 -v "$PWD":/repo -w /repo \
+  ghcr.io/the78mole/kicaddev:1.7.0 scripts/ibom-history.py [REVISION ...]
+```
+
+To add a revision, extend `REVISIONS` in the script and add a tile to
+`pages/hardware/ibom/index.md`.
+
 ### 🧾 `jlc-bom-report.py`
 
 BOM report for JLCPCB assembly: price for N boards, part type and library check.
