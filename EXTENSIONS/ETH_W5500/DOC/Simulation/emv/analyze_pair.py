@@ -1,4 +1,4 @@
-"""Auswertung der Ethernet-Paare zwischen TR1 und Buchse: Anpassung und Abstrahlung des Gegentaktsignals, neues gegen früheres Layout.
+"""Auswertung der Ethernet-Paare zwischen TR1 und Buchse: Anpassung und Abstrahlung des Gegentaktsignals, aktuelles Layout (neu) gegen v0.2.1 (alt).
 analyze_pair.py <rundir mit tx_neu, tx_neu_cab, tx_alt, .. rx_alt_cab> <outdir>"""
 import sys, os, json, pickle, numpy as np, matplotlib
 matplotlib.use('Agg'); import matplotlib.pyplot as plt
@@ -10,7 +10,7 @@ def line(f): return 2 * VPP / np.pi * F0 / f * np.minimum(1, 0.8 / (np.pi * f * 
 db = lambda x: 20 * np.log10(np.maximum(x, 1e-30)); res = {}
 fig, ax = plt.subplots(1, 3, figsize=(17, 5), layout='constrained')
 for p, q in (('tx', '#d62728'), ('rx', '#1f77b4')):
-    for v, st, nm in (('neu', '-', 'neu'), ('alt', '--', 'vorher')):
+    for v, st, nm in (('neu', '-', 'aktuell'), ('alt', '--', 'v0.2.1')):
         for c, a in (('_cab', ax[2]), ('', ax[1])):
             r = pickle.load(open(f'{RUN}/{p}_{v}{c}/result.pkl', 'rb')); f = np.asarray(r['ff_f']); m = f <= 920e6; f = f[m]
             E = np.sqrt(abs(r['E_theta']) ** 2 + abs(r['E_phi']) ** 2).reshape(len(m), -1).max(1)[m] / 10      # 10 m

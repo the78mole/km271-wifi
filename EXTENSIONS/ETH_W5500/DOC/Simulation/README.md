@@ -9,8 +9,8 @@ Stand des Layouts: Commit `82b0733` (25.12.2026, mit R24 und D12 am Schirm), Ver
 | [Ethernet-Abschluss](#3-ethernet-abschluss) | Rückflussdämpfung mindestens 17,5 dB von 2 bis 80 MHz, über der Grenze der Norm |
 | [Gleichtakt und Stoß](#4-gleichtakt-und-stoßspannung) | Die Kondensatoren haben bei 2,1 kV Spitze ausreichend Reserve |
 | [Leistung WLAN gegen Ethernet](#6-leistungsaufnahme-wlan-gegen-ethernet) | Ethernet kostet im Mittel rund 100 mA mehr aus der Buderus-5-V als WLAN mit Energiesparen, die Spitze sinkt aber von 359 auf 197 mA, sobald WLAN aus ist |
-| [Abstrahlung](#7-abstrahlung-durch-den-spi-takt) | Mit R24 liegt SCLK bei 8 MHz im Modell 10 dB unter CISPR 32 B mit Kabel und 18 dB ohne. Bei 26,7 MHz mit Kabel bleibt keine Reserve |
-| [SPI mit Serienwiderstand](#8-spi-mit-größerem-serienwiderstand) | Bei 8 MHz sind 100 Ω für R45 bis R48 unkritisch. Bei 26,7 MHz begrenzt schon heute der Rückweg über MISO |
+| [Abstrahlung](#7-abstrahlung-durch-den-spi-takt) | SCLK liegt bei 8 MHz im Modell 11 dB unter CISPR 32 B mit Kabel und 20 dB ohne. Bei 26,7 MHz mit Kabel bleibt keine Reserve |
+| [SPI mit Serienwiderstand](#8-spi-mit-größerem-serienwiderstand) | Bei 8 MHz sind 100 Ω für R45 bis R48 unkritisch. Bei 26,7 MHz begrenzt der Rückweg über MISO |
 | [Spannung an C33 und R24](#9-spannung-an-c33-und-r24) | Bei schnellen Flanken liegt die Spannung an R24. D12 begrenzt sie auf unter 100 V |
 | [Strom in der GND-Fläche](#5-stromverteilung-in-der-gnd-fläche) | Gleichstrom und PoE sind unkritisch, die SPI-Rückströme liegen nahe am Stand von v0.1.0 |
 
@@ -52,11 +52,11 @@ Y1 (C5444544, 12 pF Lastkapazität, gleiche Daten wie C9006) mit C7 = C8 = 15 pF
 
 ![Gleichstrom W5500](5_gnd_dc_w5500.png)
 
-| | v0.1.0 | v0.2.0 |
+| | v0.1.0 | aktuell |
 |---|---|---|
 | GND-Pin U3.29 gegen J1.10 | 0,77 mV | 0,63 mV |
-| schlechtester AGND-Pin (U3.48) gegen J1.10 | 2,71 mV | 2,47 mV |
-| höchster Strom in einem Via | 40 mA | 43 mA |
+| schlechtester AGND-Pin (U3.48) gegen J1.10 | 2,71 mV | 2,44 mV |
+| höchster Strom in einem Via | 40 mA | 39 mA |
 
 Angenommen sind 150 mA: 30 mA über Pin 29 und 120 mA gleichmäßig über die GNDA-Pins und R2. Das Datenblatt nennt keine Aufteilung.
 
@@ -64,13 +64,13 @@ Angenommen sind 150 mA: 30 mA über Pin 29 und 120 mA gleichmäßig über die GN
 
 ![PoE](6_gnd_poe.png)
 
-| | v0.1.0 | v0.2.0 |
+| | v0.1.0 | aktuell |
 |---|---|---|
-| GND J3 bis J1 | 7,6 mΩ | 14,9 mΩ |
+| GND J3 bis J1 | 7,6 mΩ | 10,6 mΩ |
 | +5 V J3 bis J1 | nicht verglichen | 38,8 mΩ |
-| höchster Strom in einem GND-Via | 0,43 A | 0,39 A |
+| höchster Strom in einem GND-Via | 0,43 A | 0,25 A |
 
-Hin- und Rückweg zusammen verlieren 54 mV bei 1 A. Der GND-Strom läuft im Engpass unter TR1 vorbei, weil GND unter der Buchse wegen der Isolation nicht durchgehen darf. Die +5 V liegen als 1 mm breite Leitung an der Unterkante und wechseln neben J3 über zwei Vias die Lage.
+Hin- und Rückweg zusammen verlieren 49 mV bei 1 A. Der GND-Strom läuft im Engpass unter TR1 vorbei, weil GND unter der Buchse wegen der Isolation nicht durchgehen darf. Die +5 V liegen als 1 mm breite Leitung an der Unterkante und wechseln neben J3 über zwei Vias die Lage.
 
 ### Rückstrom der SPI-Leitungen
 
@@ -80,7 +80,7 @@ Hin- und Rückweg zusammen verlieren 54 mV bei 1 A. Der GND-Strom läuft im Engp
 
 Schleifeninduktivität bei 20 MHz. „Ideal“ ist dasselbe Layout mit geschlossener GND-Fläche auf der Unterseite:
 
-| Leitung | ideal | v0.1.0 | v0.2.0 |
+| Leitung | ideal | v0.1.0 | aktuell |
 |---|---|---|---|
 | SCLK | 16,9 nH | 25,0 nH | 25,1 nH |
 | MOSI | 19,4 nH | 23,1 nH | 22,8 nH |
@@ -147,45 +147,42 @@ Kleinster Abstand zum Grenzwert CISPR 32 Klasse B in 10 m, negativ heißt darüb
 
 | SCLK an der Extension | 8 MHz ohne Kabel | 8 MHz mit Kabel | 26,7 MHz ohne Kabel | 26,7 MHz mit Kabel |
 |---|---|---|---|---|
-| **bestückt: R24 = 100 Ω, R48 = 22 Ω, Flanke 3 ns** | 18 dB | 10 dB | 8 dB | 0 dB |
-| zum Vergleich: R24 = 0 Ω | −1 dB | −8 dB | −11 dB | −18 dB |
-| R48 = 47 Ω | 19 dB | 11 dB | 9 dB | 1 dB |
-| R48 = 100 Ω | 22 dB | 14 dB | 11 dB | 3 dB |
-| Flanke 6 ns | 24 dB | 16 dB | 14 dB | 6 dB |
-| R48 = 100 Ω und Flanke 6 ns | 28 dB | 18 dB | 17 dB | 7 dB |
+| **R48 = 100 Ω, Flanke 3 ns** (Hauptboard nach v2.0.7) | 20 dB | 11 dB | 9 dB | 0 dB |
+| R48 = 22 Ω, Flanke 3 ns (Hauptboard bis v2.0.7) | 16 dB | 7 dB | 6 dB | −3 dB |
+| R48 = 100 Ω, Flanke 6 ns | 26 dB | 17 dB | 15 dB | 7 dB |
+| zum Vergleich v0.2.1 mit R48 = 100 Ω | 22 dB | 14 dB | 11 dB | 3 dB |
 
-8 MHz nutzt die Firmware von dewenni, 26,7 MHz ist die Vorgabe von ESPHome. R48 sitzt auf dem Hauptboard.
+8 MHz nutzt die Firmware von dewenni, 26,7 MHz ist die Vorgabe von ESPHome. R48 sitzt auf dem Hauptboard. C33, R24 und D12 sind in allen Zeilen bestückt.
 
-- **Ursache:** Beide Platinen sind nur links über J1 verbunden. Liegt der Schirm über C33 direkt an GND, schwingen Extension, Schirm und Hauptboard bei rund 500 MHz wie eine Antenne.
-- **R24 dämpft diese Resonanz.** Der höchste Wert sinkt um rund 18 dB mit Kabel und 19 dB ohne. Oberhalb von etwa 650 MHz strahlt die Platine mit R24 etwas stärker als ohne, bleibt dort aber unkritisch.
-- **100 Ω ist ein guter Wert.** Mit Kabel ist 47 Ω um 3 dB schlechter und 220 Ω um 2 dB. Ganz ohne C33 entsteht eine neue Resonanz bei 800 MHz.
-- **Kein Kondensator an SCLK:** 22 pF direkt hinter R48 machen es schlechter (3 dB statt 10 dB bei 8 MHz mit Kabel).
+- **Ursache:** Beide Platinen sind nur links über J1 verbunden. Extension, Schirm und Hauptboard schwingen deshalb wie eine Antenne. R24 dämpft diese Resonanz und darf nicht entfallen. 100 Ω ist der beste Wert.
+- **GNDPWR-Fläche unter der Buchse:** Ohne sie strahlt der Takt um 6 dB stärker (5 dB statt 11 dB bei 8 MHz mit Kabel). Die Fläche muss bei Layoutänderungen erhalten bleiben.
+- **26,7 MHz vermeiden:** Mit Kabel bleibt dort kein Abstand zum Grenzwert. 8 MHz reichen für den KM271 aus.
+- **Kein Kondensator an SCLK:** 22 pF direkt hinter R48 machen es schlechter.
 - Ein zweiter GND-Kontakt zwischen den Platinen wurde am 25.12.2026 verworfen.
-
-![Schirmanbindung](11_emv_schirmanbindung.png)
 
 ### Wo der Strom fließt
 
 ![Heatmap](16_emv_stromkarte.png)
 
-HF-Strom im Kupfer durch SCLK bei 8 MHz und 500 MHz Oberwelle, oben mit R24 = 0 Ω, unten wie bestückt, ohne Kabel:
+HF-Strom im Kupfer durch SCLK bei 8 MHz, Oberwellen bei 500 und 740 MHz, ohne Kabel:
 
-1. SCLK und Rückstrom an J1, der einzigen Verbindung zum Hauptboard. Das bleibt.
-2. GND-Brücke oberhalb von TR1 zur Schirmanbindung. Mit R24 fast weg.
-3. C33 und R24 zwischen GND und Schirm. Mit R24 stark gedämpft.
-4. GNDPWR unter der Buchse. Mit R24 fast weg.
-5. SCLK zwischen J1 und U3. Das ist der normale Signalstrom.
+1. SCLK und Rückstrom an J1, der einzigen Verbindung zum Hauptboard.
+2. GND-Brücke oberhalb von TR1 zur Schirmanbindung.
+3. C33 und R24 zwischen GND und Schirm.
+4. SCLK zwischen J1 und U3. Das ist der normale Signalstrom.
 
 ### Ethernet-Paare
 
 ![Ethernet-Paare](13_emv_ethernet_paare.png)
 
-Gerechnet sind die Leitungen zwischen TR1 und der Buchse. „Vorher“ ist das Layout `de7b653` ohne R24.
+Gerechnet sind die Leitungen zwischen TR1 und der Buchse.
 
-| Paar | Abstand ohne Kabel | Abstand mit Kabel | vorher ohne / mit Kabel |
+| Paar | ohne Kabel | mit Kabel | v0.2.1 ohne / mit Kabel |
 |---|---|---|---|
-| TX | 33 dB | 12,5 dB | 11 / 15 dB |
-| RX | 28 dB | 19,5 dB | 4 / 7 dB |
+| TX | 42 dB | 37 dB | 33 / 12,5 dB |
+| RX | 28 dB | 16 dB | 28 / 19,5 dB |
+
+TX profitiert davon, dass GNDPWR nicht mehr unter den Paaren liegt. RX liegt mit Kabel 3 dB schlechter als in v0.2.1, bleibt aber unkritisch.
 
 Die Reflexion der Leitungen liegt bis 100 MHz unter −34 dB.
 
@@ -199,11 +196,11 @@ Belastbar ist der Vergleich zwischen den Varianten. Der absolute Abstand zum Gre
 
 Eine Messung am Prototyp ist nötig, vor allem zwischen 250 und 900 MHz.
 
-Prüfung des Modells: Reziprozität der Ports besser als 0,006. Zwischen 440 und 860 MHz stimmen Fernfeld und abgestrahlte Leistung der SCLK-Läufe auf 10 %. Darüber, am Rand des angeregten Bandes, wächst die Abweichung, die Werte ab 880 MHz sind deshalb unsicher. Bei tiefen Frequenzen ist die Strahlungsleistung aus dem Nahfeld nur Rechenrauschen, das Fernfeld fällt ohne Kabel wie erwartet stetig ab.
+Prüfung des Modells: Reziprozität der Ports besser als 0,005. Zwischen 440 und 860 MHz stimmen Fernfeld und abgestrahlte Leistung der SCLK-Läufe auf 10 %. Darüber, am Rand des angeregten Bandes, wächst die Abweichung, die Werte ab 880 MHz sind deshalb unsicher. Bei tiefen Frequenzen ist die Strahlungsleistung aus dem Nahfeld nur Rechenrauschen, das Fernfeld fällt ohne Kabel wie erwartet stetig ab.
 
 ## 8. SPI mit größerem Serienwiderstand
 
-Die Serienwiderstände R45 bis R48 (22 Ω) sitzen auf dem Hauptboard. Größere Werte dämpfen die Flanken, kosten aber Zeit.
+Die Serienwiderstände R45 bis R48 sitzen auf dem Hauptboard. Bis v2.0.7 waren es 22 Ω, danach 100 Ω. Größere Werte dämpfen die Flanken, kosten aber Zeit.
 
 ![SPI mit Serienwiderstand](14_spi_serienwiderstand.png)
 
@@ -211,8 +208,8 @@ Zeitreserve beim Einlesen von MISO, dem engsten Punkt der Übertragung:
 
 | R45 bis R48 | 8 MHz typisch | 8 MHz ungünstig | 26,7 MHz typisch | 26,7 MHz ungünstig |
 |---|---|---|---|---|
-| 22 Ω (heute) | 54,4 ns | 26,6 ns | 10,6 ns | −17,1 ns |
-| 100 Ω | 53,4 ns | 25,3 ns | 9,7 ns | −18,5 ns |
+| 22 Ω (bis v2.0.7) | 54,4 ns | 26,6 ns | 10,6 ns | −17,1 ns |
+| 100 Ω (nach v2.0.7) | 53,4 ns | 25,3 ns | 9,7 ns | −18,5 ns |
 | 220 Ω | 51,6 ns | 22,7 ns | 7,9 ns | −21,0 ns |
 | 470 Ω | 47,5 ns | 16,8 ns | 3,8 ns | −26,3 ns |
 
@@ -254,9 +251,9 @@ Die Feldsimulation läuft über den Workflow `emv-sim.yml` (startet bei Änderun
 python3 emv/analyze_eth.py ordner_mit_laeufen zielordner
 python3 emv/abhilfe_eth.py ordner_mit_laeufen            # Tabelle der Abhilfen
 python3 emv/analyze_pair.py ordner_mit_laeufen zielordner # Ethernet-Paare
-python3 emv/stromkarte.py ordner_mit_laeufen ETH_W5500.kicad_pcb bild.png 500
+python3 emv/stromkarte.py ordner_mit_laeufen ETH_W5500.kicad_pcb bild.png 500,740
 ```
 
-Die Heatmap braucht Läufe von `model_eth.py` mit `--dump 500`.
+Die Heatmap braucht Läufe von `model_eth.py` mit `--dump 500,740`.
 
 Für den GND-Kontakt `model_eth.py` mit `--link 183.2,106.5` aufrufen.

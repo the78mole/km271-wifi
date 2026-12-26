@@ -1,5 +1,11 @@
 = Changelog
 
+== after v2.0.7
+
+    - R45-R48 (SPI series resistors on J7): 22R -> 100R (0603, LCSC C22775, JLCPCB Basic), lowers the emission of the SPI clock with the Ethernet extension by about 3 dB
+    - R9 (oil meter input on J6): 330R -> 680R (C23228). 5 V input now gives 2.98 V at the ESP32-S3 instead of 3.76 V. The meter must switch to +5 V, not to +3.3 V
+    - Fewer resistor values (5 BOM positions less): R6 10R -> 22R, R28 1M -> 100K, R69/R70 2R2 -> 22R, R71/R72 22K/47K -> 47K/100K (same divider ratio)
+
 == v1.0.x -> v2.0 (SMPS + USB-serial, in preparation)
 
     - Power supply

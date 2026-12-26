@@ -1,6 +1,6 @@
 """HF-Strom im Kupfer der Extension als Heatmap über dem Layout, aus Läufen mit model_eth.py --dump.
 stromkarte.py <rundir mit eth_p1..p3> <pcb> <bild.png> <f1,f2 in MHz>
-Zeilen: ohne R24 (0 Ohm) und mit R24 + D12, je Frequenz Ober- und Unterseite. Quelle: SCLK mit 8 MHz, 3,3 V, 3 ns, R48 22 Ohm.
+Je Frequenz eine Zeile mit Ober- und Unterseite, C33/R24/D12 wie bestückt. Quelle: SCLK mit 8 MHz, 3,3 V, 3 ns, R48 100 Ohm.
 Flächenstrom K = Sprung des tangentialen H-Felds über die Kupferlage."""
 import sys, os, numpy as np, h5py, matplotlib
 matplotlib.use('Agg'); import matplotlib.pyplot as plt; from matplotlib.colors import LogNorm
@@ -18,7 +18,7 @@ def lade(d, f):
     for l, z0 in ZL.items():
         o, u_ = np.where(z > z0)[0][0], np.where(z < z0)[0][-1]; D = F[:, o] - F[:, u_]; K[l] = np.stack([-D[1], D[0]])   # K = ez x dH
     return x, y, K
-def karte(run, f, R24, fc=8e6, R48=22, tr=3e-9, name='eth'):
+def karte(run, f, R24, fc=8e6, R48=100, tr=3e-9, name='eth'):
     mp = A.run(run, name); i = int(np.argmin(abs(mp.f - f))); w = 2 * np.pi * f
     z33 = .03 + 1j * w * 1.5e-9 + 1 / (1j * w * 1e-9) + (1 / (1 / R24 + 1j * w * .5e-12) if R24 else 0)
     a = mp.solve(i, [1, 0, 0], [A.RT + R48, 1 / (1j * w * A.CIN), z33])[0]
@@ -42,17 +42,17 @@ def layout(ax, d, l):
     for r, num, n, L, p, xy, th in d['pads']:
         if L == l: ax.plot(*p.exterior.xy, color='#5fd3e8', lw=.7, alpha=.9)
 # Stellen, an denen der Strom der Resonanz sichtbar gebündelt ist (Lage, x, y)
-STELLEN = {1: ('FB', 139.2, 108.1), 2: ('F', 170.5, 102.5), 3: ('F', 189.2, 101.2), 4: ('B', 173, 90.2), 5: ('F', 148.5, 92.3)}
+STELLEN = {1: ('FB', 139.2, 108.1), 2: ('F', 170.5, 102.5), 3: ('F', 189.2, 101.2), 4: ('F', 148.5, 92.3)}
 if __name__ == '__main__':
     run, pcb, out = sys.argv[1:4]; fs = [float(v) * 1e6 for v in sys.argv[4].split(',')]; d = geo.load(pcb)
-    plt.rcParams.update({'font.size': 9}); fig, ax = plt.subplots(2 * len(fs), 2, figsize=(16, 9.4 * len(fs)), layout='constrained', squeeze=False); r = 0
-    M = {(f, R): karte(run, f, R) for f in fs for R in (0, 100)}; top = max(np.percentile(m[2]['F'], 99.7) for m in M.values()); nm = LogNorm(top / 100, top)
+    plt.rcParams.update({'font.size': 9}); fig, ax = plt.subplots(len(fs), 2, figsize=(16, 4.7 * len(fs)), layout='constrained', squeeze=False); r = 0
+    M = {(f, R): karte(run, f, R) for f in fs for R in (100,)}; top = max(np.percentile(m[2]['F'], 99.7) for m in M.values()); nm = LogNorm(top / 100, top)
     for f in fs:
-        for R in (0, 100):
+        for R in (100,):
             x, y, K, E = M[f, R]
             for a, l, s in zip(ax[r], 'FB', ('Oberseite', 'Unterseite, Durchsicht von oben')):
                 im = a.pcolormesh(x, y, np.maximum(K[l], top / 100), norm=nm, cmap='inferno', shading='nearest', rasterized=True); layout(a, d, l)
-                a.set_xlim(135.5, 197.2); a.set_ylim(111.5, 73); a.set_aspect('equal'); a.set_title(f"{f/1e6:.0f} MHz, {'mit R24 + D12' if R else 'ohne R24'}, {s} ({E:.0f} dBµV/m in 10 m)")
+                a.set_xlim(135.5, 197.2); a.set_ylim(111.5, 73); a.set_aspect('equal'); a.set_title(f"{f/1e6:.0f} MHz, {s} ({E:.0f} dBµV/m in 10 m)")
                 for n in ('J1', 'U3', 'TR1', 'J2', 'J3'):
                     if n in d['refs']: a.text(d['refs'][n][0], d['refs'][n][1], n, color='w', fontsize=8, ha='center', va='center', bbox=dict(fc='#000a', ec='none', pad=1))
                 for n, (L, X, Y) in STELLEN.items():

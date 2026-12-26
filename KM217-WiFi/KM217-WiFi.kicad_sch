@@ -16676,7 +16676,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "47K"
+		(property "Value" "100K"
 			(at 97.79 122.5549 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16720,7 +16720,7 @@
 				)
 			)
 		)
-		(property "JLC" "C25819"
+		(property "JLC" "C25803"
 			(at 99.06 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -16731,7 +16731,7 @@
 				)
 			)
 		)
-		(property "MPN" "0603WAF4702T5E"
+		(property "MPN" "0603WAF1003T5E"
 			(at 99.06 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -16775,7 +16775,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C25819"
+		(property "LCSC" "C25803"
 			(at 99.06 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -16786,7 +16786,7 @@
 				)
 			)
 		)
-		(property "LCSCstock" "2563072"
+		(property "LCSCstock" "16565721"
 			(at 30.48 0 0)
 			(hide yes)
 			(show_name no)
@@ -16797,7 +16797,7 @@
 				)
 			)
 		)
-		(property "LCSCprice" "0.002"
+		(property "LCSCprice" "0.003"
 			(at 30.48 0 0)
 			(hide yes)
 			(show_name no)
@@ -18510,7 +18510,7 @@
 				)
 			)
 		)
-		(property "Value" "10"
+		(property "Value" "22"
 			(at 380.365 111.76 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18553,7 +18553,7 @@
 				)
 			)
 		)
-		(property "JLC" "C22859"
+		(property "JLC" "C23345"
 			(at 383.54 113.03 0)
 			(hide yes)
 			(show_name no)
@@ -18575,7 +18575,7 @@
 				)
 			)
 		)
-		(property "MPN" "R0603_10"
+		(property "MPN" "R0603_22"
 			(at 383.54 113.03 0)
 			(hide yes)
 			(show_name no)
@@ -18586,7 +18586,7 @@
 				)
 			)
 		)
-		(property "Price" "0,003"
+		(property "Price" "0,001"
 			(at 383.54 113.03 0)
 			(hide yes)
 			(show_name no)
@@ -18608,7 +18608,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C22859"
+		(property "LCSC" "C23345"
 			(at 383.54 113.03 0)
 			(hide yes)
 			(show_name no)
@@ -18619,7 +18619,7 @@
 				)
 			)
 		)
-		(property "LCSCstock" "5825080"
+		(property "LCSCstock" "6174575"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -20987,7 +20987,7 @@
 				)
 			)
 		)
-		(property "Value" "2R2"
+		(property "Value" "22"
 			(at 353.06 194.056 90)
 			(hide yes)
 			(show_name no)
@@ -21031,7 +21031,7 @@
 				)
 			)
 		)
-		(property "JLC" "C22939"
+		(property "JLC" "C23345"
 			(at 350.52 191.77 0)
 			(hide yes)
 			(show_name no)
@@ -21053,7 +21053,7 @@
 				)
 			)
 		)
-		(property "MPN" "R0603_0"
+		(property "MPN" "R0603_22"
 			(at 350.52 191.77 0)
 			(hide yes)
 			(show_name no)
@@ -21086,7 +21086,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C22939"
+		(property "LCSC" "C23345"
 			(at 350.52 191.77 0)
 			(hide yes)
 			(show_name no)
@@ -21097,7 +21097,7 @@
 				)
 			)
 		)
-		(property "LCSCstock" "245383"
+		(property "LCSCstock" "6174575"
 			(at 314.96 76.2 0)
 			(hide yes)
 			(show_name no)
@@ -21108,7 +21108,7 @@
 				)
 			)
 		)
-		(property "LCSCprice" "0.003"
+		(property "LCSCprice" "0.002"
 			(at 314.96 76.2 0)
 			(hide yes)
 			(show_name no)
@@ -22680,7 +22680,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "1M"
+		(property "Value" "100K"
 			(at 176.53 145.4149 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22724,7 +22724,7 @@
 				)
 			)
 		)
-		(property "JLC" "C22935"
+		(property "JLC" "C25803"
 			(at 177.8 143.51 0)
 			(hide yes)
 			(show_name no)
@@ -22746,7 +22746,7 @@
 				)
 			)
 		)
-		(property "MPN" "R0603_1M"
+		(property "MPN" "R0603_100K"
 			(at 177.8 143.51 0)
 			(hide yes)
 			(show_name no)
@@ -22779,7 +22779,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C22935"
+		(property "LCSC" "C25803"
 			(at 177.8 143.51 0)
 			(hide yes)
 			(show_name no)
@@ -22790,7 +22790,7 @@
 				)
 			)
 		)
-		(property "LCSCstock" "4553800"
+		(property "LCSCstock" "16565721"
 			(at 30.48 0 0)
 			(hide yes)
 			(show_name no)
@@ -22801,7 +22801,7 @@
 				)
 			)
 		)
-		(property "LCSCprice" "0.002"
+		(property "LCSCprice" "0.003"
 			(at 30.48 0 0)
 			(hide yes)
 			(show_name no)
@@ -24029,7 +24029,7 @@
 				)
 			)
 		)
-		(property "Value" "22"
+		(property "Value" "100"
 			(at 196.215 48.26 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24072,7 +24072,7 @@
 				)
 			)
 		)
-		(property "JLC" "C23345"
+		(property "JLC" "C22775"
 			(at 191.77 49.53 0)
 			(hide yes)
 			(show_name no)
@@ -24083,7 +24083,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "multipart"
+		(property "Manufacturer" "UNI-ROYAL"
 			(at 191.77 49.53 0)
 			(hide yes)
 			(show_name no)
@@ -24094,7 +24094,7 @@
 				)
 			)
 		)
-		(property "MPN" "R0603_22"
+		(property "MPN" "0603WAF1000T5E"
 			(at 191.77 49.53 0)
 			(hide yes)
 			(show_name no)
@@ -24127,7 +24127,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C23345"
+		(property "LCSC" "C22775"
 			(at 191.77 49.53 0)
 			(hide yes)
 			(show_name no)
@@ -24138,7 +24138,7 @@
 				)
 			)
 		)
-		(property "LCSCstock" "6174575"
+		(property "LCSCstock" "11320566"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -24149,7 +24149,7 @@
 				)
 			)
 		)
-		(property "LCSCprice" "0.002"
+		(property "LCSCprice" "0.0014"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -29790,7 +29790,7 @@
 				)
 			)
 		)
-		(property "Value" "22K"
+		(property "Value" "47K"
 			(at 95.25 107.696 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -29833,7 +29833,7 @@
 				)
 			)
 		)
-		(property "JLC" "C31850"
+		(property "JLC" "C25819"
 			(at 95.25 105.41 0)
 			(hide yes)
 			(show_name no)
@@ -29855,7 +29855,7 @@
 				)
 			)
 		)
-		(property "MPN" "0603WAF2202T5E"
+		(property "MPN" "0603WAF4702T5E"
 			(at 95.25 105.41 0)
 			(hide yes)
 			(show_name no)
@@ -29888,7 +29888,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C31850"
+		(property "LCSC" "C25819"
 			(at 95.25 105.41 0)
 			(hide yes)
 			(show_name no)
@@ -29899,7 +29899,7 @@
 				)
 			)
 		)
-		(property "LCSCstock" "2724185"
+		(property "LCSCstock" "2563072"
 			(at 30.48 -2.54 0)
 			(hide yes)
 			(show_name no)
@@ -29910,7 +29910,7 @@
 				)
 			)
 		)
-		(property "LCSCprice" "0.004"
+		(property "LCSCprice" "0.002"
 			(at 30.48 -2.54 0)
 			(hide yes)
 			(show_name no)
@@ -33714,7 +33714,7 @@
 				)
 			)
 		)
-		(property "Value" "2R2"
+		(property "Value" "22"
 			(at 353.06 192.532 90)
 			(hide yes)
 			(show_name no)
@@ -33758,7 +33758,7 @@
 				)
 			)
 		)
-		(property "JLC" "C22939"
+		(property "JLC" "C23345"
 			(at 350.52 194.31 0)
 			(hide yes)
 			(show_name no)
@@ -33780,7 +33780,7 @@
 				)
 			)
 		)
-		(property "MPN" "R0603_0"
+		(property "MPN" "R0603_22"
 			(at 350.52 194.31 0)
 			(hide yes)
 			(show_name no)
@@ -33813,7 +33813,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C22939"
+		(property "LCSC" "C23345"
 			(at 350.52 194.31 0)
 			(hide yes)
 			(show_name no)
@@ -33824,7 +33824,7 @@
 				)
 			)
 		)
-		(property "LCSCstock" "245383"
+		(property "LCSCstock" "6174575"
 			(at 314.96 81.28 0)
 			(hide yes)
 			(show_name no)
@@ -33835,7 +33835,7 @@
 				)
 			)
 		)
-		(property "LCSCprice" "0.003"
+		(property "LCSCprice" "0.002"
 			(at 314.96 81.28 0)
 			(hide yes)
 			(show_name no)
@@ -34993,7 +34993,7 @@
 				)
 			)
 		)
-		(property "Value" "22"
+		(property "Value" "100"
 			(at 196.215 45.72 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35036,7 +35036,7 @@
 				)
 			)
 		)
-		(property "JLC" "C23345"
+		(property "JLC" "C22775"
 			(at 191.77 46.99 0)
 			(hide yes)
 			(show_name no)
@@ -35047,7 +35047,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "multipart"
+		(property "Manufacturer" "UNI-ROYAL"
 			(at 191.77 46.99 0)
 			(hide yes)
 			(show_name no)
@@ -35058,7 +35058,7 @@
 				)
 			)
 		)
-		(property "MPN" "R0603_22"
+		(property "MPN" "0603WAF1000T5E"
 			(at 191.77 46.99 0)
 			(hide yes)
 			(show_name no)
@@ -35091,7 +35091,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C23345"
+		(property "LCSC" "C22775"
 			(at 191.77 46.99 0)
 			(hide yes)
 			(show_name no)
@@ -35102,7 +35102,7 @@
 				)
 			)
 		)
-		(property "LCSCstock" "6174575"
+		(property "LCSCstock" "11320566"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -35113,7 +35113,7 @@
 				)
 			)
 		)
-		(property "LCSCprice" "0.002"
+		(property "LCSCprice" "0.0014"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -38521,7 +38521,7 @@
 				)
 			)
 		)
-		(property "Value" "22"
+		(property "Value" "100"
 			(at 196.215 53.34 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38564,7 +38564,7 @@
 				)
 			)
 		)
-		(property "JLC" "C23345"
+		(property "JLC" "C22775"
 			(at 191.77 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -38575,7 +38575,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "multipart"
+		(property "Manufacturer" "UNI-ROYAL"
 			(at 191.77 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -38586,7 +38586,7 @@
 				)
 			)
 		)
-		(property "MPN" "R0603_22"
+		(property "MPN" "0603WAF1000T5E"
 			(at 191.77 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -38619,7 +38619,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C23345"
+		(property "LCSC" "C22775"
 			(at 191.77 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -38630,7 +38630,7 @@
 				)
 			)
 		)
-		(property "LCSCstock" "6174575"
+		(property "LCSCstock" "11320566"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -38641,7 +38641,7 @@
 				)
 			)
 		)
-		(property "LCSCprice" "0.002"
+		(property "LCSCprice" "0.0014"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -39719,7 +39719,7 @@
 				)
 			)
 		)
-		(property "Value" "330"
+		(property "Value" "680"
 			(at 379.349 119.38 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39762,7 +39762,7 @@
 				)
 			)
 		)
-		(property "JLC" "C23138"
+		(property "JLC" "C23228"
 			(at 383.54 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -39784,7 +39784,7 @@
 				)
 			)
 		)
-		(property "MPN" "R0603_0"
+		(property "MPN" "R0603_680"
 			(at 383.54 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -39817,7 +39817,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C23138"
+		(property "LCSC" "C23228"
 			(at 383.54 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -39828,7 +39828,7 @@
 				)
 			)
 		)
-		(property "LCSCstock" "2950879"
+		(property "LCSCstock" "1802434"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -41617,7 +41617,7 @@
 				)
 			)
 		)
-		(property "Value" "22"
+		(property "Value" "100"
 			(at 196.215 50.8 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41660,7 +41660,7 @@
 				)
 			)
 		)
-		(property "JLC" "C23345"
+		(property "JLC" "C22775"
 			(at 191.77 52.07 0)
 			(hide yes)
 			(show_name no)
@@ -41671,7 +41671,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "multipart"
+		(property "Manufacturer" "UNI-ROYAL"
 			(at 191.77 52.07 0)
 			(hide yes)
 			(show_name no)
@@ -41682,7 +41682,7 @@
 				)
 			)
 		)
-		(property "MPN" "R0603_22"
+		(property "MPN" "0603WAF1000T5E"
 			(at 191.77 52.07 0)
 			(hide yes)
 			(show_name no)
@@ -41715,7 +41715,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C23345"
+		(property "LCSC" "C22775"
 			(at 191.77 52.07 0)
 			(hide yes)
 			(show_name no)
@@ -41726,7 +41726,7 @@
 				)
 			)
 		)
-		(property "LCSCstock" "6174575"
+		(property "LCSCstock" "11320566"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)
@@ -41737,7 +41737,7 @@
 				)
 			)
 		)
-		(property "LCSCprice" "0.002"
+		(property "LCSCprice" "0.0014"
 			(at 0 0 0)
 			(hide yes)
 			(show_name no)

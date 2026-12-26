@@ -337,13 +337,13 @@ directly to the controller (no level shifter, pull-ups on the main board).
 SIGNALS: >>>
 - 1: +5V
 - 2: +3V3
-- 3: nCS (GPIO10, via 22 Ohm)
+- 3: nCS (GPIO10, via 100 Ohm)
 - 4: SCL (GPIO9)
-- 5: MISO (GPIO13, via 22 Ohm)
+- 5: MISO (GPIO13, via 100 Ohm)
 - 6: SDA (GPIO16)
-- 7: MOSI (GPIO11, via 22 Ohm)
+- 7: MOSI (GPIO11, via 100 Ohm)
 - 8: nINT (GPIO14, 4.7 kOhm pull-up)
-- 9: SCLK (GPIO12, via 22 Ohm)
+- 9: SCLK (GPIO12, via 100 Ohm)
 - 10: GND
 <<<
 COMMENT: >>>

@@ -40,7 +40,7 @@ f.suptitle('Rückstrom von SCLK (1 A) in der GND-Fläche, abhängig von der Freq
 f,a=plt.subplots(3,4,figsize=(17,9.6),layout='constrained')
 for c,n in enumerate(('SCLK','MOSI','MISO','nCS')):
     s=H['neu',n]
-    for li in(0,1): im=draw(a[li][c],dn,s['J'][20e6],li,s['ext'],N,R(dn,'U3','J1'),h,W,s['seg']); a[li][c].set_title(f'{n}, neu, '+('Oberseite' if li==0 else 'Unterseite')+(f"  (Schleife {s['J']['L',20e6]*1e9:.1f} nH)" if li==0 else ''))
+    for li in(0,1): im=draw(a[li][c],dn,s['J'][20e6],li,s['ext'],N,R(dn,'U3','J1'),h,W,s['seg']); a[li][c].set_title(f'{n}, aktuell, '+('Oberseite' if li==0 else 'Unterseite')+(f"  (Schleife {s['J']['L',20e6]*1e9:.1f} nH)" if li==0 else ''))
     s=H['alt',n]; im=draw(a[2][c],do,s['J'][20e6],1,s['ext'],N,R(do,'U3','J1'),h,W,s['seg']); a[2][c].set_title(f"{n}, v0.1.0, Unterseite  (Schleife {s['J']['L',20e6]*1e9:.1f} nH)")
 f.suptitle('Rückstrom der SPI-Leitungen bei 20 MHz (je 1 A). Grün: Signalleitung, gestrichelt auf der anderen Lage',fontsize=11); cb(f,im,a,'Stromdichte in A/mm je 1 A Signalstrom'); f.savefig(f'{Z}/4_hf_spi_20MHz.png',dpi=160)
 plt.close(f)
