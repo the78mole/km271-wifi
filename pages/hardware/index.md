@@ -68,4 +68,5 @@ attached to every [release](https://github.com/the78mole/km271-wifi/releases/lat
 | [Versorgungsanalyse](../DOC/Power-Analysis/README.md) | LDO vs. buck converter at the Buderus 5 V supply, brown-out margins |
 | [Speicherdrossel L1](../DOC/Step-Down-Inductor.md) | Old vs. new step-down inductor, simulation |
 | [Abgassensor](../DOC/Abgassensor/README.md) | Exhaust gas temperature input J5, sensor curve and error budget |
+| [Lichtsensor](../DOC/Lichtsensor/README.md) | Light sensor on J6 to detect an alarm lamp, untested proposal |
 | [Buderus-Unterlagen](../DOC/sources/README.md) | Original Buderus service manuals and the 3964R protocol |
